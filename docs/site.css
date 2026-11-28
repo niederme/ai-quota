@@ -7,7 +7,7 @@
 
 /* AIQuota Design System, generated from tokens.json. Dark is the default theme. */
 :root, [data-theme="dark"] {
-  --canvas: #0b060f;
+  --canvas: #170d1d;
   --surface: #1a1524;
   --surface-2: #27242d;
   --glass: rgba(255, 255, 255, 0.09);
@@ -149,9 +149,9 @@
 body { font-family: var(--font-sans); color: var(--ink); background: var(--canvas); -webkit-font-smoothing: antialiased; }
 
 /* Theme switches that tokens cannot carry: dark is the default, light overrides. */
-:root { --aq-blur: var(--glass-blur-dark); --wash-top: .72; --wash-mid: .12; --wash-glow: .35; }
-[data-theme="light"] { --aq-blur: var(--glass-blur); --wash-top: .18; --wash-mid: .05; --wash-glow: .12; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --aq-blur: var(--glass-blur); --wash-top: .18; --wash-mid: .05; --wash-glow: .12; } }
+:root { --aq-blur: var(--glass-blur-dark); --wash-top: .72; --wash-mid: .12; --wash-glow: .35; --wash-from: #321b40; --wash-fade: linear-gradient(180deg, var(--wash-from) 0%, var(--canvas) 70%); }
+[data-theme="light"] { --aq-blur: var(--glass-blur); --wash-top: .18; --wash-mid: .05; --wash-glow: .12; --wash-fade: linear-gradient(180deg, rgb(from var(--wash) r g b / var(--wash-top)) 0%, rgb(from var(--accent) r g b / var(--wash-mid)) 40%, transparent 70%); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --aq-blur: var(--glass-blur); --wash-top: .18; --wash-mid: .05; --wash-glow: .12; --wash-fade: linear-gradient(180deg, rgb(from var(--wash) r g b / var(--wash-top)) 0%, rgb(from var(--accent) r g b / var(--wash-mid)) 40%, transparent 70%); } }
 
 /* Glass: Liquid Glass on the web. */
 .aq-glass { background: var(--glass); -webkit-backdrop-filter: var(--aq-blur); backdrop-filter: var(--aq-blur); box-shadow: inset 0 0 0 1px var(--glass-edge); }
@@ -256,9 +256,10 @@ body { font-family: var(--font-sans); color: var(--ink); background: var(--canva
 
 /* Hero wash: OverviewBackground, line for line. */
 .aq-wash { position: relative; isolation: isolate; background: var(--canvas); overflow: hidden; }
+/* Dark fades a muted plum (--wash-from) straight into the page canvas; light keeps the app's wash. */
 .aq-wash::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
   radial-gradient(85% 85% at 100% 0%, rgb(from var(--accent) r g b / var(--wash-glow)), transparent),
-  linear-gradient(180deg, rgb(from var(--wash) r g b / var(--wash-top)) 0%, rgb(from var(--accent) r g b / var(--wash-mid)) 40%, transparent 70%); }
+  var(--wash-fade); }
 @media (prefers-reduced-transparency: reduce) { .aq-wash::before { display: none; } }
 .aq-eyebrow { margin: 0; font: 600 15px/20px var(--font-sans); color: var(--ink-2); }
 .aq-display { margin: 0; font: 700 72px/1 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; color: var(--ink); }
@@ -284,7 +285,7 @@ body { font-family: var(--font-sans); color: var(--ink); background: var(--canva
    ========================================================================== */
 
 /* Nested theme scopes (download band, device screens) need the theme switches too. */
-[data-theme="dark"] { --aq-blur: var(--glass-blur-dark); --wash-top: .72; --wash-mid: .12; --wash-glow: .35; }
+[data-theme="dark"] { --aq-blur: var(--glass-blur-dark); --wash-top: .72; --wash-mid: .12; --wash-glow: .35; --wash-from: #321b40; --wash-fade: linear-gradient(180deg, var(--wash-from) 0%, var(--canvas) 70%); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--canvas); }
@@ -535,7 +536,7 @@ html:has(.get-dialog[open]) { overflow: hidden; }
 .notification__body { font: 400 15px/20px var(--font-sans); color: var(--ink-2); text-wrap: pretty; }
 
 .tile--mac { gap: 28px; }
-.mac-desktop { flex: none; height: 200px; margin: calc(-1 * clamp(24px, 3vw, 32px)) calc(-1 * clamp(24px, 3vw, 32px)) 0; display: flex; flex-direction: column; color: #fff; background: radial-gradient(90% 90% at 10% 0%, #6a3399, transparent 60%), radial-gradient(80% 90% at 100% 100%, #45206b, transparent 60%), linear-gradient(160deg, #2a1a3e, #160f20); }
+.mac-desktop { flex: none; height: 200px; margin: calc(-1 * clamp(24px, 3vw, 32px)) calc(-1 * clamp(24px, 3vw, 32px)) 0; display: flex; flex-direction: column; color: #fff; background: radial-gradient(90% 90% at 10% 0%, #6a3399, transparent 60%), radial-gradient(80% 90% at 100% 100%, #45206b, transparent 60%), linear-gradient(160deg, #2a1a3e, #170d1d); }
 .mac-menubar { flex: none; height: 44px; background: rgba(18, 12, 26, 0.5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); padding: 0 clamp(24px, 3vw, 32px); display: flex; align-items: center; justify-content: flex-end; gap: 16px; color: var(--ink); overflow: hidden; }
 .mac-menubar > svg { flex: none; fill: currentColor; }
 .mac-menubar__gauges { display: flex; gap: 8px; }
