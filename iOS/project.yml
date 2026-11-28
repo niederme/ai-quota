@@ -72,7 +72,7 @@ targets:
         FirebaseAutomaticScreenReportingEnabled: false
         BGTaskSchedulerPermittedIdentifiers: [com.niederme.AIQuota.refresh]
         UIBackgroundModes: [fetch]
-        UILaunchStoryboardName: SplashScreen
+        UILaunchStoryboardName: QuotaLaunch
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

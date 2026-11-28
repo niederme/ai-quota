@@ -18,7 +18,7 @@
                             <imageView userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="launch-background">
                                 <rect key="frame" x="0" y="0" width="393" height="852"/>
                             </imageView>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchArtwork" translatesAutoresizingMaskIntoConstraints="NO" id="launch-icon">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="QuotaLaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="launch-icon">
                                 <rect key="frame" x="78.6" y="291.06" width="235.8" height="235.8"/>
                                 <constraints>
                                     <constraint firstAttribute="width" relation="lessThanOrEqual" constant="315" id="icon-max-width"/>
@@ -46,7 +46,7 @@
     </scenes>
     <resources>
         <image name="LaunchBackground" width="1000" height="2000"/>
-        <image name="LaunchArtwork" width="420" height="420"/>
+        <image name="QuotaLaunchMark" width="420" height="420"/>
         <namedColor name="OverviewBase">
             <color red="0.956863" green="0.945098" blue="0.968627" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>

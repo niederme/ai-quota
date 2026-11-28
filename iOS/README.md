@@ -19,8 +19,8 @@ for typography, colors, materials, and gauge proportions.
 
 The native launch screen places the standalone gauge arcs, enlarged round
 indicators, and sparkle directly on the app's adaptive purple gradient. There is
-no rounded-square icon backing. `App/SplashScreen.storyboard` uses transparent
-`LaunchArtwork` and full-screen `LaunchBackground` PNG assets.
+no rounded-square icon backing. `App/QuotaLaunch.storyboard` uses transparent
+`QuotaLaunchMark` and full-screen `LaunchBackground` PNG assets.
 
 The foreground follows the Default / Lavender and Dark / Plum icon designs. Each appearance has its own spark and transparent foreground export. See [splash artwork](Design/Splash/README.md).
 

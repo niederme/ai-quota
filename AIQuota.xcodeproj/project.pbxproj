@@ -94,7 +94,7 @@
 		680EFCF800A5D00C499B9858 /* CopySignInCodeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5AA4AC3B53857352A4672A2 /* CopySignInCodeViewController.swift */; };
 		68A3288C282566C47BFA9431 /* WidgetAccountConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B6CCF4C948E21BC93B6FF61 /* WidgetAccountConfigurationTests.swift */; };
 		6DEA77E87281F6D56AD31657 /* ServicesStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C66610C3B005AD239F7EDE75 /* ServicesStepView.swift */; };
-		6E46AF36AA18BA33526FC6E7 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = BE8ADE851C1D83398F38FC6A /* SplashScreen.storyboard */; };
+		6E46AF36AA18BA33526FC6E7 /* QuotaLaunch.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = BE8ADE851C1D83398F38FC6A /* QuotaLaunch.storyboard */; };
 		6F44F52DD00584662FE36290 /* ClaudeTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126972287BBBDE180220E188 /* ClaudeTokenStore.swift */; };
 		6F99E3583F580EE4BF32B8D8 /* MultiAccountSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDB07E879351E6BD1CF046B8 /* MultiAccountSettingsView.swift */; };
 		708380D512A6E0F60E35092A /* AnalyticsStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A074E47680C85B7B7EF28 /* AnalyticsStyle.swift */; };
@@ -406,7 +406,7 @@
 		B7EF7635B21E03FC04EB0055 /* CodexAnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAnalyticsView.swift; sourceTree = "<group>"; };
 		BC43070E1A6F758DB7AF31A6 /* CodexWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexWidget.swift; sourceTree = "<group>"; };
 		BE646C3065C7605692946277 /* AIQuota.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIQuota.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		BE8ADE851C1D83398F38FC6A /* SplashScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = SplashScreen.storyboard; sourceTree = "<group>"; };
+		BE8ADE851C1D83398F38FC6A /* QuotaLaunch.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = QuotaLaunch.storyboard; sourceTree = "<group>"; };
 		C1E24D8AE870084C7D061ADA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C2B17E24014F0F3200B311E8 /* CodexAnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAnalyticsTests.swift; sourceTree = "<group>"; };
 		C4A665A3F6E10210205651C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -614,7 +614,7 @@
 				544AA7837A218AFDE7979ECA /* OverviewView.swift */,
 				652482B3FBA0A241F21DF910 /* PrivacyInfo.xcprivacy */,
 				59F4F1B59FFE30E899E31F8D /* ProbeModel.swift */,
-				BE8ADE851C1D83398F38FC6A /* SplashScreen.storyboard */,
+				BE8ADE851C1D83398F38FC6A /* QuotaLaunch.storyboard */,
 				0FFBABD81D84B816E058A18A /* TokenStore.swift */,
 			);
 			path = App;
@@ -1235,7 +1235,7 @@
 				79ABA17A6898FB25ACBF5812 /* Assets.xcassets in Resources */,
 				AEC1EA8FEDDB901F5531A4B8 /* Localizable.xcstrings in Resources */,
 				D3654F8B19B2D5B199379F3D /* PrivacyInfo.xcprivacy in Resources */,
-				6E46AF36AA18BA33526FC6E7 /* SplashScreen.storyboard in Resources */,
+				6E46AF36AA18BA33526FC6E7 /* QuotaLaunch.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
