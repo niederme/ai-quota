@@ -32,21 +32,28 @@ struct MacAccountDial: View {
                 arc(percent: secondaryPercent, lineWidth: 7, opacity: 0.7)
                     .padding(9)
             }
-            VStack(spacing: 5) {
+            // Two readouts (matches the iOS dial and Figma "Gauge / iPhone /
+            // Claude Personal"): logo 3pt above a tight pair of 19pt lines on a
+            // 17pt pitch, the block 1.5pt above the ring centre. A single
+            // readout keeps the looser Codex stack.
+            VStack(spacing: showsSecondary ? Self.dualLogoGap : 5) {
                 Image(icon).resizable().scaledToFit().frame(width: 18, height: 18)
                 if let primaryPercent {
                     readout(primaryPercent)
                 } else {
-                    VStack(spacing: 2) {
+                    VStack(spacing: showsSecondary ? Self.dualLinePitch - Self.dualLineHeight : 2) {
                         Text("— \(WindowKeyText.display(primaryLabel))")
-                        if showsSecondary { Text("— \(WindowKeyText.days(7))").opacity(0.7) }
+                            .frame(height: showsSecondary ? Self.dualLineHeight : nil)
+                        if showsSecondary {
+                            Text("— \(WindowKeyText.days(7))").opacity(0.7)
+                                .frame(height: Self.dualLineHeight)
+                        }
                     }
                     .font(.system(size: 16, weight: .semibold).monospacedDigit())
                 }
             }
             .frame(width: 80)
-            // Lift the second readout clear of the inner arc's open ends.
-            .offset(y: showsSecondary ? -5 : 0)
+            .offset(y: showsSecondary ? Self.dualReadoutOffset : 0)
             .foregroundStyle(tint)
         }
         .frame(width: 108, height: 108)
@@ -57,21 +64,44 @@ struct MacAccountDial: View {
         .accessibilityHidden(true)
     }
 
-    /// One Text for both lines, so a key longer than English ("100% 5 Std.")
-    /// shrinks both lines together instead of only the first.
-    private func readout(_ primaryPercent: Int) -> some View {
-        var text = Text("\(primaryPercent)% \(WindowKeyText.display(primaryLabel))")
+    private static let dualLogoGap: CGFloat = 3
+    private static let dualLineHeight: CGFloat = 19
+    private static let dualLinePitch: CGFloat = 17
+    private static let dualReadoutOffset: CGFloat = -1.5
+
+    @ViewBuilder private func readout(_ primaryPercent: Int) -> some View {
+        let first = "\(primaryPercent)% \(WindowKeyText.display(primaryLabel))"
         if let secondaryPercent {
-            text = text + Text(verbatim: "\n")
-                + Text("\(secondaryPercent)% \(WindowKeyText.days(7))")
-                    .foregroundStyle(tint.opacity(0.7))
+            let second = "\(secondaryPercent)% \(WindowKeyText.days(7))"
+            // Both lines share one size, so a key longer than English
+            // ("100% 5 Std.") shrinks both lines together, not only the first.
+            ViewThatFits(in: .horizontal) {
+                dualReadout(first, second, size: 16)
+                dualReadout(first, second, size: 14.4)
+                dualReadout(first, second, size: 12.8)
+                dualReadout(first, second, size: 11.2)
+                dualReadout(first, second, size: 11.2, shrinks: true)
+            }
+        } else {
+            Text(first)
+                .font(.system(size: 16, weight: .semibold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        return text
-            .font(.system(size: 16, weight: .semibold).monospacedDigit())
-            .lineSpacing(2)
-            .multilineTextAlignment(.center)
-            .lineLimit(secondaryPercent == nil ? 1 : 2)
-            .minimumScaleFactor(0.7)
+    }
+
+    private func dualReadout(_ first: String, _ second: String, size: CGFloat, shrinks: Bool = false) -> some View {
+        VStack(spacing: Self.dualLinePitch - Self.dualLineHeight) {
+            Text(first)
+                .frame(height: Self.dualLineHeight)
+            Text(second)
+                .foregroundStyle(tint.opacity(0.7))
+                .frame(height: Self.dualLineHeight)
+        }
+        .font(.system(size: size, weight: .semibold).monospacedDigit())
+        .lineLimit(1)
+        .fixedSize(horizontal: !shrinks, vertical: false)
+        .minimumScaleFactor(shrinks ? 0.5 : 1)
     }
 
     private func arc(percent: Int?, lineWidth: CGFloat, opacity: Double) -> some View {

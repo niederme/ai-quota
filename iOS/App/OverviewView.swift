@@ -1181,9 +1181,12 @@ struct ProviderDialCardContent: View {
                 arc(reading?.secondaryWindow, lineWidth: 7 * scale, opacity: secondaryOpacity)
                     .padding(9 * scale)
             }
-            VStack(spacing: 5 * scale) {
+            // Two readouts (Figma "Gauge / iPhone / Claude Personal"): logo 3pt
+            // above a tight pair of 19pt lines on a 17pt pitch, the block sitting
+            // lower in the ring. A single readout keeps the looser Codex stack.
+            VStack(spacing: (showsSecondary ? Self.dualLogoGap : 5) * scale) {
                 Image(icon).resizable().scaledToFit().frame(width: 18 * scale, height: 18 * scale)
-                VStack(spacing: 2 * scale) {
+                VStack(spacing: (showsSecondary ? Self.dualLinePitch - Self.dualLineHeight : 2) * scale) {
                     if let budget = budgetOnly {
                         // One line, "44% 30d", like the Mac dial: the key is the
                         // calendar month's length and takes the ring's tint.
@@ -1200,7 +1203,7 @@ struct ProviderDialCardContent: View {
                 }
             }
             .frame(width: 80 * scale)
-            .offset(y: showsSecondary ? -5 * scale : 0)
+            .offset(y: (showsSecondary ? Self.dualReadoutOffset : 0) * scale)
             .foregroundStyle(tint)
         }
         .frame(width: 108 * scale, height: 108 * scale)
@@ -1210,11 +1213,19 @@ struct ProviderDialCardContent: View {
         .accessibilityLabel("\(name) allowance used")
         .accessibilityValue(reading?.accessibilitySummary ?? String(localized: "Allowance unavailable"))
     }
+    // Dual-ring readout geometry, shared with MacAccountDial.
+    static let dualLogoGap: CGFloat = 3
+    static let dualLineHeight: CGFloat = 19
+    static let dualLinePitch: CGFloat = 17
+    /// Centres the 57pt block (18 + 3 + 17 + 19) 1.5pt above the ring centre,
+    /// putting the logo top 29pt below the top of the 103pt dial.
+    static let dualReadoutOffset: CGFloat = -1.5
     private func dialValue(_ window: QuotaWindow?, label: String) -> some View {
         Text(window.map { "\($0.displayPercent)% \(label)" } ?? "— \(label)")
             .font(.system(size: 16 * dialScale, weight: .semibold).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.85)
+            .frame(height: showsSecondary ? Self.dualLineHeight * dialScale : nil)
     }
 
     private func resetCaption(_ window: QuotaWindow?, label: String) -> some View {
