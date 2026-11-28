@@ -22,7 +22,7 @@ indicators, and sparkle directly on the app's adaptive purple gradient. There is
 no rounded-square icon backing. `App/SplashScreen.storyboard` uses transparent
 `LaunchArtwork` and full-screen `LaunchBackground` PNG assets.
 
-The approved foreground is exported from [Figma icon-1](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=502-17), including its glass highlights and shading. Export details and the transparent master are in `Design/Splash`. Both appearances use the approved artwork unchanged.
+The foreground follows the Default / Lavender and Dark / Plum icon designs. Each appearance has its own spark and transparent foreground export. See [splash artwork](Design/Splash/README.md).
 
 `python3 scripts/generate-ios-splash.py` rebuilds only the adaptive gradient backgrounds. It preserves the Figma artwork.
 

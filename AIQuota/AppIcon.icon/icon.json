@@ -2,13 +2,19 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "display-p3:0.16000,0.12000,0.29000,1.00000"
+        "linear-gradient": [
+          "srgb:0.95294,0.90588,0.98824,1.0",
+          "srgb:0.80784,0.69804,0.88627,1.0"
+        ]
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "display-p3:0.06500,0.05000,0.13000,1.00000"
+        "linear-gradient": [
+          "srgb:0.28627,0.18824,0.32157,1.0",
+          "srgb:0.15686,0.08627,0.2,1.0"
+        ]
       }
     }
   ],
@@ -17,41 +23,49 @@
       "name": "Indicators",
       "layers": [
         {
-          "glass": true,
-          "image-name": "Outer Indicator.svg",
+          "glass": false,
+          "image-name": "Outer Indicator.png",
           "name": "Outer Indicator"
         },
         {
-          "glass": true,
-          "image-name": "Inner Indicator.svg",
+          "glass": false,
+          "image-name": "Inner Indicator.png",
           "name": "Inner Indicator"
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.16
+        "opacity": 0
       },
       "translucency": {
-        "enabled": true,
-        "value": 1.0
+        "enabled": false,
+        "value": 0
       }
     },
     {
       "name": "Spark",
       "layers": [
         {
-          "glass": true,
-          "image-name": "Spark.svg",
-          "name": "Spark"
+          "glass": false,
+          "name": "Spark",
+          "image-name-specializations": [
+            {
+              "value": "Spark.png"
+            },
+            {
+              "appearance": "dark",
+              "value": "Spark Dark.png"
+            }
+          ]
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.16
+        "opacity": 0
       },
       "translucency": {
-        "enabled": true,
-        "value": 0.65
+        "enabled": false,
+        "value": 0
       }
     },
     {
@@ -89,6 +103,19 @@
           "glass": false,
           "image-name": "Inner Track.svg",
           "name": "Inner Track"
+        },
+        {
+          "name": "Lavender / Plum",
+          "glass": false,
+          "image-name-specializations": [
+            {
+              "value": "Background light.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "Background dark.svg"
+            }
+          ]
         }
       ],
       "shadow": {

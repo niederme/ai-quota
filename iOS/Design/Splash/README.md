@@ -1,11 +1,7 @@
-# Approved splash artwork
+# Splash artwork
 
-Source: https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=502-17
+The launch screen uses the foreground groups from [Default / Lavender and Dark / Plum in Figma](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1045-21214). The purple spark belongs to Default and the pale spark belongs to Dark.
 
-Approved September 22, 2026. Editable vectors and glass effects live in icon-1 on Page 1.
-Export the transparent frame as PNG at widths 420, 840, and 1260 for LaunchArtwork 1x/2x/3x. The 1024px master is preserved here. Both appearance slots currently use the approved artwork unchanged.
+For each appearance, export Track Beds, Quota Arcs, Spark, and Indicators together on their original transparent 1024-pixel canvas. Preserve the layer order and padding. Supply square PNGs at 420, 840, and 1260 pixels in `LaunchArtwork.imageset`. The storyboard fits the artwork within 60% of the viewport dimensions, caps its width at 315 points, and centers it 48% down the viewport.
 
-The app icon and onboarding tile remain Icon Composer renders. The splash background is separate. generate-ios-splash.py only regenerates the background; it must not replace the approved foreground.
-
-The centered square frame uses 80% of viewport width, capped at 420pt and 80% of viewport height. Transparent source padding makes the visible mark about 57% of phone viewport width.
-The artwork center is 48% down the viewport, an optical offset 2% above the geometric center.
+`scripts/generate-ios-splash.py` maintains the separate full-screen gradient backgrounds.
