@@ -22,6 +22,13 @@ public enum ServiceType: String, Codable, CaseIterable, Sendable {
     }
 }
 
+/// App-wide light/dark choice. Widgets always follow the system.
+public enum AppAppearance: String, Codable, CaseIterable, Sendable {
+    case system
+    case light
+    case dark
+}
+
 public enum MenuBarDisplayMode: String, Codable, CaseIterable, Sendable {
     case single
     case both
@@ -203,6 +210,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var menuBarAccountIDs: [String]?
     /// Whether the user opted into anonymous usage analytics.
     public var analyticsEnabled: Bool
+    /// System follows macOS; Light and Dark force the app's windows and popover.
+    public var appearance: AppAppearance
 
     public static let `default` = AppSettings(
         refreshIntervalMinutes: autoRefreshIntervalMinutes,
@@ -210,7 +219,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         menuBarService: .codex,
         menuBarDisplayMode: .both,
         menuBarAccountIDs: nil,
-        analyticsEnabled: false
+        analyticsEnabled: false,
+        appearance: .system
     )
 
     public init(
@@ -219,7 +229,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         menuBarService: ServiceType = .codex,
         menuBarDisplayMode: MenuBarDisplayMode = .both,
         menuBarAccountIDs: [String]? = nil,
-        analyticsEnabled: Bool = false
+        analyticsEnabled: Bool = false,
+        appearance: AppAppearance = .system
     ) {
         self.refreshIntervalMinutes = Self.normalizeRefreshIntervalMinutes(refreshIntervalMinutes)
         self.notifications = notifications
@@ -227,6 +238,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.menuBarDisplayMode = menuBarDisplayMode
         self.menuBarAccountIDs = menuBarAccountIDs
         self.analyticsEnabled = analyticsEnabled
+        self.appearance = appearance
     }
 
     /// Filters the display-ordered account list without changing its order.
@@ -261,6 +273,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         notifications = try c.decodeIfPresent(NotificationPreferences.self, forKey: .notifications)
             ?? NotificationPreferences()
         analyticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .analyticsEnabled) ?? false
+        // An unknown future value falls back to System rather than failing the whole decode.
+        appearance = (try? c.decodeIfPresent(AppAppearance.self, forKey: .appearance)) ?? .system
         // Legacy key `notificationsEnabled` is intentionally not migrated —
         // the default (all on) is the right starting point for all users.
     }
