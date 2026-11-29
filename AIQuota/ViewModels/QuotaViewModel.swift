@@ -437,7 +437,12 @@ final class QuotaViewModel {
 
     // MARK: - Shared state
 
-    var settings: AppSettings = SharedDefaults.loadSettings()
+    var settings: AppSettings = SharedDefaults.loadSettings() {
+        didSet {
+            // Covers the Settings picker and Reset AIQuota (back to System).
+            if settings.appearance != oldValue.appearance { settings.appearance.apply() }
+        }
+    }
     private var lastSavedSettings: AppSettings = SharedDefaults.loadSettings()
     /// Which service's panel is visible in the popover.
     var activeService: ServiceType = .codex

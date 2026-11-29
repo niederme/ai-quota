@@ -107,6 +107,7 @@ final class OnboardingTests: XCTestCase {
         try isolated { defaults in
             defaults.set("keep", forKey: "unrelated")
             defaults.set(10, forKey: "refreshIntervalMinutes")
+            defaults.set(MobileAppearance.dark.rawValue, forKey: MobileAppearance.key)
             defaults.set(true, forKey: MobileAnalytics.enabledKey)
             defaults.set("2026-09-22", forKey: MobileAnalytics.lastActiveDateKey)
             defaults.set(true, forKey: "notifications.enabled")
@@ -119,6 +120,7 @@ final class OnboardingTests: XCTestCase {
             XCTAssertEqual(progress.step, .welcome)
             XCTAssertTrue(progress.shouldPresent(hasExistingAccount: false))
             XCTAssertNil(defaults.object(forKey: "refreshIntervalMinutes"))
+            XCTAssertNil(defaults.object(forKey: MobileAppearance.key))
             XCTAssertNil(defaults.object(forKey: MobileAnalytics.enabledKey))
             XCTAssertNil(defaults.object(forKey: MobileAnalytics.lastActiveDateKey))
             XCTAssertNil(defaults.object(forKey: "notifications.enabled"))

@@ -29,6 +29,8 @@ struct AIQuotaApp: App {
         LegacyDefaultsMigration.migrateIfNeeded(bundleIdentifier: "com.niederme.AIQuota")
         LaunchServicesSync.repairIfNeeded()
         #endif
+        // Before any window or the popover draws, so a forced mode never flashes the system one.
+        SharedDefaults.loadSettings().appearance.apply()
         #if DEMO_MODE
         let demoSession = DemoSession.shared
         _viewModel = State(initialValue: demoSession.viewModel)
@@ -309,6 +311,26 @@ final class GentleSparkleDriverDelegate: NSObject, SPUStandardUserDriverDelegate
 }
 
 #endif
+
+// MARK: - Appearance
+
+extension AppAppearance {
+    /// Nil follows macOS. Every window, the popover and the dynamic colours in
+    /// AdaptiveColors.swift (sheet tint, glow, rim) resolve against this, so a
+    /// forced mode picks that mode's glass values. The menu bar icon keeps
+    /// following the menu bar, and widgets keep following the system.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+
+    @MainActor func apply() {
+        NSApplication.shared.appearance = nsAppearance
+    }
+}
 
 // MARK: - Onboarding launcher
 

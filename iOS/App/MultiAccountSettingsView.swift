@@ -29,6 +29,7 @@ struct MultiAccountSettingsView: View {
                 Button("Try demo") { setDemoEnabled(true) }
             }
             Section {
+                MobileAppearancePicker()
                 Picker("Refresh every", selection: $refreshMinutes) {
                     Text("Auto").tag(0)
                     ForEach([1, 5, 10, 30], id: \.self) { Text("\($0) min").tag($0) }

@@ -89,6 +89,7 @@ struct MobileAccessApp: App {
             // Keep the native Home indicator eligible to remain visible across
             // live, demo, and setup screens. iOS still controls its final visibility.
             .persistentSystemOverlays(.visible)
+            .modifier(MobileAppearanceApplier())
         }
     }
 }
