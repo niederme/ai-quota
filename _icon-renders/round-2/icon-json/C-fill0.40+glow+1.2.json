@@ -1,0 +1,182 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.95294,0.90588,0.98824,1.00000",
+          "extended-srgb:0.80784,0.69804,0.88627,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.28627,0.18824,0.32157,1.00000",
+          "extended-srgb:0.15686,0.08627,0.20000,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Indicators",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Outer Indicator.svg",
+          "name": "Outer Indicator"
+        },
+        {
+          "glass": true,
+          "image-name": "Inner Indicator.svg",
+          "name": "Inner Indicator"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 1.0
+      }
+    },
+    {
+      "name": "Spark",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Spark.svg",
+          "name": "Spark",
+          "fill-specializations": [
+            {
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.65882,0.36078,1.00000,1.00000",
+                  "extended-srgb:0.41961,0.12941,0.78039,1.00000"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0.5,
+                    "y": 0
+                  },
+                  "stop": {
+                    "x": 0.5,
+                    "y": 1
+                  }
+                }
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.96863,0.94902,1.00000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.65
+      },
+      "position": {
+        "scale": 1.2,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Quota Arcs",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Outer Quota.svg",
+          "name": "Outer Quota"
+        },
+        {
+          "glass": false,
+          "image-name": "Inner Quota.svg",
+          "name": "Inner Quota"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "name": "Track Beds",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Outer Track.svg",
+          "name": "Outer Track",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.46275,0.46275,0.50196,0.40000"
+              }
+            }
+          ]
+        },
+        {
+          "glass": false,
+          "image-name": "Inner Track.svg",
+          "name": "Inner Track",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.46275,0.46275,0.50196,0.40000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
