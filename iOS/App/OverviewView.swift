@@ -630,7 +630,7 @@ struct OverviewReconnectButton: View {
     }
 }
 
-/// Shared semantic colors; overview cards mirror the Mac highlighted row surface.
+/// Shared semantic colors for the iOS overview.
 enum OverviewStyle {
     static let accent = Color("OverviewAccent")
     static let resetAccent = Color("OverviewResetAccent")
@@ -848,13 +848,13 @@ struct OverviewCardMaterial: ViewModifier {
     }
 }
 
-/// The Mac row's highlighted surface is the iOS card's resting surface.
 struct OverviewAccountSurface: View {
+    @Environment(\.colorScheme) private var scheme
     var pressed = false
 
     var body: some View {
         RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-            .fill(OverviewStyle.glass)
+            .fill(scheme == .light ? Color.white : OverviewStyle.glass)
             .overlay { OverviewStyle.accent.opacity(pressed ? 0.05 : 0) }
             .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
             .clipShape(RoundedRectangle(cornerRadius: OverviewStyle.accountRadius))
