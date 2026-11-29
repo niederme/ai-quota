@@ -854,7 +854,7 @@ struct OverviewAccountSurface: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-            .fill(scheme == .light ? Color.white : OverviewStyle.glass)
+            .fill(scheme == .light ? Color.white.opacity(0.55) : OverviewStyle.glass)
             .overlay { OverviewStyle.accent.opacity(pressed ? 0.05 : 0) }
             .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
             .clipShape(RoundedRectangle(cornerRadius: OverviewStyle.accountRadius))
