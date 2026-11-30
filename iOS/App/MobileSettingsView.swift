@@ -30,6 +30,7 @@ struct MobileSettingsView: View {
                 Text(codex.isDemo ? "The app and widgets show sample usage. Exit to connect your accounts or return to your saved connections." : "Explore sample usage without signing in. Your saved accounts are preserved.")
             }.listRowBackground(OverviewStyle.track)
             Section {
+                MobileAppearancePicker()
                 Picker("Refresh every", selection: refreshSelection) {
                     Text("Auto").tag(0)
                     ForEach([1, 5, 10, 30], id: \.self) { minutes in
@@ -114,6 +115,64 @@ struct MobileSettingsView: View {
         .sheet(isPresented: $showOnboarding, onDismiss: { setupProgress.dismiss() }) {
             OnboardingView(codex: codex, claude: claude, progress: setupProgress)
         }
+    }
+}
+
+/// App-wide light/dark choice, stored per device. Widgets keep following the system.
+enum MobileAppearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+    static let key = "appearance"
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    var style: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    /// Overrides whole windows rather than one view tree, so sheets, alerts,
+    /// menus and the in-app Safari follow the choice too.
+    @MainActor static func apply(_ rawValue: String) {
+        let style = (MobileAppearance(rawValue: rawValue) ?? .system).style
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows where window.overrideUserInterfaceStyle != style {
+                window.overrideUserInterfaceStyle = style
+            }
+        }
+    }
+}
+
+struct MobileAppearancePicker: View {
+    @AppStorage(MobileAppearance.key) private var appearance = MobileAppearance.system.rawValue
+
+    var body: some View {
+        Picker("Appearance", selection: $appearance) {
+            ForEach(MobileAppearance.allCases) { Text($0.title).tag($0.rawValue) }
+        }
+    }
+}
+
+/// Applies the stored appearance to this scene's windows on launch, when a new
+/// iPad window opens, and whenever the setting (or Reset All Settings) changes it.
+struct MobileAppearanceApplier: ViewModifier {
+    @AppStorage(MobileAppearance.key) private var appearance = MobileAppearance.system.rawValue
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { MobileAppearance.apply(appearance) }
+            .onChange(of: appearance) { MobileAppearance.apply(appearance) }
+            .onChange(of: phase) { MobileAppearance.apply(appearance) }
     }
 }
 
@@ -260,7 +319,7 @@ struct MobileNotificationControls: View {
 enum MobileSettingsReset {
     static func clearPreferences(standard: UserDefaults = .standard,
                                  shared: UserDefaults = MobileResetNotifications.defaults) {
-        for key in [MobileAnalytics.enabledKey, MobileAnalytics.lastActiveDateKey, "refreshIntervalMinutes", "mobileProbe.codexReading", "mobileProbe.claudeReading", CodexResetNotice.dismissalKey] {
+        for key in [MobileAnalytics.enabledKey, MobileAnalytics.lastActiveDateKey, "refreshIntervalMinutes", MobileAppearance.key, "mobileProbe.codexReading", "mobileProbe.claudeReading", CodexResetNotice.dismissalKey] {
             standard.removeObject(forKey: key)
         }
         for key in ["notifications.enabled", "notifications.codex", "notifications.claude", "notifications.error"] {

@@ -105,6 +105,11 @@ private struct GeneralSettingsPane: View {
         Form {
             Section {
                 LaunchAtLoginToggle().disabled(viewModel.isReadOnlyPreview)
+                Picker("Appearance", selection: $vm.settings.appearance) {
+                    Text("System").tag(AppAppearance.system)
+                    Text("Light").tag(AppAppearance.light)
+                    Text("Dark").tag(AppAppearance.dark)
+                }
                 Picker("Refresh usage", selection: $vm.settings.refreshIntervalMinutes) {
                     Text("Automatically").tag(0)
                     Text("Every minute").tag(1)

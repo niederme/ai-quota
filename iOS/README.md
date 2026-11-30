@@ -70,8 +70,17 @@ Notifications are configured per account, with one editable usage threshold
 every reset. The Mac app shares the same
 threshold model.
 
-Overview cards use the Mac account row's highlighted surface at rest, with 24pt
-corners, matching dial geometry, and an 8pt gap. The list fades only at edges
+Overview cards, the alerts list, the demo banner, and the refresh/settings
+capsule share one mostly clear surface defined by a glassy edge, so cards and
+controls read as one family. In dark it is accent 6% with a white 14% line on top
+and a white 8% hairline, over the plum wash. In light it is white 20% with a white
+hairline, a brighter top line and a soft plum shadow, over the base with two soft
+accent glows along the top (the 2.0 site's light theme). Reduce Transparency makes
+the surface opaque; Increase Contrast strengthens the edge. On the iPhone Duo the
+refresh/settings buttons are plain system toolbar buttons in the side rail, which iOS
+places under the clock and status on its own glass pill; the rail only takes
+system-styled buttons. The capsule's and rail's glyphs take the accent, lifted to #D77EF7 in dark so they stay crisp. Cards
+have 24pt corners, the Mac dial geometry, and an 8pt gap. The list fades only at edges
 where more content is hidden. Accessibility text sizes stack the dial above the
 details; accounts still open their service sheets when tapped.
 

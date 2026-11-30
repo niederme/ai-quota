@@ -42,15 +42,18 @@ struct CompactGaugeRenderingTests {
         #expect(singleInnerEdge > dualInnerEdge)
     }
 
-    @Test @MainActor func innerFillHasRoundedHead() throws {
-        // 50% puts the inner tip straight up (x 0.5, 0.21 from the top); the head
-        // reaches half a stroke (0.06) past it, clockwise.
-        let image = GaugeImageMaker.image(primaryPercent: 10, secondaryPercent: 50,
+    @Test @MainActor func fillsEndWithHardEdges() throws {
+        // 50% on both rings puts each tip straight up (x 0.5): the outer ring
+        // at 0.09 from the top, the inner at 0.21. Hard ends stop at the tip,
+        // with no needle dot or rounded head reaching past it clockwise.
+        let image = GaugeImageMaker.image(primaryPercent: 50, secondaryPercent: 50,
             limitReached: false, isLoading: false, size: 100)
         let data = try #require(image.tiffRepresentation)
         let rep = try #require(NSBitmapImageRep(data: data))
-        #expect(try sample(rep, x: 0.535, y: 0.21).alphaComponent > 0.3)
-        #expect(try sample(rep, x: 0.575, y: 0.21).alphaComponent < 0.2)
+        #expect(try sample(rep, x: 0.465, y: 0.09).alphaComponent > 0.9)
+        #expect(try sample(rep, x: 0.535, y: 0.09).alphaComponent < 0.3)
+        #expect(try sample(rep, x: 0.465, y: 0.21).alphaComponent > 0.4)
+        #expect(try sample(rep, x: 0.535, y: 0.21).alphaComponent < 0.2)
     }
 
     @Test @MainActor func refreshingRetainsKnownRingImage() throws {

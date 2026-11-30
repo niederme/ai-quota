@@ -43,7 +43,7 @@ public enum GaugeImageMaker {
 
         ctx.setLineWidth(lw)
 
-        // ── Tracks: flat ends so the arc terminations look clean ───────────
+        // ── Tracks and fills: flat ends so the arc terminations look clean ─
         ctx.setLineCap(.butt)
         ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.2))
         ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r1,
@@ -57,9 +57,9 @@ public enum GaugeImageMaker {
             ctx.strokePath()
         }
 
-        // Fills: flat start at 225° (a round lineCap would add a bubble there
-        // too), rounded head at the tip. The outer ring gets its head from the
-        // needle dot; the inner ring's head is part of its filled shape.
+        // Fills: hard (butt) ends at both the start and the tip, like the
+        // tracks. The menu bar dial stays crisp at 22pt; rounded heads are for
+        // the app icon and promo artwork only (John, 2026-11-28).
 
         // Both rings share the same status colour — driven by whichever metric
         // is worse. Inner ring stays dimmed (45%) when healthy so the outer
@@ -78,14 +78,6 @@ public enum GaugeImageMaker {
             ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r1,
                        startAngle: deg(225), endAngle: fillEnd1, clockwise: true)
             ctx.strokePath()
-
-            // Needle dot — anchors the fill tip so a near-full arc still reads as a gauge
-            let tx = cx + r1 * cos(fillEnd1)
-            let ty = cy + r1 * sin(fillEnd1)
-            let dr = lw * 0.5
-            ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.95))
-            ctx.addEllipse(in: CGRect(x: tx - dr, y: ty - dr, width: dr * 2, height: dr * 2))
-            ctx.fillPath()
         }
 
         // ── Inner fill: secondary (7-day) ─────────────────────────────────
@@ -95,10 +87,10 @@ public enum GaugeImageMaker {
         if pct2 > 0 {
             let isWarning = colorPct >= 0.85
             let alpha2: CGFloat = isWarning ? 0.65 : 0.45
-            ctx.setFillColor(sharedColor.copy(alpha: alpha2) ?? sharedColor)
-            ctx.addPath(roundHeadedArc(center: CGPoint(x: cx, y: cy), radius: r2, lineWidth: lw,
-                                       startAngle: deg(225), endAngle: deg(225.0 - pct2 * 270.0)))
-            ctx.fillPath()
+            ctx.setStrokeColor(sharedColor.copy(alpha: alpha2) ?? sharedColor)
+            ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r2,
+                       startAngle: deg(225), endAngle: deg(225.0 - pct2 * 270.0), clockwise: true)
+            ctx.strokePath()
         }
 
         // ── Sparkle ────────────────────────────────────────────────────────
@@ -131,21 +123,6 @@ public enum GaugeImageMaker {
         } else {
             return CGColor(red: 1.0, green: 1.0, blue: 1.0,  alpha: 1)   // white
         }
-    }
-
-    /// A clockwise arc band with a flat start and a semicircular head, built as
-    /// one filled outline. A round-capped stroke would also round the start, and
-    /// a separate head circle would double the alpha where it overlaps the band.
-    static func roundHeadedArc(center c: CGPoint, radius r: CGFloat, lineWidth: CGFloat,
-                               startAngle: CGFloat, endAngle: CGFloat) -> CGPath {
-        let half = lineWidth / 2
-        let tip = CGPoint(x: c.x + r * cos(endAngle), y: c.y + r * sin(endAngle))
-        let path = CGMutablePath()
-        path.addArc(center: c, radius: r + half, startAngle: startAngle, endAngle: endAngle, clockwise: true)
-        path.addArc(center: tip, radius: half, startAngle: endAngle, endAngle: endAngle - .pi, clockwise: true)
-        path.addArc(center: c, radius: r - half, startAngle: endAngle, endAngle: startAngle, clockwise: false)
-        path.closeSubpath()
-        return path
     }
 
     private static func deg(_ d: Double) -> CGFloat { CGFloat(d * .pi / 180) }

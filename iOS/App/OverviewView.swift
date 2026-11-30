@@ -630,7 +630,7 @@ struct OverviewReconnectButton: View {
     }
 }
 
-/// Shared semantic colors; overview cards mirror the Mac highlighted row surface.
+/// Shared semantic colors for the iOS overview.
 enum OverviewStyle {
     static let accent = Color("OverviewAccent")
     static let resetAccent = Color("OverviewResetAccent")
@@ -644,7 +644,6 @@ enum OverviewStyle {
     static let radius: CGFloat = 28
     static let accountRadius: CGFloat = 24
     static let glass = accent.opacity(0.06)
-    static let glassHighlight = accent.opacity(0.10)
     static let controlLavender = Color(red: 0.74, green: 0.61, blue: 0.84)
     /// Light-mode Reconnect fill; the Mac gauge accent (#8530BD).
     static let reconnectFill = Color(red: 0x85 / 255, green: 0x30 / 255, blue: 0xBD / 255)
@@ -694,6 +693,15 @@ struct OverviewWideHeader: View {
 
 /// A slightly lifted version of the card surface, legible over the bright header.
 struct OverviewActions: View {
+    /// The glyphs take the accent. Dark mode lifts it to the light reset purple
+    /// (#D77EF7) so the glyphs stay crisp over the purple header.
+    static var glyphStyle: Color { glassGlyph }
+    static let glassGlyph = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xD7 / 255, green: 0x7E / 255, blue: 0xF7 / 255, alpha: 1)
+            : (UIColor(named: "OverviewAccent") ?? .systemPurple)
+    })
+
     var refreshing = false
     var refreshDisabled = false
     let refresh: () -> Void
@@ -718,28 +726,14 @@ struct OverviewActions: View {
         }
         .font(.system(size: 20))
         .buttonStyle(.plain)
-        .foregroundStyle(OverviewStyle.primary)
+        .foregroundStyle(OverviewActions.glyphStyle)
         .background { OverviewActionSurface() }
     }
 }
 
+/// The refresh/settings capsule sits on the same surface as the account cards.
 struct OverviewActionSurface: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-        shape
-            .fill(reduceTransparency
-                ? (scheme == .dark ? Color(red: 0.20, green: 0.12, blue: 0.28)
-                                   : Color(red: 0.89, green: 0.84, blue: 0.94))
-                : OverviewStyle.controlLavender.opacity(scheme == .dark ? 0.12 : 0.10))
-            .overlay {
-                shape.strokeBorder(OverviewStyle.controlLavender.opacity(contrast == .increased ? 0.50 : 0.18), lineWidth: 1)
-            }
-            .allowsHitTesting(false)
-    }
+    var body: some View { OverviewAccountSurface() }
 }
 
 /// Quiet navigation/dismissal chrome shared by account and alert cards.
@@ -792,6 +786,8 @@ struct OverviewActionsToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         if sideRail {
+            // The rail is system chrome: plain bar buttons, which iOS places under
+            // the clock and status on its own glass pill. Only the glyphs are ours.
             ToolbarItemGroup(placement: .primaryAction) {
                 Button(action: refresh) {
                     if refreshing { ProgressView() }
@@ -799,7 +795,9 @@ struct OverviewActionsToolbar: ToolbarContent {
                 }
                 .disabled(refreshDisabled)
                 .accessibilityLabel(refreshing ? "Refreshing usage" : "Refresh usage")
+                .tint(OverviewActions.glyphStyle)
                 Button(action: settings) { Label("Settings", systemImage: "gearshape") }
+                    .tint(OverviewActions.glyphStyle)
             }
         } else {
             capsule
@@ -823,17 +821,32 @@ struct OverviewBackground: View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
                 OverviewStyle.base
-                if !reduceTransparency {
+                if !reduceTransparency && scheme == .light {
+                    // Two soft accent glows along the top, as on the 2.0 site's light theme.
+                    // The see-through cards' white edges need this little colour to read.
+                    glow(OverviewStyle.accent.opacity(0.10), x: 0.92, width: 420, height: 300, in: geometry.size)
+                    glow(OverviewStyle.accent.opacity(0.06), x: 0.20, width: 360, height: 210, in: geometry.size)
+                } else if !reduceTransparency {
+                    // Dark: plum wash from the top, accent glow top trailing.
                     LinearGradient(stops: [
-                        .init(color: Color(red: 102/255, green: 31/255, blue: 143/255).opacity(scheme == .dark ? 0.72 : 0.18), location: 0),
-                        .init(color: OverviewStyle.accent.opacity(scheme == .dark ? 0.12 : 0.05), location: 0.4),
+                        .init(color: Color(red: 102/255, green: 31/255, blue: 143/255).opacity(0.72), location: 0),
+                        .init(color: OverviewStyle.accent.opacity(0.12), location: 0.4),
                         .init(color: .clear, location: 0.7)
                     ], startPoint: .top, endPoint: .bottom)
-                    RadialGradient(colors: [OverviewStyle.accent.opacity(scheme == .dark ? 0.35 : 0.12), .clear],
+                    RadialGradient(colors: [OverviewStyle.accent.opacity(0.35), .clear],
                                    center: .topTrailing, startRadius: 0, endRadius: geometry.size.width * 0.85)
                 }
             }
         }.accessibilityHidden(true)
+    }
+
+    /// An elliptical glow hanging from the top edge, sized in points like the site's CSS.
+    private func glow(_ color: Color, x: CGFloat, width: CGFloat, height: CGFloat, in size: CGSize) -> some View {
+        RadialGradient(colors: [color, .clear], center: .center, startRadius: 0, endRadius: width)
+            .frame(width: width * 2, height: width * 2)
+            .scaleEffect(x: 1, y: height / width)
+            .position(x: size.width * x, y: 0)
+            .allowsHitTesting(false)
     }
 }
 
@@ -848,17 +861,42 @@ struct OverviewCardMaterial: ViewModifier {
     }
 }
 
-/// The Mac row's highlighted surface is the iOS card's resting surface.
+/// Account cards, the alerts list, the demo banner and the refresh/settings capsule
+/// share one surface: a mostly clear fill defined by a glassy edge.
+/// Dark: accent 6% with a white 14% line on top and a white 8% hairline.
+/// Light: white 20% with a white hairline, a brighter top line and a soft plum shadow.
+/// Reduce Transparency makes the fill opaque; Increase Contrast strengthens the edge.
 struct OverviewAccountSurface: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     var pressed = false
 
+    private static let plum = Color(red: 46 / 255, green: 16 / 255, blue: 74 / 255)
+    private static let opaqueDark = Color(red: 0.11, green: 0.07, blue: 0.14)
+
     var body: some View {
-        RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-            .fill(OverviewStyle.glass)
-            .overlay { OverviewStyle.accent.opacity(pressed ? 0.05 : 0) }
-            .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
-            .clipShape(RoundedRectangle(cornerRadius: OverviewStyle.accountRadius))
-            .allowsHitTesting(false)
+        let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
+        let increased = contrast == .increased
+        Group {
+            if scheme == .dark {
+                shape.fill(reduceTransparency ? Self.opaqueDark : OverviewStyle.glass)
+                    .overlay(alignment: .top) { Color.white.opacity(0.14).frame(height: 1) }
+                    .clipShape(shape)
+                    .overlay { shape.strokeBorder(Color.white.opacity(increased ? 0.30 : 0.08), lineWidth: increased ? 1 : 0.5) }
+            } else {
+                shape.fill(Color.white.opacity(reduceTransparency ? 1 : 0.20))
+                    .overlay(alignment: .top) { Color.white.opacity(0.90).frame(height: 1) }
+                    .clipShape(shape)
+                    .overlay {
+                        shape.strokeBorder(increased ? Self.plum.opacity(0.22) : Color.white.opacity(0.85),
+                                           lineWidth: increased ? 1 : 0.5)
+                    }
+                    .shadow(color: Self.plum.opacity(0.05), radius: 7, y: 4)
+            }
+        }
+        .overlay { shape.fill(OverviewStyle.accent.opacity(pressed ? 0.05 : 0)) }
+        .allowsHitTesting(false)
     }
 }
 
@@ -1181,9 +1219,12 @@ struct ProviderDialCardContent: View {
                 arc(reading?.secondaryWindow, lineWidth: 7 * scale, opacity: secondaryOpacity)
                     .padding(9 * scale)
             }
-            VStack(spacing: 5 * scale) {
+            // Two readouts (Figma "Gauge / iPhone / Claude Personal"): logo 3pt
+            // above a tight pair of 19pt lines on a 17pt pitch, the block sitting
+            // lower in the ring. A single readout keeps the looser Codex stack.
+            VStack(spacing: (showsSecondary ? Self.dualLogoGap : 5) * scale) {
                 Image(icon).resizable().scaledToFit().frame(width: 18 * scale, height: 18 * scale)
-                VStack(spacing: 2 * scale) {
+                VStack(spacing: (showsSecondary ? Self.dualLinePitch - Self.dualLineHeight : 2) * scale) {
                     if let budget = budgetOnly {
                         // One line, "44% 30d", like the Mac dial: the key is the
                         // calendar month's length and takes the ring's tint.
@@ -1200,7 +1241,7 @@ struct ProviderDialCardContent: View {
                 }
             }
             .frame(width: 80 * scale)
-            .offset(y: showsSecondary ? -5 * scale : 0)
+            .offset(y: (showsSecondary ? Self.dualReadoutOffset : 0) * scale)
             .foregroundStyle(tint)
         }
         .frame(width: 108 * scale, height: 108 * scale)
@@ -1210,11 +1251,19 @@ struct ProviderDialCardContent: View {
         .accessibilityLabel("\(name) allowance used")
         .accessibilityValue(reading?.accessibilitySummary ?? String(localized: "Allowance unavailable"))
     }
+    // Dual-ring readout geometry, shared with MacAccountDial.
+    static let dualLogoGap: CGFloat = 3
+    static let dualLineHeight: CGFloat = 19
+    static let dualLinePitch: CGFloat = 17
+    /// Centres the 57pt block (18 + 3 + 17 + 19) 1.5pt above the ring centre,
+    /// putting the logo top 29pt below the top of the 103pt dial.
+    static let dualReadoutOffset: CGFloat = -1.5
     private func dialValue(_ window: QuotaWindow?, label: String) -> some View {
         Text(window.map { "\($0.displayPercent)% \(label)" } ?? "— \(label)")
             .font(.system(size: 16 * dialScale, weight: .semibold).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.85)
+            .frame(height: showsSecondary ? Self.dualLineHeight * dialScale : nil)
     }
 
     private func resetCaption(_ window: QuotaWindow?, label: String) -> some View {

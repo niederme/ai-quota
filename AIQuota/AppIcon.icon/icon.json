@@ -2,13 +2,39 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "display-p3:0.16000,0.12000,0.29000,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.98824,0.98824,0.99216,1.00000",
+          "extended-srgb:0.94902,0.95294,0.96078,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "display-p3:0.06500,0.05000,0.13000,1.00000"
+        "linear-gradient": [
+          "extended-srgb:0.22745,0.14902,0.26275,1.00000",
+          "extended-srgb:0.11765,0.06275,0.15686,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
       }
     }
   ],
@@ -42,7 +68,20 @@
         {
           "glass": true,
           "image-name": "Spark.svg",
-          "name": "Spark"
+          "name": "Spark",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-srgb:0.59608,0.24314,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.96863,0.94902,1.00000,1.00000"
+              }
+            }
+          ]
         }
       ],
       "shadow": {
@@ -50,7 +89,7 @@
         "opacity": 0.16
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
         "value": 0.65
       }
     },
