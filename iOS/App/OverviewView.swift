@@ -862,9 +862,9 @@ struct OverviewCardMaterial: ViewModifier {
 }
 
 /// Account cards, the alerts list, the demo banner and the refresh/settings capsule
-/// share one surface: a mostly clear fill defined by a glassy edge.
+/// share one surface: a translucent fill with a glassy edge.
 /// Dark: accent 6% with a white 14% line on top and a white 8% hairline.
-/// Light: white 20% with a white hairline, a brighter top line and a soft plum shadow.
+/// Light: white 35% with a white hairline, a brighter top line and a soft plum shadow.
 /// Reduce Transparency makes the fill opaque; Increase Contrast strengthens the edge.
 struct OverviewAccountSurface: View {
     @Environment(\.colorScheme) private var scheme
@@ -885,7 +885,7 @@ struct OverviewAccountSurface: View {
                     .clipShape(shape)
                     .overlay { shape.strokeBorder(Color.white.opacity(increased ? 0.30 : 0.08), lineWidth: increased ? 1 : 0.5) }
             } else {
-                shape.fill(Color.white.opacity(reduceTransparency ? 1 : 0.20))
+                shape.fill(Color.white.opacity(reduceTransparency ? 1 : 0.35))
                     .overlay(alignment: .top) { Color.white.opacity(0.90).frame(height: 1) }
                     .clipShape(shape)
                     .overlay {
