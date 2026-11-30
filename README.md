@@ -18,7 +18,7 @@ include multiple accounts or the redesigned Settings.
 - See Codex and Claude usage together, or connect just the service you use.
 - Connect more than one account per service, rename them, and reorder their cards.
   Signing in to an account that is already connected adds nothing.
-- Follow six months of Codex activity in a daily heatmap on each Codex account.
+- Follow a year of Codex activity in a daily heatmap on each Codex account.
 - Get a dismissible notice when Codex announces or hints at a usage reset.
 - Check reset times, plan information, and available spending or credit details.
 - Keep usage visible with widgets and alerts at a usage threshold you choose
@@ -41,7 +41,7 @@ support still needs field testing.
 3. Launch AIQuota and follow guided setup to connect your accounts.
 
 The menu-bar sheet shows a card for each connected account, with its dial,
-reset times, and (for Codex) the six-month activity graph. The sheet is
+reset times, and (for Codex) the one-year activity graph. The sheet is
 translucent plum glass that lets the desktop show through, with a purple glow
 and a bright rim on its edge, and adapts to light and dark appearance. Captions
 on it are near-white in dark and deep plum in light so they stay readable over
@@ -76,7 +76,7 @@ The app includes independent Codex and Claude sign-in, multiple accounts per
 service, guided onboarding, Home Screen and Lock Screen widgets, refresh
 controls, and per-account alerts. In **Settings → Accounts** you can add, rename,
 and remove accounts and pick the widget default; drag cards on the overview to
-reorder them. Each Codex card includes a full-width six-month activity heatmap
+reorder them. Each Codex card includes a full-width one-year activity heatmap
 that matches the Mac palette.
 Codex sign-in uses one **Copy code and continue** action and retains the browser
 when you close and reopen the same attempt. **Reset All Settings** clears local

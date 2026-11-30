@@ -34,7 +34,7 @@ A heads-up before you hit your limit. Track Claude and Codex usage, get push ale
 
 ### Description
 
-1617 / 4000 characters
+1613 / 4000 characters
 
 ```text
 Know your limits before they break your flow.
@@ -54,7 +54,7 @@ RIGHT ON YOUR HOME SCREEN
 Choose from small, medium, and large widgets to follow one account or see several together. Lock Screen widgets keep your usage a glance away, with clear and tinted appearances that fit your setup.
 
 SEE YOUR CODING RHYTHM
-Explore six months of Codex activity in a daily heatmap. Spot busy stretches and see how your usage changes over time.
+Explore a year of Codex activity in a daily heatmap. Spot busy stretches and see how your usage changes over time.
 
 Start with guided setup, or try demo mode to explore AIQuota before connecting an account.
 

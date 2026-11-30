@@ -34,7 +34,7 @@ Un aviso antes de llegar al límite. Controla tu uso de Claude y Codex, recibe n
 
 ### Description
 
-1767 / 4000 characters
+1763 / 4000 characters
 
 ```text
 Conoce tus límites antes de que corten tu ritmo.
@@ -54,7 +54,7 @@ EN TU PANTALLA DE INICIO
 Elige widgets pequeños, medianos o grandes para seguir una cuenta o ver varias a la vez. Los widgets de la pantalla de bloqueo te muestran tu uso de un vistazo, con apariencias transparente y tintada que encajan con tu configuración.
 
 DESCUBRE TU RITMO DE PROGRAMACIÓN
-Explora seis meses de actividad de Codex en un mapa de calor diario. Detecta las rachas de más trabajo y observa cómo cambia tu uso con el tiempo.
+Explora un año de actividad de Codex en un mapa de calor diario. Detecta las rachas de más trabajo y observa cómo cambia tu uso con el tiempo.
 
 Empieza con la configuración guiada o prueba el modo demo para explorar AIQuota antes de conectar una cuenta.
 

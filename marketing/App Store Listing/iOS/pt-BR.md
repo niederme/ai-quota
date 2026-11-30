@@ -34,7 +34,7 @@ Um aviso antes de atingir o limite. Acompanhe o uso do Claude e do Codex, receba
 
 ### Description
 
-1827 / 4000 characters
+1823 / 4000 characters
 
 ```text
 Conheça seus limites antes que eles quebrem seu ritmo.
@@ -54,7 +54,7 @@ DIRETO NA TELA DE INÍCIO
 Escolha widgets pequenos, médios ou grandes para acompanhar uma conta ou ver várias juntas. Os widgets da Tela Bloqueada deixam seu uso sempre à vista, com aparências transparente e tingida que combinam com a sua configuração.
 
 VEJA SEU RITMO DE PROGRAMAÇÃO
-Explore seis meses de atividade do Codex em um mapa de calor diário. Identifique os períodos mais intensos e veja como seu uso muda ao longo do tempo.
+Explore um ano de atividade do Codex em um mapa de calor diário. Identifique os períodos mais intensos e veja como seu uso muda ao longo do tempo.
 
 Comece com a configuração guiada ou experimente o modo de demonstração para explorar o AIQuota antes de conectar uma conta.
 

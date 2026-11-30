@@ -34,7 +34,7 @@ Une alerte avant d’atteindre votre limite. Suivez Claude et Codex, recevez des
 
 ### Description
 
-1978 / 4000 characters
+1975 / 4000 characters
 
 ```text
 Connaissez vos limites avant qu’elles ne coupent votre élan.
@@ -54,7 +54,7 @@ DIRECTEMENT SUR L’ÉCRAN D’ACCUEIL
 Choisissez des widgets petits, moyens ou grands pour suivre un compte ou en voir plusieurs à la fois. Les widgets de l’écran verrouillé gardent votre utilisation sous les yeux, avec des apparences transparente et teintée adaptées à votre configuration.
 
 VOTRE RYTHME DE CODE
-Explorez six mois d’activité Codex dans une carte de chaleur quotidienne. Repérez les périodes chargées et voyez comment votre utilisation évolue au fil du temps.
+Explorez un an d’activité Codex dans une carte de chaleur quotidienne. Repérez les périodes chargées et voyez comment votre utilisation évolue au fil du temps.
 
 Commencez par la configuration guidée, ou essayez le mode démo pour découvrir AIQuota avant de connecter un compte.
 
