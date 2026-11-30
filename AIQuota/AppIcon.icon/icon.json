@@ -72,20 +72,7 @@
           "fill-specializations": [
             {
               "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.79216,0.55294,0.94510,1.00000",
-                  "extended-srgb:0.45490,0.20784,0.58824,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
+                "solid": "extended-srgb:0.59608,0.24314,1.00000,1.00000"
               }
             },
             {
@@ -102,7 +89,7 @@
         "opacity": 0.16
       },
       "translucency": {
-        "enabled": true,
+        "enabled": false,
         "value": 0.65
       }
     },
