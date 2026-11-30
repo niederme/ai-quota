@@ -22,8 +22,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.28627,0.18824,0.32157,1.00000",
-          "extended-srgb:0.15686,0.08627,0.20000,1.00000"
+          "extended-srgb:0.17255,0.10980,0.20392,1.00000",
+          "extended-srgb:0.08235,0.03922,0.10980,1.00000"
         ],
         "orientation": {
           "start": {
