@@ -114,6 +114,91 @@ The apps share an Xcode project with separate Mac and iOS schemes.
 - [Design references and HTML prototypes](prototypes/README.md)
 - Design systems for the [apps](https://github.com/niederme/design-systems/tree/main/aiquota-app-design-system) and the [website](https://github.com/niederme/design-systems/tree/main/aiquota-website-design-system), kept in the design-systems repo and used in Claude Design
 
+## Localization
+
+The Mac app, iOS app and widgets ship in English plus German (`de`), French
+(`fr`), Spanish (`es`), Brazilian Portuguese (`pt-BR`), Japanese (`ja`) and
+Korean (`ko`). English is the source language. Never translate AIQuota,
+Claude, Claude Code, Codex, ChatGPT, OpenAI, Anthropic or plan names.
+
+### String Catalogs
+
+Every user-facing string lives in a String Catalog (`.xcstrings`). Edit the
+catalogs in Xcode, or keep Xcode's JSON formatting when you edit them by script.
+
+| Catalog | Covers |
+| --- | --- |
+| [`AIQuota/Resources/Localizable.xcstrings`](AIQuota/Resources/Localizable.xcstrings) | Mac app |
+| [`AIQuotaWidget/Resources/Localizable.xcstrings`](AIQuotaWidget/Resources/Localizable.xcstrings) | Mac widgets |
+| [`iOS/App/Localizable.xcstrings`](iOS/App/Localizable.xcstrings) | iOS app |
+| [`iOS/Widget/Localizable.xcstrings`](iOS/Widget/Localizable.xcstrings), [`InfoPlist.xcstrings`](iOS/Widget/InfoPlist.xcstrings) | iOS widgets and the widget extension's display name |
+| [`iOS/CopySignInCode/Localizable.xcstrings`](iOS/CopySignInCode/Localizable.xcstrings) | Copy Sign-In Code action |
+| [`Packages/AIQuotaKit/.../Localizable.xcstrings`](Packages/AIQuotaKit/Sources/AIQuotaKit/Resources/Localizable.xcstrings) | Shared Mac strings: reset captions, notifications, budgets |
+| [`Packages/MobileAccessCore/.../Localizable.xcstrings`](Packages/MobileAccessCore/Sources/MobileAccessCore/Resources/Localizable.xcstrings) | Shared iOS strings: reset captions, widget text, Codex reset banner |
+| [`marketing/AppStoreScreenshots.xcstrings`](marketing/AppStoreScreenshots.xcstrings) | App Store screenshot headlines and descriptions (not built into the app) |
+
+Strings in the Swift packages use `String(localized:bundle: .module)`; both
+packages declare `defaultLocalization: "en"`. Dates, amounts, currencies and
+plurals go through Foundation format styles and catalog plural variants, not
+hand-built English. Window keys (`5h`, `7d`) and monthly keys (`28d`, `30d`,
+`31d`) are localized too.
+
+When you add or change a string, build once so Xcode extracts it into the
+catalog, then add all six translations before merging. Untranslated keys fall
+back to English at runtime.
+
+### Translating with Lochness
+
+[Lochness](https://github.com/ronyfadel/lochness) looks strings up in Apple's
+own macOS and iOS translations, so standard terms (Settings, Sign In, Widgets,
+Lock Screen) match the system. For the launch it matched Apple's wording for
+720 of 791 strings; the rest were translated by hand. Apple's wording is a
+suggestion, not a rule: "Working", "Weekly" and "Credits" mean something
+different in AIQuota than in Apple's strings.
+
+It runs on a Mac only: it builds a local database from the Mac's own system
+translations and the installed iOS simulator runtime. Set the languages on the
+first scan; to change them later, purge and scan again.
+
+```bash
+pipx install git+https://github.com/ronyfadel/lochness
+sudo xcodebuild -runFirstLaunch      # after an Xcode update, or simctl hangs
+lochness scan --langs de-DE,fr-FR,es-ES,pt-BR,ja-JP,ko-KR
+lochness suggest iOS/App/Localizable.xcstrings -p iOS -l de,fr,es,pt-BR,ja,ko --only-missing -o suggestions.json
+lochness check AIQuota/Resources/Localizable.xcstrings -p macOS -l de,fr,es,pt-BR,ja,ko
+lochness status                      # where the database is and how big it is
+lochness purge                       # delete the database when you're done
+```
+
+The database is about 0.6 GB for these six languages and lives in
+`~/Library/Application Support/lochness/`. Nothing from it ships in the app, so
+purge it between translation passes and scan again next time.
+
+### Checking layouts
+
+German and French run longest, and Japanese and Korean wrap differently, so
+check new UI in all six languages before merging. Run a scheme with
+`-AppleLanguages "(de)" -AppleLocale de_DE` (or set the App Language in the
+scheme's Run options). The smallest screens to check are iPhone SE and the
+outer display of a foldable iPhone. Widgets, dials and the onboarding bottom bar
+are the tightest spots.
+
+### Website
+
+The 2.0 site is translated into the same six languages. Edit the English pages
+only, then run `python3 scripts/build-site-translations.py`; the translations
+are in `scripts/site-translations/<lang>.json`, keyed by the English text. See
+[Website previews and deployment](docs/website-development.md). The 2.0 site
+is not on `main` yet: it lands when the 2.0 app is in the App Store.
+
+### App Store screenshots
+
+Screenshot copy comes from
+[`marketing/AppStoreScreenshots.xcstrings`](marketing/AppStoreScreenshots.xcstrings);
+text that appears inside the app comes from the shipping catalogs above. The
+[screenshot guide](marketing/Screenshots%202.0/README.md) covers the Figma
+frames and export layout.
+
 ## Anonymous usage analytics
 
 Optional usage sharing is off by default. **Share anonymous usage data** appears
