@@ -16,6 +16,14 @@ The English sections are the artwork masters. Each localized section contains it
 | Korean (`ko`) | [iPhone](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-20666) | [iPad](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-20743) | [Duo](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-20911) | [Mac](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-21071) |
 | Brazilian Portuguese (`pt-BR`) | [iPhone](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-21153) | [iPad](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-21230) | [Duo](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-21398) | [Mac](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1224-21558) |
 
+## Promotional artwork
+
+The [promotional exports](../App%20Store%20Promotional%20Artwork%202.0) follow `<locale>/<frame>.png`. Each language has four 1× RGB PNGs. Header and Header-2 are 3840 × 1646, Search is 3840 × 2560, and Universal is 5244 × 2950. Header and Universal share the AIQuota brand artwork across languages. Check source opacity and strip the alpha channel using the same procedure as the screenshots.
+
+Use the localized iOS-01 device for Search and the campaign catalog for its headline and description. Set Search headings to **110% line height** and descriptions to **120%**. Header-2 uses the usage-window abbreviations from the corresponding localized device. For Japanese and Korean, the Search description and gauge labels have visible vector artwork paired with editable source text. Refresh the vector artwork after editing those strings and inspect a rendered frame to confirm every glyph appears.
+
+Editable sections by language: [English](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1057-21173) · [Deutsch](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1280-22916) · [Español](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1279-61346) · [Français](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1279-62258) · [日本語](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1279-63170) · [한국어](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1279-64064) · [Português (Brasil)](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1279-64958)
+
 ## Copy and artwork
 
 - Default text boxes to **Auto height** in Figma. Set the width for the intended line length and let the height follow the copy in each language. Use auto width for single-line labels that size to their content. Check the rendered frame for collisions after a translation wraps.
