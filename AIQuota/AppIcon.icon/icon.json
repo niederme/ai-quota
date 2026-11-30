@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.95294,0.90588,0.98824,1.00000",
-          "extended-srgb:0.80784,0.69804,0.88627,1.00000"
+          "extended-srgb:0.98039,0.98039,0.98431,1.00000",
+          "extended-srgb:0.87451,0.88235,0.89412,1.00000"
         ],
         "orientation": {
           "start": {
