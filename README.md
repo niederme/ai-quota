@@ -137,15 +137,26 @@ catalogs in Xcode, or keep Xcode's JSON formatting when you edit them by script.
 | [`Packages/MobileAccessCore/.../Localizable.xcstrings`](Packages/MobileAccessCore/Sources/MobileAccessCore/Resources/Localizable.xcstrings) | Shared iOS strings: reset captions, widget text, Codex reset banner |
 | [`marketing/AppStoreScreenshots.xcstrings`](marketing/AppStoreScreenshots.xcstrings) | App Store screenshot headlines and descriptions (not built into the app) |
 
-Strings in the Swift packages use `String(localized:bundle: .module)`; both
-packages declare `defaultLocalization: "en"`. Dates, amounts, currencies and
-plurals go through Foundation format styles and catalog plural variants, not
-hand-built English. Window keys (`5h`, `7d`) and monthly keys (`28d`, `30d`,
-`31d`) are localized too.
+Writing strings:
 
-When you add or change a string, build once so Xcode extracts it into the
-catalog, then add all six translations before merging. Untranslated keys fall
-back to English at runtime.
+- Use `String(localized:)` (with `bundle: .module` in the Swift packages, which
+  both declare `defaultLocalization: "en"`) and give every string a translator
+  comment that says where it appears and how much room it has.
+- Format dates, amounts and currencies with Foundation format styles and the
+  user's locale, never a fixed English pattern. Use catalog plural variants
+  instead of building "1 day" / "2 days" in code.
+- Window keys (`5h`, `7d`) and monthly keys (`28d`, `30d`, `31d`) stay English
+  in code as identifiers. Show them through `WindowKeyText`
+  ([MobileAccessCore](Packages/MobileAccessCore/Sources/MobileAccessCore/WindowKeyText.swift)),
+  which localizes them at display time.
+
+When you add or change a string, build the scheme in Xcode so it extracts the
+string into the catalog, then add all six translations before merging.
+`xcodebuild -exportLocalizations` doesn't work on the full project, because the
+Store targets share product names with the direct-distribution ones.
+Untranslated keys fall back to English at runtime. The catalogs are the
+translation memory: reuse an existing translation of a term before writing a
+new one.
 
 ### Translating with Lochness
 
@@ -185,17 +196,21 @@ are the tightest spots.
 
 ### Website
 
-The 2.0 site is translated into the same six languages. Edit the English pages
-only, then run `python3 scripts/build-site-translations.py`; the translations
-are in `scripts/site-translations/<lang>.json`, keyed by the English text. See
-[Website previews and deployment](docs/website-development.md). The 2.0 site
-is not on `main` yet: it lands when the 2.0 app is in the App Store.
+The live site is English only. The 2.0 site
+([PR #251](https://github.com/niederme/ai-quota/pull/251)) adds the same six
+languages and lands when the 2.0 app is in the App Store. On that site, edit
+the English pages only, then run `python3 scripts/build-site-translations.py`;
+the translations are in `scripts/site-translations/<lang>.json`, keyed by the
+English text. See [Website previews and deployment](docs/website-development.md).
 
 ### App Store screenshots
 
 Screenshot copy comes from
 [`marketing/AppStoreScreenshots.xcstrings`](marketing/AppStoreScreenshots.xcstrings);
-text that appears inside the app comes from the shipping catalogs above. The
+text that appears inside the app comes from the shipping catalogs above.
+New screenshot translations stay marked `needs_review` in that catalog until a
+reviewer signs off. Check German headlines for long words, and break Japanese
+and Korean headlines by hand, never inside a word. The
 [screenshot guide](marketing/Screenshots%202.0/README.md) covers the Figma
 frames and export layout.
 
