@@ -26,6 +26,8 @@ The English sections are the artwork masters. Each localized section contains it
 
 ## Export and verify
 
+Mac 04 uses two linked instances of Apple’s light macOS Notification component. The master is 344 points wide. The campaign desktop is scaled by 1.28, so each banner is 440.32 Figma pixels wide. Keep the AIQuota icon in the leading slot, disable the image attachment, and let each localized message determine the banner height. [Apple notification reference in App 2.0](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1255-7259)
+
 Export each numbered frame using its Figma PNG preset. Save it in its matching locale and platform directory.
 
 | Folder | Figma frame | Scale | PNG dimensions |
