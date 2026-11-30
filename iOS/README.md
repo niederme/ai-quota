@@ -71,9 +71,9 @@ every reset. The Mac app shares the same
 threshold model.
 
 Overview cards, the alerts list, the demo banner, and the refresh/settings
-capsule share one mostly clear surface defined by a glassy edge, so cards and
+capsule share one translucent surface with a glassy edge, so cards and
 controls read as one family. In dark it is accent 6% with a white 14% line on top
-and a white 8% hairline, over the plum wash. In light it is white 20% with a white
+and a white 8% hairline, over the plum wash. In light it is white 35% with a white
 hairline, a brighter top line and a soft plum shadow, over the base with two soft
 accent glows along the top (the 2.0 site's light theme). Reduce Transparency makes
 the surface opaque; Increase Contrast strengthens the edge. On the iPhone Duo the
