@@ -1,0 +1,146 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.98039,0.98039,0.98431,1.00000",
+          "extended-srgb:0.87451,0.88235,0.89412,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.25490,0.16863,0.29020,1.00000",
+          "extended-srgb:0.13725,0.07451,0.17647,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Indicators",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Outer Indicator.svg",
+          "name": "Outer Indicator"
+        },
+        {
+          "glass": true,
+          "image-name": "Inner Indicator.svg",
+          "name": "Inner Indicator"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 1.0
+      }
+    },
+    {
+      "name": "Spark",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Spark.svg",
+          "name": "Spark",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "extended-srgb:0.59608,0.24314,1.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.96863,0.94902,1.00000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.65
+      }
+    },
+    {
+      "name": "Quota Arcs",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Outer Quota.svg",
+          "name": "Outer Quota"
+        },
+        {
+          "glass": false,
+          "image-name": "Inner Quota.svg",
+          "name": "Inner Quota"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "name": "Track Beds",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "Outer Track.svg",
+          "name": "Outer Track"
+        },
+        {
+          "glass": false,
+          "image-name": "Inner Track.svg",
+          "name": "Inner Track"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
