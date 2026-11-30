@@ -24,7 +24,7 @@ struct DemoBanner: View {
                 .buttonStyle(.bordered)
         }
         .padding(16)
-        .background(OverviewStyle.track, in: RoundedRectangle(cornerRadius: OverviewStyle.radius))
+        .background { OverviewAccountSurface() }
     }
 }
 

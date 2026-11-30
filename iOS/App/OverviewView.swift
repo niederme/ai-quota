@@ -644,6 +644,14 @@ enum OverviewStyle {
     static let radius: CGFloat = 28
     static let accountRadius: CGFloat = 24
     static let glass = accent.opacity(0.06)
+    /// Cards and the overview capsule. In dark, regular glass takes on whatever
+    /// is behind it, so a card over the purple header and one over the near-black
+    /// lower screen would read as different materials; a faint accent tint gives
+    /// them the same purple base. Light keeps untinted glass, like the system pill.
+    @available(iOS 26.0, *)
+    static func surfaceGlass(_ scheme: ColorScheme) -> Glass {
+        scheme == .dark ? .regular.tint(accent.opacity(0.14)) : .regular
+    }
     static let glassHighlight = accent.opacity(0.10)
     static let controlLavender = Color(red: 0.74, green: 0.61, blue: 0.84)
     /// Light-mode Reconnect fill; the Mac gauge accent (#8530BD).
@@ -695,10 +703,17 @@ struct OverviewWideHeader: View {
 /// A slightly lifted version of the card surface, legible over the bright header.
 struct OverviewActions: View {
     /// On glass the glyphs take the accent, like the system's side-rail buttons.
+    /// Dark mode lifts it to the light reset purple (#D77EF7) so the glyphs stay
+    /// crisp on glass over the purple header.
     static var glyphStyle: Color {
-        if #available(iOS 26.0, *) { return OverviewStyle.accent }
+        if #available(iOS 26.0, *) { return glassGlyph }
         return OverviewStyle.primary
     }
+    static let glassGlyph = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xD7 / 255, green: 0x7E / 255, blue: 0xF7 / 255, alpha: 1)
+            : (UIColor(named: "OverviewAccent") ?? .systemPurple)
+    })
 
     var refreshing = false
     var refreshDisabled = false
@@ -738,7 +753,7 @@ struct OverviewActionSurface: View {
         let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
         if #available(iOS 26.0, *) {
             // The same glass as the cards and the system's side-rail buttons.
-            Color.clear.glassEffect(.regular, in: shape).allowsHitTesting(false)
+            Color.clear.glassEffect(OverviewStyle.surfaceGlass(scheme), in: shape).allowsHitTesting(false)
         } else {
             legacy(shape)
         }
@@ -814,7 +829,9 @@ struct OverviewActionsToolbar: ToolbarContent {
                 }
                 .disabled(refreshDisabled)
                 .accessibilityLabel(refreshing ? "Refreshing usage" : "Refresh usage")
+                .tint(OverviewActions.glyphStyle)
                 Button(action: settings) { Label("Settings", systemImage: "gearshape") }
+                    .tint(OverviewActions.glyphStyle)
             }
         } else {
             capsule
@@ -875,7 +892,7 @@ struct OverviewAccountSurface: View {
         let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
         Group {
             if #available(iOS 26.0, *) {
-                Color.clear.glassEffect(.regular, in: shape)
+                Color.clear.glassEffect(OverviewStyle.surfaceGlass(scheme), in: shape)
             } else {
                 shape.fill(scheme == .light ? Color.white.opacity(0.55) : OverviewStyle.glass)
                     .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }

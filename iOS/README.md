@@ -73,7 +73,10 @@ threshold model.
 Overview cards, the alerts list, and the refresh/settings capsule share the
 system Liquid Glass on iOS 26 and later, the same material as the toolbar
 buttons in the iPhone Duo's side rail, so cards and controls read as one family
-in light and dark. The capsule's glyphs take the accent, like the side rail's.
+in light and dark; the demo banner uses the same surface. In dark the glass
+carries a faint accent tint (14%) so cards over the purple header and over the
+near-black lower screen read as the same material. The capsule's and side
+rail's glyphs take the accent, lifted to #D77EF7 in dark so they stay crisp.
 Earlier iOS versions keep a flat fill (white in light, accent 6% in dark). Cards
 have 24pt corners, the Mac dial geometry, and an 8pt gap. The list fades only at edges
 where more content is hidden. Accessibility text sizes stack the dial above the
