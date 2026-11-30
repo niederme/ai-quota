@@ -34,7 +34,7 @@ Um aviso antes de atingir o limite. Acompanhe o uso do Claude e do Codex na barr
 
 ### Description
 
-2006 / 4000 characters
+2010 / 4000 characters
 
 ```text
 Conheça seus limites antes que eles quebrem seu ritmo.
@@ -57,7 +57,7 @@ DIRETO NA MESA
 Escolha widgets pequenos, médios ou grandes para a Mesa ou a Central de Notificações e acompanhe um serviço ou veja os dois juntos.
 
 VEJA SEU RITMO DE PROGRAMAÇÃO
-Explore um ano de atividade do Codex em um mapa de calor diário. Abra uma conta do Codex para ver gráficos de uso diário por modelo e por app.
+Explore até um ano de atividade do Codex em um mapa de calor diário. Abra uma conta do Codex para ver gráficos de uso diário por modelo e por app.
 
 Comece com a configuração guiada para conectar suas contas e escolher seus alertas.
 

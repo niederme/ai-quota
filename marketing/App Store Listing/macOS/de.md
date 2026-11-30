@@ -34,7 +34,7 @@ Eine Warnung vor dem Limit. Behalte Claude und Codex in der Menüleiste im Blick
 
 ### Description
 
-2126 / 4000 characters
+2133 / 4000 characters
 
 ```text
 Kenne dein Limit, bevor es deinen Flow unterbricht.
@@ -57,7 +57,7 @@ DIREKT AUF DEINEM SCHREIBTISCH
 Wähle kleine, mittlere oder große Widgets für den Schreibtisch oder die Mitteilungszentrale, um einem Dienst zu folgen oder beide zusammen zu sehen.
 
 DEIN CODING-RHYTHMUS
-Entdecke ein Jahr Codex-Aktivität in einer täglichen Heatmap. Öffne einen Codex-Account für tägliche Nutzungsdiagramme nach Modell und nach App.
+Entdecke bis zu ein Jahr Codex-Aktivität in einer täglichen Heatmap. Öffne einen Codex-Account für tägliche Nutzungsdiagramme nach Modell und nach App.
 
 Starte mit der geführten Einrichtung, um deine Accounts zu verbinden und deine Hinweise festzulegen.
 

@@ -18,7 +18,7 @@ include multiple accounts or the redesigned Settings.
 - See Codex and Claude usage together, or connect just the service you use.
 - Connect more than one account per service, rename them, and reorder their cards.
   Signing in to an account that is already connected adds nothing.
-- Follow a year of Codex activity in a daily heatmap on each Codex account.
+- Follow up to a year of Codex activity in a daily heatmap on each Codex account.
 - Get a dismissible notice when Codex announces or hints at a usage reset.
 - Check reset times, plan information, and available spending or credit details.
 - Keep usage visible with widgets and alerts at a usage threshold you choose

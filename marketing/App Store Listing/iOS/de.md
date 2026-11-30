@@ -34,7 +34,7 @@ Eine Warnung vor dem Limit. Behalte Claude und Codex im Blick, erhalte Mitteilun
 
 ### Description
 
-1908 / 4000 characters
+1915 / 4000 characters
 
 ```text
 Kenne dein Limit, bevor es deinen Flow unterbricht.
@@ -54,7 +54,7 @@ DIREKT AUF DEINEM HOME-BILDSCHIRM
 Wähle kleine, mittlere oder große Widgets, um einem Account zu folgen oder mehrere zusammen zu sehen. Widgets auf dem Sperrbildschirm zeigen deine Nutzung auf einen Blick, auch in klarer und getönter Darstellung, passend zu deinem Setup.
 
 DEIN CODING-RHYTHMUS
-Entdecke ein Jahr Codex-Aktivität in einer täglichen Heatmap. Erkenne intensive Phasen und sieh, wie sich deine Nutzung mit der Zeit verändert.
+Entdecke bis zu ein Jahr Codex-Aktivität in einer täglichen Heatmap. Erkenne intensive Phasen und sieh, wie sich deine Nutzung mit der Zeit verändert.
 
 Starte mit der geführten Einrichtung oder probiere den Demomodus aus, um AIQuota kennenzulernen, bevor du einen Account verbindest.
 

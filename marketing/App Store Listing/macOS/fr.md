@@ -34,7 +34,7 @@ Une alerte avant d’atteindre votre limite. Suivez Claude et Codex depuis la ba
 
 ### Description
 
-2227 / 4000 characters
+2235 / 4000 characters
 
 ```text
 Connaissez vos limites avant qu’elles ne coupent votre élan.
@@ -57,7 +57,7 @@ DIRECTEMENT SUR LE BUREAU
 Choisissez des widgets petits, moyens ou grands pour le bureau ou le centre de notifications, pour suivre un service ou voir les deux ensemble.
 
 VOTRE RYTHME DE CODE
-Explorez un an d’activité Codex dans une carte de chaleur quotidienne. Ouvrez un compte Codex pour voir des graphiques d’utilisation quotidienne par modèle et par app.
+Explorez jusqu’à un an d’activité Codex dans une carte de chaleur quotidienne. Ouvrez un compte Codex pour voir des graphiques d’utilisation quotidienne par modèle et par app.
 
 Commencez par la configuration guidée pour connecter vos comptes et choisir vos alertes.
 

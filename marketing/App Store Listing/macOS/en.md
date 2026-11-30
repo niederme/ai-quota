@@ -34,7 +34,7 @@ A heads-up before you hit your limit. Track Claude and Codex usage from your men
 
 ### Description
 
-1793 / 4000 characters
+1799 / 4000 characters
 
 ```text
 Know your limits before they break your flow.
@@ -57,7 +57,7 @@ RIGHT ON YOUR DESKTOP
 Choose from small, medium, and large widgets for your desktop or Notification Center to follow one service or see both together.
 
 SEE YOUR CODING RHYTHM
-Explore a year of Codex activity in a daily heatmap. Open a Codex account for daily usage charts by model and by app.
+Explore up to a year of Codex activity in a daily heatmap. Open a Codex account for daily usage charts by model and by app.
 
 Start with guided setup to connect your accounts and choose your alerts.
 
