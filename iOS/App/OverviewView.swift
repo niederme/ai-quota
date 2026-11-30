@@ -644,15 +644,6 @@ enum OverviewStyle {
     static let radius: CGFloat = 28
     static let accountRadius: CGFloat = 24
     static let glass = accent.opacity(0.06)
-    /// Cards and the overview capsule. In dark, regular glass takes on whatever
-    /// is behind it, so a card over the purple header and one over the near-black
-    /// lower screen would read as different materials; a faint accent tint gives
-    /// them the same purple base. Light keeps untinted glass, like the system pill.
-    @available(iOS 26.0, *)
-    static func surfaceGlass(_ scheme: ColorScheme) -> Glass {
-        scheme == .dark ? .regular.tint(accent.opacity(0.14)) : .regular
-    }
-    static let glassHighlight = accent.opacity(0.10)
     static let controlLavender = Color(red: 0.74, green: 0.61, blue: 0.84)
     /// Light-mode Reconnect fill; the Mac gauge accent (#8530BD).
     static let reconnectFill = Color(red: 0x85 / 255, green: 0x30 / 255, blue: 0xBD / 255)
@@ -702,13 +693,9 @@ struct OverviewWideHeader: View {
 
 /// A slightly lifted version of the card surface, legible over the bright header.
 struct OverviewActions: View {
-    /// On glass the glyphs take the accent, like the system's side-rail buttons.
-    /// Dark mode lifts it to the light reset purple (#D77EF7) so the glyphs stay
-    /// crisp on glass over the purple header.
-    static var glyphStyle: Color {
-        if #available(iOS 26.0, *) { return glassGlyph }
-        return OverviewStyle.primary
-    }
+    /// The glyphs take the accent. Dark mode lifts it to the light reset purple
+    /// (#D77EF7) so the glyphs stay crisp over the purple header.
+    static var glyphStyle: Color { glassGlyph }
     static let glassGlyph = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0xD7 / 255, green: 0x7E / 255, blue: 0xF7 / 255, alpha: 1)
@@ -717,11 +704,14 @@ struct OverviewActions: View {
 
     var refreshing = false
     var refreshDisabled = false
+    /// Stacked for the iPhone Duo side rail.
+    var vertical = false
     let refresh: () -> Void
     let settings: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
+        let layout = vertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             Button(action: refresh) {
                 ZStack {
                     Image(systemName: "arrow.clockwise").opacity(refreshing ? 0 : 1)
@@ -744,32 +734,9 @@ struct OverviewActions: View {
     }
 }
 
+/// The refresh/settings capsule sits on the same surface as the account cards.
 struct OverviewActionSurface: View {
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-        if #available(iOS 26.0, *) {
-            // The same glass as the cards and the system's side-rail buttons.
-            Color.clear.glassEffect(OverviewStyle.surfaceGlass(scheme), in: shape).allowsHitTesting(false)
-        } else {
-            legacy(shape)
-        }
-    }
-
-    private func legacy(_ shape: RoundedRectangle) -> some View {
-        shape
-            .fill(reduceTransparency
-                ? (scheme == .dark ? Color(red: 0.20, green: 0.12, blue: 0.28)
-                                   : Color(red: 0.89, green: 0.84, blue: 0.94))
-                : OverviewStyle.controlLavender.opacity(scheme == .dark ? 0.12 : 0.10))
-            .overlay {
-                shape.strokeBorder(OverviewStyle.controlLavender.opacity(contrast == .increased ? 0.50 : 0.18), lineWidth: 1)
-            }
-            .allowsHitTesting(false)
-    }
+    var body: some View { OverviewAccountSurface() }
 }
 
 /// Quiet navigation/dismissal chrome shared by account and alert cards.
@@ -822,16 +789,26 @@ struct OverviewActionsToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         if sideRail {
-            ToolbarItemGroup(placement: .primaryAction) {
-                Button(action: refresh) {
-                    if refreshing { ProgressView() }
-                    else { Label("Refresh usage", systemImage: "arrow.clockwise") }
+            if #available(iOS 26.0, *) {
+                // Our own stacked capsule, so the side rail matches the cards
+                // instead of showing the system glass pill.
+                ToolbarItem(placement: .primaryAction) {
+                    OverviewActions(refreshing: refreshing, refreshDisabled: refreshDisabled,
+                                    vertical: true, refresh: refresh, settings: settings)
                 }
-                .disabled(refreshDisabled)
-                .accessibilityLabel(refreshing ? "Refreshing usage" : "Refresh usage")
-                .tint(OverviewActions.glyphStyle)
-                Button(action: settings) { Label("Settings", systemImage: "gearshape") }
+                .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button(action: refresh) {
+                        if refreshing { ProgressView() }
+                        else { Label("Refresh usage", systemImage: "arrow.clockwise") }
+                    }
+                    .disabled(refreshDisabled)
+                    .accessibilityLabel(refreshing ? "Refreshing usage" : "Refresh usage")
                     .tint(OverviewActions.glyphStyle)
+                    Button(action: settings) { Label("Settings", systemImage: "gearshape") }
+                        .tint(OverviewActions.glyphStyle)
+                }
             }
         } else {
             capsule
@@ -855,17 +832,32 @@ struct OverviewBackground: View {
         GeometryReader { geometry in
             ZStack(alignment: .top) {
                 OverviewStyle.base
-                if !reduceTransparency {
+                if !reduceTransparency && scheme == .light {
+                    // Two soft accent glows along the top, as on the 2.0 site's light theme.
+                    // The see-through cards' white edges need this little colour to read.
+                    glow(OverviewStyle.accent.opacity(0.10), x: 0.92, width: 420, height: 300, in: geometry.size)
+                    glow(OverviewStyle.accent.opacity(0.06), x: 0.20, width: 360, height: 210, in: geometry.size)
+                } else if !reduceTransparency {
+                    // Dark: plum wash from the top, accent glow top trailing.
                     LinearGradient(stops: [
-                        .init(color: Color(red: 102/255, green: 31/255, blue: 143/255).opacity(scheme == .dark ? 0.72 : 0.18), location: 0),
-                        .init(color: OverviewStyle.accent.opacity(scheme == .dark ? 0.12 : 0.05), location: 0.4),
+                        .init(color: Color(red: 102/255, green: 31/255, blue: 143/255).opacity(0.72), location: 0),
+                        .init(color: OverviewStyle.accent.opacity(0.12), location: 0.4),
                         .init(color: .clear, location: 0.7)
                     ], startPoint: .top, endPoint: .bottom)
-                    RadialGradient(colors: [OverviewStyle.accent.opacity(scheme == .dark ? 0.35 : 0.12), .clear],
+                    RadialGradient(colors: [OverviewStyle.accent.opacity(0.35), .clear],
                                    center: .topTrailing, startRadius: 0, endRadius: geometry.size.width * 0.85)
                 }
             }
         }.accessibilityHidden(true)
+    }
+
+    /// An elliptical glow hanging from the top edge, sized in points like the site's CSS.
+    private func glow(_ color: Color, x: CGFloat, width: CGFloat, height: CGFloat, in size: CGSize) -> some View {
+        RadialGradient(colors: [color, .clear], center: .center, startRadius: 0, endRadius: width)
+            .frame(width: width * 2, height: width * 2)
+            .scaleEffect(x: 1, y: height / width)
+            .position(x: size.width * x, y: 0)
+            .allowsHitTesting(false)
     }
 }
 
@@ -880,23 +872,38 @@ struct OverviewCardMaterial: ViewModifier {
     }
 }
 
-/// Account cards and the alerts list sit on the same system Liquid Glass as the
-/// refresh/settings buttons, so cards and controls read as one material in light
-/// and dark, and follow the user's glass and accessibility settings.
-/// Before iOS 26 they keep the flat fill (white in light, accent 6% in dark).
+/// Account cards, the alerts list, the demo banner and the refresh/settings capsule
+/// share one surface: a mostly clear fill defined by a glassy edge.
+/// Dark: accent 6% with a white 14% line on top and a white 8% hairline.
+/// Light: white 20% with a white hairline, a brighter top line and a soft plum shadow.
+/// Reduce Transparency makes the fill opaque; Increase Contrast strengthens the edge.
 struct OverviewAccountSurface: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     var pressed = false
+
+    private static let plum = Color(red: 46 / 255, green: 16 / 255, blue: 74 / 255)
+    private static let opaqueDark = Color(red: 0.11, green: 0.07, blue: 0.14)
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
+        let increased = contrast == .increased
         Group {
-            if #available(iOS 26.0, *) {
-                Color.clear.glassEffect(OverviewStyle.surfaceGlass(scheme), in: shape)
-            } else {
-                shape.fill(scheme == .light ? Color.white.opacity(0.55) : OverviewStyle.glass)
-                    .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
+            if scheme == .dark {
+                shape.fill(reduceTransparency ? Self.opaqueDark : OverviewStyle.glass)
+                    .overlay(alignment: .top) { Color.white.opacity(0.14).frame(height: 1) }
                     .clipShape(shape)
+                    .overlay { shape.strokeBorder(Color.white.opacity(increased ? 0.30 : 0.08), lineWidth: increased ? 1 : 0.5) }
+            } else {
+                shape.fill(Color.white.opacity(reduceTransparency ? 1 : 0.20))
+                    .overlay(alignment: .top) { Color.white.opacity(0.90).frame(height: 1) }
+                    .clipShape(shape)
+                    .overlay {
+                        shape.strokeBorder(increased ? Self.plum.opacity(0.22) : Color.white.opacity(0.85),
+                                           lineWidth: increased ? 1 : 0.5)
+                    }
+                    .shadow(color: Self.plum.opacity(0.05), radius: 7, y: 4)
             }
         }
         .overlay { shape.fill(OverviewStyle.accent.opacity(pressed ? 0.05 : 0)) }
