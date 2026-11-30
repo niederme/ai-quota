@@ -694,6 +694,12 @@ struct OverviewWideHeader: View {
 
 /// A slightly lifted version of the card surface, legible over the bright header.
 struct OverviewActions: View {
+    /// On glass the glyphs take the accent, like the system's side-rail buttons.
+    static var glyphStyle: Color {
+        if #available(iOS 26.0, *) { return OverviewStyle.accent }
+        return OverviewStyle.primary
+    }
+
     var refreshing = false
     var refreshDisabled = false
     let refresh: () -> Void
@@ -718,7 +724,7 @@ struct OverviewActions: View {
         }
         .font(.system(size: 20))
         .buttonStyle(.plain)
-        .foregroundStyle(OverviewStyle.primary)
+        .foregroundStyle(OverviewActions.glyphStyle)
         .background { OverviewActionSurface() }
     }
 }
@@ -730,6 +736,15 @@ struct OverviewActionSurface: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
+        if #available(iOS 26.0, *) {
+            // The same glass as the cards and the system's side-rail buttons.
+            Color.clear.glassEffect(.regular, in: shape).allowsHitTesting(false)
+        } else {
+            legacy(shape)
+        }
+    }
+
+    private func legacy(_ shape: RoundedRectangle) -> some View {
         shape
             .fill(reduceTransparency
                 ? (scheme == .dark ? Color(red: 0.20, green: 0.12, blue: 0.28)
@@ -848,17 +863,27 @@ struct OverviewCardMaterial: ViewModifier {
     }
 }
 
+/// Account cards and the alerts list sit on the same system Liquid Glass as the
+/// refresh/settings buttons, so cards and controls read as one material in light
+/// and dark, and follow the user's glass and accessibility settings.
+/// Before iOS 26 they keep the flat fill (white in light, accent 6% in dark).
 struct OverviewAccountSurface: View {
     @Environment(\.colorScheme) private var scheme
     var pressed = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
-            .fill(scheme == .light ? Color.white.opacity(0.55) : OverviewStyle.glass)
-            .overlay { OverviewStyle.accent.opacity(pressed ? 0.05 : 0) }
-            .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
-            .clipShape(RoundedRectangle(cornerRadius: OverviewStyle.accountRadius))
-            .allowsHitTesting(false)
+        let shape = RoundedRectangle(cornerRadius: OverviewStyle.accountRadius)
+        Group {
+            if #available(iOS 26.0, *) {
+                Color.clear.glassEffect(.regular, in: shape)
+            } else {
+                shape.fill(scheme == .light ? Color.white.opacity(0.55) : OverviewStyle.glass)
+                    .overlay(alignment: .top) { OverviewStyle.glassHighlight.frame(height: 1) }
+                    .clipShape(shape)
+            }
+        }
+        .overlay { shape.fill(OverviewStyle.accent.opacity(pressed ? 0.05 : 0)) }
+        .allowsHitTesting(false)
     }
 }
 

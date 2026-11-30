@@ -70,8 +70,12 @@ Notifications are configured per account, with one editable usage threshold
 every reset. The Mac app shares the same
 threshold model.
 
-Overview cards use the Mac account row's highlighted surface at rest, with 24pt
-corners, matching dial geometry, and an 8pt gap. The list fades only at edges
+Overview cards, the alerts list, and the refresh/settings capsule share the
+system Liquid Glass on iOS 26 and later, the same material as the toolbar
+buttons in the iPhone Duo's side rail, so cards and controls read as one family
+in light and dark. The capsule's glyphs take the accent, like the side rail's.
+Earlier iOS versions keep a flat fill (white in light, accent 6% in dark). Cards
+have 24pt corners, the Mac dial geometry, and an 8pt gap. The list fades only at edges
 where more content is hidden. Accessibility text sizes stack the dial above the
 details; accounts still open their service sheets when tapped.
 
