@@ -177,6 +177,10 @@ struct MultiAccountOverviewView: View {
                 .navigationTitle(sideRail ? "" : "AIQuota")
                 .toolbarTitleDisplayMode(sideRail ? .inline : .inlineLarge)
                 .toolbar(wideHeader ? .hidden : .visible, for: .navigationBar)
+                .modifier(OverviewRailActions(enabled: sideRail && OverviewLayout.drawsRailActions,
+                                              insets: geometry.safeAreaInsets,
+                                              refresh: refreshUsage,
+                                              settings: { selected = .init(kind: .settings) }))
                 .toolbar {
                     if !wideHeader {
                         OverviewActionsToolbar(sideRail: sideRail, refresh: refreshUsage,

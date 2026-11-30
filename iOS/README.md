@@ -77,7 +77,9 @@ and a white 8% hairline, over the plum wash. In light it is white 20% with a whi
 hairline, a brighter top line and a soft plum shadow, over the base with two soft
 accent glows along the top (the 2.0 site's light theme). Reduce Transparency makes
 the surface opaque; Increase Contrast strengthens the edge. On the iPhone Duo the
-side rail shows the same capsule, stacked, instead of the system glass pill. The
+side rail shows the same capsule, stacked, instead of the system glass pill, centred
+in the rail just below the clock and status where the system's rail buttons sit.
+The rail only takes plain bar buttons, so the app places the capsule there itself. The
 capsule's glyphs take the accent, lifted to #D77EF7 in dark so they stay crisp. Cards
 have 24pt corners, the Mac dial geometry, and an 8pt gap. The list fades only at edges
 where more content is hidden. Accessibility text sizes stack the dial above the
