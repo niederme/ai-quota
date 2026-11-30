@@ -140,6 +140,12 @@ struct OverviewView: View {
                 .navigationTitle(sideRail ? "" : "AIQuota")
                 .toolbarTitleDisplayMode(sideRail ? .inline : .inlineLarge)
                 .toolbar(wideHeader ? .hidden : .visible, for: .navigationBar)
+                .modifier(OverviewRailActions(enabled: sideRail && OverviewLayout.drawsRailActions,
+                                              insets: geometry.safeAreaInsets,
+                                              refreshing: codex.loading || claude.loading,
+                                              refreshDisabled: codex.busy || claude.busy,
+                                              refresh: refreshUsage,
+                                              settings: { selectedService = .settings }))
                 .toolbar {
                     if !wideHeader {
                         OverviewActionsToolbar(refreshing: codex.loading || claude.loading,
@@ -789,15 +795,8 @@ struct OverviewActionsToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         if sideRail {
-            if #available(iOS 26.0, *) {
-                // Our own stacked capsule, so the side rail matches the cards
-                // instead of showing the system glass pill.
-                ToolbarItem(placement: .primaryAction) {
-                    OverviewActions(refreshing: refreshing, refreshDisabled: refreshDisabled,
-                                    vertical: true, refresh: refresh, settings: settings)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            } else {
+            // iOS 26+ draws its own capsule in the rail (OverviewRailActions).
+            if #unavailable(iOS 26.0) {
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button(action: refresh) {
                         if refreshing { ProgressView() }
@@ -822,6 +821,43 @@ struct OverviewActionsToolbar: ToolbarContent {
         } else {
             ToolbarItem(placement: .topBarTrailing) { actions }
         }
+    }
+}
+
+/// The iPhone Duo side rail only takes plain bar buttons, which the system draws
+/// on its own glass pill. To keep the refresh/settings capsule on the card surface,
+/// it is placed in the rail directly, centred under the rail's clock and status,
+/// where the system's rail buttons would sit.
+struct OverviewRailActions: ViewModifier {
+    /// Top of the capsule from the top of the screen, just below the rail's status.
+    static let top: CGFloat = 173
+    /// The rail's clock and status sit slightly left of the inset's centre.
+    static let centreNudge: CGFloat = -6
+
+    var enabled: Bool
+    var insets: EdgeInsets
+    var refreshing = false
+    var refreshDisabled = false
+    let refresh: () -> Void
+    let settings: () -> Void
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .topTrailing) {
+            if enabled {
+                OverviewActions(refreshing: refreshing, refreshDisabled: refreshDisabled,
+                                vertical: true, refresh: refresh, settings: settings)
+                    .frame(width: insets.trailing)
+                    .offset(x: insets.trailing + Self.centreNudge, y: Self.top - insets.top)
+            }
+        }
+    }
+}
+
+extension OverviewLayout {
+    /// iOS 26+ draws the side-rail capsule itself instead of system rail buttons.
+    static var drawsRailActions: Bool {
+        if #available(iOS 26.0, *) { return true }
+        return false
     }
 }
 
