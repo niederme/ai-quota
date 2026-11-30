@@ -72,20 +72,7 @@
           "fill-specializations": [
             {
               "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.65882,0.36078,1.00000,1.00000",
-                  "extended-srgb:0.41961,0.12941,0.78039,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
+                "solid": "extended-srgb:0.59608,0.24314,1.00000,1.00000"
               }
             },
             {
