@@ -211,8 +211,8 @@ text that appears inside the app comes from the shipping catalogs above.
 New screenshot translations stay marked `needs_review` in that catalog until a
 reviewer signs off. Check German headlines for long words, and break Japanese
 and Korean headlines by hand, never inside a word. The
-[screenshot guide](marketing/Screenshots%202.0/README.md) covers the Figma
-frames and export layout.
+[App Store artwork guide](marketing/App%20Store/README.md) covers the Figma
+frames, locale folders, and export checks for screenshots and promotional artwork.
 
 ## Anonymous usage analytics
 

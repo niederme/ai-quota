@@ -1,6 +1,6 @@
-# AIQuota App Store screenshots 2.0
+# AIQuota App Store artwork
 
-This folder contains the exported PNGs for the six-slide campaign. Each language has an iPhone, iPad, Duo, and Mac set. Paths follow `<locale>/<platform>/<platform>-01.png` through `-06.png`. The English set and six localized sets total 168 images.
+Each language folder contains 24 screenshots and four promotional images. The seven locales together contain 196 current PNGs. Screenshot filenames run from `<platform>-01.png` through `<platform>-06.png`, for example [the first English iPhone screenshot](en/iOS-01.png). The [1.x archive](~archive/1.x/) contains six earlier screenshots.
 
 ## Editable Figma sources
 
@@ -18,7 +18,7 @@ The English sections are the artwork masters. Each localized section contains it
 
 ## Promotional artwork
 
-The [promotional exports](../App%20Store%20Promotional%20Artwork%202.0) follow `<locale>/<frame>.png`. Each language has four 1× RGB PNGs. Header and Header-2 are 3840 × 1646, Search is 3840 × 2560, and Universal is 5244 × 2950. Header and Universal share the AIQuota brand artwork across languages. Check source opacity and strip the alpha channel using the same procedure as the screenshots.
+Promotional exports sit beside the screenshots in each language folder, for example [the English Search artwork](en/Search.png). Each language has four 1× RGB PNGs. Header and Header-2 are 3840 × 1646, Search is 3840 × 2560, and Universal is 5244 × 2950. Header and Universal share the AIQuota brand artwork across languages. Check source opacity and strip the alpha channel using the same procedure as the screenshots.
 
 Use the localized iOS-01 device for Search and the campaign catalog for its headline and description. Set Search headings to **110% line height** and descriptions to **120%**. Header-2 uses the usage-window abbreviations from the corresponding localized device. For Japanese and Korean, the Search description and gauge labels have visible vector artwork paired with editable source text. Refresh the vector artwork after editing those strings and inspect a rendered frame to confirm every glyph appears.
 
@@ -40,9 +40,9 @@ Editable sections by language: [English](https://www.figma.com/design/cja43k0cJm
 
 Mac 04 uses two linked instances of Apple’s light macOS Notification component. The master is 344 points wide. The campaign desktop is scaled by 1.28, so each banner is 440.32 Figma pixels wide. Keep the AIQuota icon in the leading slot, disable the image attachment, and let each localized message determine the banner height. [Apple notification reference in App 2.0](https://www.figma.com/design/cja43k0cJmCFUnGctkDuJ2/AIQuota?node-id=1255-7259)
 
-Export each numbered frame using its Figma PNG preset. Save it in its matching locale and platform directory.
+Export each numbered frame using its Figma PNG preset. Save it directly in its locale folder using the platform and slide number as its filename.
 
-| Folder | Figma frame | Scale | PNG dimensions |
+| Platform prefix | Figma frame | Scale | PNG dimensions |
 | --- | ---: | ---: | ---: |
 | `iOS` | 393 × 852 | 3× | 1179 × 2556 |
 | `iPad` | 1376 × 1032 | 2× | 2752 × 2064 |
@@ -58,28 +58,36 @@ ffmpeg -v error -i "$source_png" -vf format=rgb24 -frames:v 1 "$output_png"
 sips -g hasAlpha -g pixelWidth -g pixelHeight "$output_png"
 ```
 
-Expect `hasAlpha: no` and the platform dimensions above. To check the entire folder, run this from the repository root.
+Expect `hasAlpha: no` and the platform dimensions above. To check all 196 current exports, run this from the repository root.
 
 ```sh
 python3 - <<'PY'
 from pathlib import Path
 import struct
 
-root = Path("marketing/Screenshots 2.0")
+root = Path("marketing/App Store")
 locales = ("en", "de", "es", "fr", "ja", "ko", "pt-BR")
 sizes = {"iOS": (1179, 2556), "iPad": (2752, 2064),
          "Duo": (2853, 2007), "Mac": (2880, 1800)}
-expected = {root / lang / platform / f"{platform}-{i:02}.png"
-            for lang in locales for platform in sizes for i in range(1, 7)}
-assert set(root.rglob("*.png")) == expected, "Unexpected or missing PNGs"
-for path in expected:
+promos = {"Header": (3840, 1646), "Header-2": (3840, 1646),
+          "Search": (3840, 2560), "Universal": (5244, 2950)}
+expected = {}
+for lang in locales:
+    for platform, dimensions in sizes.items():
+        for i in range(1, 7):
+            expected[root / lang / f"{platform}-{i:02}.png"] = dimensions
+    for name, dimensions in promos.items():
+        expected[root / lang / f"{name}.png"] = dimensions
+actual = {p for p in root.rglob("*.png") if p.relative_to(root).parts[0] != "~archive"}
+assert actual == set(expected), "Unexpected or missing current PNGs"
+for path, dimensions in expected.items():
     with path.open("rb") as png:
         assert png.read(8) == b"\x89PNG\r\n\x1a\n", path
         while True:
             length, chunk = struct.unpack(">I4s", png.read(8))
             if chunk == b"IHDR":
                 w, h, depth, color = struct.unpack(">IIBB", png.read(10))
-                assert (w, h) == sizes[path.parent.name], path
+                assert (w, h) == dimensions, path
                 assert (depth, color) == (8, 2), path
                 length -= 10
             assert chunk != b"tRNS", path
