@@ -22,9 +22,11 @@ struct DemoBanner: View {
             Spacer(minLength: 0)
             Button("Exit demo") { setDemoEnabled(false) }
                 .buttonStyle(.bordered)
+                // Lighter purple in dark so the label holds up on the purple glass.
+                .tint(OverviewActions.glassGlyph)
         }
         .padding(16)
-        .background(OverviewStyle.track, in: RoundedRectangle(cornerRadius: OverviewStyle.radius))
+        .background { OverviewAccountSurface() }
     }
 }
 
