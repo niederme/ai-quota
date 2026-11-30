@@ -1,0 +1,552 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Claude & Codex usage, all in one place.": {
+      "comment": "AIQuota App Store screenshot 01. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude und Codex auf einen Blick."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude y Codex de un vistazo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude et Codex en un coup d’œil."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ClaudeとCodexの使用量をひと目で。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude와 Codex 사용량을 한눈에."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude e Codex em um só lugar."
+          }
+        }
+      }
+    },
+    "Know your limits before they break your flow.": {
+      "comment": "AIQuota App Store screenshot 02. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Limit kennen. Im Flow bleiben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conoce tus límites y sigue a tu ritmo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gardez un œil sur vos limites."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "上限を知って、作業に集中。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "한도는 미리 확인하고 작업에 집중하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conheça seus limites e mantenha o ritmo."
+          }
+        }
+      }
+    },
+    "Work & Play, side by side.": {
+      "comment": "AIQuota App Store screenshot 03. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Privat und beruflich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trabajo y ocio, juntos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Perso et pro, côte à côte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "仕事もプライベートも。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "개인용과 업무용을 나란히."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trabalho e lazer, lado a lado."
+          }
+        }
+      }
+    },
+    "A heads-up before you hit the limit.": {
+      "comment": "AIQuota App Store screenshot 04. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eine Warnung vor dem Limit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un aviso antes de llegar al límite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une alerte avant la limite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "上限に達する前にお知らせ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "한도에 닿기 전에 알림으로."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um aviso antes de atingir o limite."
+          }
+        }
+      }
+    },
+    "Your quota on your home screen.": {
+      "comment": "AIQuota App Store screenshot 05. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Kontingent auf dem Home-Bildschirm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu cuota en la pantalla de inicio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre quota sur l’écran d’accueil."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ホーム画面で残りの利用枠を確認。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "홈 화면에서 확인하는 사용 한도."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua cota na Tela de Início."
+          }
+        }
+      }
+    },
+    "Your quota on your desktop.": {
+      "comment": "AIQuota App Store screenshot 05. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein Kontingent auf dem Schreibtisch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu cuota en el escritorio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre quota sur le bureau."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "デスクトップで利用枠を確認。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "데스크탑에서 확인하는 사용 한도."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sua cota na Mesa."
+          }
+        }
+      }
+    },
+    "Now with enterprise account support, you can track your Claude and Codex usage at work alongside your personal accounts.": {
+      "comment": "AIQuota App Store screenshot 03. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mit Enterprise-Konten siehst du die Nutzung von Claude und Codex bei der Arbeit und privat an einem Ort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Con las cuentas de empresa, puedes ver tu uso personal y profesional de Claude y Codex en un solo lugar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suivez votre utilisation de Claude et Codex sur vos comptes personnels et d’entreprise au même endroit."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "企業アカウントにも対応。仕事用と個人用のClaudeとCodexの使用量をまとめて確認。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "기업 계정도 지원합니다. 업무용과 개인용 Claude 및 Codex 사용량을 한곳에서 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Com o suporte a contas empresariais, você acompanha o uso do Claude e do Codex no trabalho e nas suas contas pessoais."
+          }
+        }
+      }
+    },
+    "AIQuota shows how much of your Codex and Claude allowance is left, with reset times and alerts, right on your Lock Screen.": {
+      "comment": "AIQuota App Store screenshot 02. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auf dem Sperrbildschirm siehst du dein Restkontingent für Codex und Claude, die nächsten Resets und deine Hinweise."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consulta cuánto te queda de Codex y Claude, los próximos reinicios y los avisos en la pantalla de bloqueo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consultez vos quotas restants pour Codex et Claude, les heures de réinitialisation et les alertes sur l’écran verrouillé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ロック画面でCodexとClaudeの残りの利用枠、リセット時刻、通知を確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "잠금 화면에서 Codex와 Claude의 남은 한도, 초기화 시간, 알림을 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Veja quanto ainda pode usar do Codex e do Claude, os horários de renovação e os alertas na Tela Bloqueada."
+          }
+        }
+      }
+    },
+    "AIQuota shows how much of your Codex and Claude allowance is left, with reset times and alerts, right in your menu bar.": {
+      "comment": "AIQuota App Store screenshot 02. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In der Menüleiste siehst du dein Restkontingent für Codex und Claude, die nächsten Resets und deine Hinweise."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consulta cuánto te queda de Codex y Claude, los próximos reinicios y los avisos en la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos quotas restants pour Codex et Claude, les heures de réinitialisation et les alertes sont dans la barre des menus."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "メニューバーでCodexとClaudeの残りの利用枠、リセット時刻、通知を確認できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "메뉴 막대에서 Codex와 Claude의 남은 한도, 초기화 시간, 알림을 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Veja quanto ainda pode usar do Codex e do Claude, os horários de renovação e os alertas na barra de menus."
+          }
+        }
+      }
+    },
+    "Push notifications tell you when you’re nearing your limit and when you have room to work again.": {
+      "comment": "AIQuota App Store screenshot 04. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Du erhältst eine Mitteilung, wenn dein Limit naht und sobald du wieder weiterarbeiten kannst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recibe avisos cuando te acerques al límite y cuando vuelvas a tener margen para trabajar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recevez une notification à l’approche de votre limite et dès que vous pouvez reprendre votre travail."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "上限が近づいたときや、利用枠が回復したときに通知します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "한도에 가까워지거나 다시 작업할 수 있을 때 푸시 알림을 받으세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Receba notificações quando estiver perto do limite e quando já puder voltar ao trabalho."
+          }
+        }
+      }
+    },
+    "Small gauges for one service, medium layouts with plan and spend, and a large overview of both.": {
+      "comment": "AIQuota App Store screenshot 05. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kleine Widgets zeigen einen Dienst, mittlere auch Plan und Ausgaben. Das große Widget zeigt beide Dienste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El widget pequeño muestra un servicio, el mediano añade el plan y el gasto, y el grande reúne ambos servicios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le petit widget affiche un service, le moyen ajoute le forfait et les dépenses, et le grand réunit les deux services."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "小サイズは1つのサービスの使用量、中サイズはプランと支出も表示。大サイズでは両方のサービスを一覧できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "작은 위젯에는 서비스 하나를, 중간 위젯에는 요금제와 지출까지, 큰 위젯에는 두 서비스를 함께 표시합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O widget pequeno mostra um serviço, o médio inclui o plano e os gastos, e o grande reúne os dois serviços."
+          }
+        }
+      }
+    },
+    "With Widgets, Small gauges for one service, medium layouts with plan and spend, and a large overview of both.": {
+      "comment": "AIQuota App Store screenshot 05. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kleine Widgets zeigen einen Dienst, mittlere auch Plan und Ausgaben. Das große Widget zeigt beide Dienste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El widget pequeño muestra un servicio, el mediano añade el plan y el gasto, y el grande reúne ambos servicios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le petit widget affiche un service, le moyen ajoute le forfait et les dépenses, et le grand réunit les deux services."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "小サイズは1つのサービスの使用量、中サイズはプランと支出も表示。大サイズでは両方のサービスを一覧できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "작은 위젯에는 서비스 하나를, 중간 위젯에는 요금제와 지출까지, 큰 위젯에는 두 서비스를 함께 표시합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O widget pequeno mostra um serviço, o médio inclui o plano e os gastos, e o grande reúne os dois serviços."
+          }
+        }
+      }
+    },
+    "Claude Code & Codex Usage Tracking": {
+      "comment": "AIQuota App Store screenshot 06. Campaign copy shown outside the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nutzung von Claude Code und Codex"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Control de uso de Claude Code y Codex"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suivi de l’utilisation de Claude Code et Codex"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude CodeとCodexの使用量を管理"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code 및 Codex 사용량 추적"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Monitoramento de uso do Claude Code e do Codex"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
