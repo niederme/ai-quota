@@ -27,7 +27,6 @@ struct PopoverView: View {
     @State private var resetNotice = CodexResetNotice()
     @AppStorage(CodexResetNotice.dismissalKey) private var dismissedResetID = ""
     @State private var demoResetDismissed = false
-    @State private var showResetDetails = false
 
     private var resetAnnouncement: CodexResetAnnouncement? {
         #if DEMO_MODE
@@ -88,7 +87,6 @@ struct PopoverView: View {
             onCapture: { menuBarWindow = $0 },
             onResizeFinished: finishNavigationResize
         )
-        .sheet(isPresented: $showResetDetails) { MacResetDetailsView() }
         .onAppear { presentationID += 1 }
         .task(id: viewModel.isCodexAuthenticated) {
             #if !DEMO_MODE
@@ -335,7 +333,7 @@ struct PopoverView: View {
     private func groupedAlerts(inset: Bool) -> some View {
         MacQuotaInsightRow(inset: inset,
             announcementTitle: viewModel.isCodexAuthenticated ? resetAnnouncement?.title : nil,
-            onReadMore: { showResetDetails = true },
+            onReadMore: { NSWorkspace.shared.open(CodexResetNotice.website) },
             onDismissAnnouncement: {
                 #if DEMO_MODE
                 demoResetDismissed = true
