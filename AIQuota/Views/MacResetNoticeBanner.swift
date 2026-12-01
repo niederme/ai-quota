@@ -1,5 +1,4 @@
 import SwiftUI
-import WebKit
 
 /// Shared account surface for either one alert or the ordered announcement/forecast pair.
 struct MacAlertGroup<Content: View>: View {
@@ -96,33 +95,5 @@ struct MacResetNoticeBanner: View {
             .buttonStyle(.plain)
         }
         .accessibilityAction { onReadMore() }
-    }
-}
-
-/// Public announcement details stay in the app, without sharing provider sessions.
-struct MacResetDetailsView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("Codex Resets").font(.headline)
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
-            }.padding()
-            Divider()
-            Browser()
-        }.frame(width: 600, height: 560)
-    }
-
-    private struct Browser: NSViewRepresentable {
-        func makeNSView(context: Context) -> WKWebView {
-            let configuration = WKWebViewConfiguration()
-            configuration.websiteDataStore = .nonPersistent()
-            let view = WKWebView(frame: .zero, configuration: configuration)
-            view.load(URLRequest(url: URL(string: "https://codex-resets.com/")!))
-            return view
-        }
-        func updateNSView(_ view: WKWebView, context: Context) {}
     }
 }
