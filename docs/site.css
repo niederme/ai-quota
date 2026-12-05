@@ -288,6 +288,8 @@ body { font-family: var(--font-sans); color: var(--ink); background: var(--canva
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--canvas); }
+/* iOS Safari enlarges text in wide blocks on its own; keep every size as written. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { min-height: 100vh; }
 img { max-width: 100%; height: auto; }
 a { color: var(--accent-ink); text-underline-offset: 3px; }
@@ -597,6 +599,12 @@ html:has(.get-dialog[open]) { overflow: hidden; }
   .tile--iphone, .tile--mac, .tile--history, .tile--desktop, .tile--resets, .tile--accounts, .tile--privacy { grid-column: span 2; }
   .tile--iphone { grid-template-columns: minmax(0, 1fr) 300px; }
   .tile--accounts, .mac-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* Between a phone and a desktop: full-width tiles set their copy beside the visual, so neither leaves half the tile empty. */
+@media (min-width: 820px) and (max-width: 999px) {
+  .tile--history, .tile--desktop, .tile--privacy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 40px; }
+  .tile--desktop .desktop-widgets { margin-top: 0; width: 420px; }
+  .tile--history .heat-block, .tile--privacy .tile__foot { margin-top: 0; }
 }
 @media (min-width: 1000px) {
   .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
