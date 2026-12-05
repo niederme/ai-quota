@@ -1,5 +1,5 @@
 {
-  "Claude Code &amp; Codex Usage Tracker for macOS | AIQuota": "Claude CodeとCodexの使用量をmacOSで確認 | AIQuota",
+  "Claude &amp; Codex Usage Tracker for iPhone, iPad &amp; Mac | AIQuota": "ClaudeとCodexの使用量をiPhone、iPad、Macで確認 | AIQuota",
   "Skip to content": "本文へスキップ",
   "AIQuota": "AIQuota",
   "Overview": "概要",
@@ -108,7 +108,7 @@
   "Language:": "言語:",
   "Get AIQuota": "AIQuotaを入手",
   "For iPhone, iPad, and Mac.": "iPhone、iPad、Mac向け。",
-  "Track Claude Code and OpenAI Codex usage, quota windows, reset times, and alerts from your macOS menu bar and desktop widgets with AIQuota.": "AIQuotaで、Claude CodeとOpenAI Codexの使用量、使用枠、リセット時刻、通知をmacOSのメニューバーとデスクトップウィジェットから確認できます。",
+  "Track Claude and Codex usage, reset times, and alerts on iPhone, iPad, and Mac with AIQuota, with widgets on every device and gauges in your Mac menu bar.": "AIQuotaで、ClaudeとCodexの使用量、リセット時刻、通知をiPhone、iPad、Macで確認できます。すべてのデバイスのウィジェットと、Macのメニューバーのゲージに対応しています。",
   "AIQuota app icon.": "AIQuotaのアプリアイコン。",
   "macOS 15 or later": "macOS 15以降",
   "Codex and Claude Code quota tracking": "CodexとClaude Codeの使用量の確認",
@@ -159,7 +159,7 @@
   "Expired Claude web sessions lead directly to a fresh login screen.": "期限切れのClaudeのWebセッションから、新しいログイン画面に直接移動します。",
   "AIQuota no longer leaves you in an apparently signed-in Claude window that cannot refresh usage.": "サインイン済みに見えても使用量を更新できないClaudeのウインドウが残ることはなくなりました。",
   "View all releases on GitHub": "すべてのリリースをGitHubで見る",
-  "Release information and download links for AIQuota, the macOS quota tracker for Codex and Claude Code.": "CodexとClaude Codeの使用量をmacOSで確認できるAIQuotaの、リリース情報とダウンロードリンク。",
+  "Release information and download links for AIQuota, the Claude and Codex usage tracker for iPhone, iPad, and Mac.": "ClaudeとCodexの使用量をiPhone、iPad、Macで確認できるAIQuotaの、リリース情報とダウンロードリンク。",
   "AIQuota 2.0 in the Mac menu bar, with Codex and Claude cards showing usage, reset times and a year of Codex history.": "MacのメニューバーのAIQuota 2.0。CodexとClaudeのカードに、使用量、リセット時刻、1年分のCodexの履歴を表示しています。",
   "AIQuota FAQ": "AIQuotaのよくある質問",
   "Questions?": "よくある質問",
@@ -227,7 +227,7 @@
   "This Privacy Policy may be updated as AIQuota changes. The date at the top of this page reflects the latest revision.": "このプライバシーポリシーは、AIQuotaの変更に合わせて更新される場合があります。このページ上部の日付は最新の改訂日を示しています。",
   "Contact": "お問い合わせ",
   "For privacy questions, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "プライバシーに関するご質問は、<a href=\"mailto:help@aiquota.app\">help@aiquota.app</a> までメールでお寄せください。",
-  "Privacy Policy for AIQuota, the macOS app for tracking Codex and Claude Code quota.": "CodexとClaude Codeの使用量を確認するmacOSアプリ、AIQuotaのプライバシーポリシー。",
+  "Privacy Policy for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "ClaudeとCodexの使用量をiPhone、iPad、Macで確認するアプリ、AIQuotaのプライバシーポリシー。",
   "This translation is provided for convenience. If it differs from the English version, the English version applies.": "この翻訳は参考として提供しています。英語版と内容が異なる場合は、英語版が優先されます。",
   "AIQuota Terms of Service": "AIQuotaの利用規約",
   "These Terms of Service govern your use of AIQuota, including the app, website, and related release materials. By using AIQuota, you agree to these Terms.": "この利用規約は、アプリ、Webサイト、関連するリリース資料を含むAIQuotaの利用に適用されます。AIQuotaを利用することで、本規約に同意したものとみなされます。",
@@ -250,7 +250,7 @@
   "Changes": "変更",
   "These Terms may be updated from time to time. Continued use of AIQuota after an update means you accept the revised Terms.": "本規約は随時更新される場合があります。更新後もAIQuotaを引き続き利用した場合、改訂後の規約に同意したものとみなされます。",
   "For questions about these Terms, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "本規約に関するご質問は、<a href=\"mailto:help@aiquota.app\">help@aiquota.app</a> までメールでお寄せください。",
-  "Terms of Service for AIQuota, the macOS app for tracking Codex and Claude Code quota.": "CodexとClaude Codeの使用量を確認するmacOSアプリ、AIQuotaの利用規約。",
+  "Terms of Service for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "ClaudeとCodexの使用量をiPhone、iPad、Macで確認するアプリ、AIQuotaの利用規約。",
   "AIQuota Accessibility": "AIQuotaのアクセシビリティ",
   "AIQuota aims to be straightforward to use on macOS and on the web. Accessibility is an ongoing part of how the product and site are designed and updated.": "AIQuotaは、macOSでもWebでもわかりやすく使えることを目指しています。アクセシビリティは、製品とサイトの設計と更新に継続的に組み込まれています。",
   "How we approach accessibility": "アクセシビリティへの取り組み",
@@ -263,5 +263,5 @@
   "Accessibility is a continuous effort, and some areas may not yet work perfectly for every device, setting, or assistive technology combination.": "アクセシビリティは継続的な取り組みであり、デバイス、設定、支援技術の組み合わせによっては、まだ完全に機能しない部分がある場合があります。",
   "Feedback": "フィードバック",
   "If you run into an accessibility issue or need help using AIQuota, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "アクセシビリティに関する問題が見つかった場合や、AIQuotaの使い方でお困りの場合は、<a href=\"mailto:help@aiquota.app\">help@aiquota.app</a> までメールでご連絡ください。",
-  "Accessibility statement for AIQuota, the macOS app for tracking Codex and Claude Code quota.": "CodexとClaude Codeの使用量を確認するmacOSアプリ、AIQuotaのアクセシビリティ方針。"
+  "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "ClaudeとCodexの使用量をiPhone、iPad、Macで確認するアプリ、AIQuotaのアクセシビリティ方針。"
 }
