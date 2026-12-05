@@ -5,7 +5,7 @@
         <link>https://github.com/niederme/ai-quota</link>
         <description>AIQuota release feed</description>
         <item>
-            <title>Version 1.9.28</title>
+            <title>Version 2.0</title>
             <description><![CDATA[
 <!DOCTYPE html>
 <html>
@@ -47,17 +47,17 @@
 </style>
 </head>
 <body>
-<h2>What's New in 1.9.28</h2>  <ul><li><strong>Clearer labels for extra usage:</strong> more clearly distinguish your remaining credit balance from credits used on top of your subscription, including Fable 5.</li> <li><strong>Easier-to-read reset dates:</strong> resets a week or more away include a calendar date.</li> <li><strong>Small display fixes:</strong> clearer messages when usage limits or reset times aren’t available.</li>  <strong>📱 Coming soon: AIQuota for iPhone & iPad, with Home Screen and Lock Screen widgets.</strong>  <img src="https://github.com/niederme/ai-quota/releases/download/v1.9.28/AIQuota.1.9.28.png" alt="AIQuota 1.9.28" width="600">
+<h2>What's New in 2.0</h2>  <ul><li><strong>Work accounts, alongside your own:</strong> AIQuota now supports enterprise accounts from your company, and you can connect more than one account per service, then name them, reorder them, and choose which ones show a gauge in your menu bar.</li> <li><strong>A redesigned menu bar view:</strong> every connected account gets its own card, with a usage dial, reset times, and plan details.</li> <li><strong>New desktop widgets:</strong> small, medium, and large widgets follow one service or show both together.</li> <li><strong>A year of Codex activity:</strong> explore a daily heatmap, and open a Codex account for usage charts by model and by app.</li> <li><strong>Seven languages:</strong> AIQuota now speaks German, French, Spanish, Brazilian Portuguese, Japanese, and Korean, along with English.</li> <li><strong>Appearance setting:</strong> choose System, Light, or Dark.</li>  <strong>📱 AIQuota is now on iPhone and iPad, with Home Screen and Lock Screen widgets, and on the Mac App Store.</strong>  <img src="https://github.com/niederme/ai-quota/releases/download/v2.0/AIQuota-2.0.png" alt="AIQuota 2.0" width="600">
 </body>
 </html>
 ]]></description>
-            <sparkle:version>388</sparkle:version>
-            <sparkle:shortVersionString>1.9.28</sparkle:shortVersionString>
+            <sparkle:version>407</sparkle:version>
+            <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <enclosure
-                url="https://github.com/niederme/ai-quota/releases/download/v1.9.28/AIQuota-1.9.28-388.zip"
-                sparkle:edSignature="1CMsFbsdbqzyoyUlAAQU5JqXNlXA88xGmF449CIgXMJWi4hwXwJKKFS8d/+izSWLTH0c4HVffUB8jLBsEXreAQ=="
-                length="6792197"
+                url="https://github.com/niederme/ai-quota/releases/download/v2.0/AIQuota-2.0-407.zip"
+                sparkle:edSignature="aJyKZNEVZm03iuiaBzV8DCi0IPH0jlZyuGAtd456edb3w+hlyuJq7HZzg+H+Jto1ltZo0xXC0JlMuZu712XKDA=="
+                length="10001117"
                 type="application/zip"/>
         </item>
     </channel>
