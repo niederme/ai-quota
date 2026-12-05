@@ -272,9 +272,9 @@ expect(".hero h1", r"text-wrap\s*:\s*initial", "hero headline wrap reset")
 expect(".bento", r"grid-auto-flow\s*:\s*dense", "dense bento flow")
 expect(".site-nav", r"position\s*:\s*fixed", "fixed nav")
 
-lg = media_block(r"min-width:\s*1000px|width\s*>=\s*1000px")
+lg = media_block(r"min-width:\s*900px|width\s*>=\s*900px")
 if not re.search(r"\.bento\s*\{[^}]*repeat\(\s*6\s*,", lg):
-    raise SystemExit("Missing six-column bento at 1000px")
+    raise SystemExit("Missing six-column bento at 900px")
 md = media_block(r"min-width:\s*680px|width\s*>=\s*680px")
 if not re.search(r"\.bento\s*\{[^}]*repeat\(\s*2\s*,", md):
     raise SystemExit("Missing two-column bento at 680px")
