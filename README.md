@@ -14,7 +14,7 @@ More at [aiquota.app](https://aiquota.app).
 ![iOS 17+](https://img.shields.io/badge/iOS%20%26%20iPadOS-17%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-orange?logo=swift)
 
-![AIQuota 2.0 in the Mac menu bar, with a card for each connected Codex and Claude account](marketing/App%20Store/en/Mac-01.png)
+![AIQuota 2.0 on Mac and iPhone, with a card for each connected Codex and Claude account](marketing/readme-hero.png)
 
 ## Features
 
@@ -81,8 +81,6 @@ an update, removing and re-adding it can clear its cached state.
 AIQuota for iPhone and iPad is on the
 [App Store](https://apps.apple.com/app/id6760764285). It requires iOS or iPadOS 17
 or later.
-
-<img src="marketing/App%20Store/en/iOS-01.png" alt="AIQuota on iPhone, with a card for each connected account" width="280">
 
 The app includes independent Codex and Claude sign-in, multiple accounts per
 service, guided onboarding, Home Screen and Lock Screen widgets, refresh
