@@ -605,6 +605,8 @@ html:has(.get-dialog[open]) { overflow: hidden; }
   .tile--history, .tile--desktop, .tile--privacy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 40px; }
   .tile--desktop .desktop-widgets { margin-top: 0; width: 420px; }
   .tile--history .heat-block, .tile--privacy .tile__foot { margin-top: 0; }
+  /* The screen is short here, so rows take their content's height instead of a 260px floor. */
+  .bento { grid-auto-rows: auto; }
 }
 @media (min-width: 1000px) {
   .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
