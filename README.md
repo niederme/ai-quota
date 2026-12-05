@@ -4,26 +4,32 @@ Native apps for monitoring AI coding quota on Mac, iPhone, and iPad. Track
 [OpenAI Codex](https://openai.com/codex) and [Claude Code](https://claude.ai)
 with paired gauges for five-hour and seven-day allowances.
 
-This README describes AIQuota 2.0, which is in TestFlight on Mac, iPhone, and
-iPad. The current direct-download Mac release is 1.9.28, which does not yet
-include multiple accounts or the redesigned Settings.
+AIQuota 2.0 is available now: get it for iPhone, iPad, and Mac on the
+[App Store](https://apps.apple.com/app/id6760764285), or
+[download it directly for Mac](https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip).
+More at [aiquota.app](https://aiquota.app).
 
+[![Download on the App Store](https://img.shields.io/badge/App%20Store-iPhone%20%C2%B7%20iPad%20%C2%B7%20Mac-black?logo=apple)](https://apps.apple.com/app/id6760764285)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)
+![iOS 17+](https://img.shields.io/badge/iOS%20%26%20iPadOS-17%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6.0-orange?logo=swift)
 
-![AIQuota on Mac](https://github.com/user-attachments/assets/78428686-f724-4d02-8cae-24621e227675)
+![AIQuota 2.0 in the Mac menu bar, with a card for each connected Codex and Claude account](marketing/App%20Store/en/Mac-01.png)
 
 ## Features
 
 - See Codex and Claude usage together, or connect just the service you use.
-- Connect more than one account per service, rename them, and reorder their cards.
-  Signing in to an account that is already connected adds nothing.
+- Keep work accounts alongside your own: AIQuota supports enterprise accounts
+  from your company, and more than one account per service. Rename accounts and
+  reorder their cards. Signing in to an account that is already connected adds nothing.
 - Follow up to a year of Codex activity in a daily heatmap on each Codex account.
 - Get a dismissible notice when Codex announces or hints at a usage reset.
 - Check reset times, plan information, and available spending or credit details.
 - Keep usage visible with widgets and alerts at a usage threshold you choose
   (90% by default).
 - Get started with guided onboarding and choose how often usage refreshes.
+- Use it in English, German, French, Spanish, Brazilian Portuguese, Japanese, or
+  Korean, in System, Light, or Dark appearance.
 - See when a reading was last updated and when an account needs attention.
 
 Available quota windows and account details depend on what each provider reports.
@@ -32,9 +38,12 @@ Background widget updates are scheduled by the operating system.
 ## Mac
 
 AIQuota lives in the menu bar, with a sheet of account cards, desktop widgets,
-and automatic updates. Requires macOS 15 (Sequoia) or later and an account with access to Codex
-or Claude Code. Claude Pro and Max support has been verified; Team and Enterprise
-support still needs field testing.
+and alerts. Requires macOS 15 (Sequoia) or later and an account with access to Codex
+or Claude Code, including supported enterprise accounts.
+
+Get it from the [Mac App Store](https://apps.apple.com/app/id6760764285), which
+keeps it up to date for you. To install the direct download instead, which
+updates itself:
 
 1. Download `AIQuota.zip` from the [latest release](https://github.com/niederme/ai-quota/releases/latest).
 2. Unzip and move **AIQuota** to Applications.
@@ -69,8 +78,11 @@ an update, removing and re-adding it can clear its cached state.
 
 ## iOS
 
-**iPhone and iPad are in beta via TestFlight.** Public enrollment is not currently
-listed here.
+AIQuota for iPhone and iPad is on the
+[App Store](https://apps.apple.com/app/id6760764285). It requires iOS or iPadOS 17
+or later.
+
+<img src="marketing/App%20Store/en/iOS-01.png" alt="AIQuota on iPhone, with a card for each connected account" width="280">
 
 The app includes independent Codex and Claude sign-in, multiple accounts per
 service, guided onboarding, Home Screen and Lock Screen widgets, refresh
@@ -196,9 +208,7 @@ are the tightest spots.
 
 ### Website
 
-The live site is English only. The 2.0 site
-([PR #251](https://github.com/niederme/ai-quota/pull/251)) adds the same six
-languages and lands when the 2.0 app is in the App Store. On that site, edit
+[aiquota.app](https://aiquota.app) is in the same seven languages. Edit
 the English pages only, then run `python3 scripts/build-site-translations.py`;
 the translations are in `scripts/site-translations/<lang>.json`, keyed by the
 English text. See [Website previews and deployment](docs/website-development.md).
@@ -225,7 +235,7 @@ and Reset All Settings revokes consent.
 The iOS integration and shared `ios` / `macos` event tags were merged in
 [PR #67](https://github.com/niederme/ai-quota/pull/67). iOS delivery was verified
 in Firebase DebugView on September 22, 2026; this verification did not ship an
-app release. Users receive these changes when updated Mac and iOS builds ship.
+app release. The changes shipped to users with AIQuota 2.0.
 
 Historical Mac events remain intact but are not retroactively platform-tagged.
 A combined historical and newly tagged Mac report remains unresolved. See the
