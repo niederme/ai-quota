@@ -38,9 +38,8 @@ The Mac app is the design reference for iOS: gauge proportions, typography, syst
 
 ### iOS
 
-**Beta via TestFlight.** The iPhone and iPad app is now part of the shared
-`AIQuota.xcodeproj`, using the `AIQuota-iOS` scheme. Public TestFlight enrollment
-is not currently listed here.
+**Released in AIQuota 2.0 on the [App Store](https://apps.apple.com/app/id6760764285).** The iPhone and iPad app is part of the shared
+`AIQuota.xcodeproj`, using the `AIQuota-iOS` scheme. Betas go through TestFlight.
 
 **Implemented**
 

@@ -1,6 +1,6 @@
 # iOS development guide
 
-The iPhone and iPad app is in beta via TestFlight. For features and availability,
+The iPhone and iPad app is on the [App Store](https://apps.apple.com/app/id6760764285), with betas in TestFlight. For features and availability,
 see the [project README](../README.md#ios).
 
 - [Build and test](#build-and-validation)
