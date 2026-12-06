@@ -302,7 +302,8 @@ a:not(.aq-btn):hover { color: var(--accent-ink); text-decoration: underline; }
 .skip-link:focus { top: 16px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.container { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+/* Pages use viewport-fit=cover so backgrounds run under Safari's side rail or a landscape notch; the gutters grow to keep content clear of it. */
+.container { max-width: 1120px; margin: 0 auto; padding: 0 max(clamp(16px, 4vw, 32px), env(safe-area-inset-right)) 0 max(clamp(16px, 4vw, 32px), env(safe-area-inset-left)); }
 .section { padding: clamp(64px, 8vw, 112px) 0; }
 .section-title { margin: 0; font: 700 clamp(36px, 4.8vw, 56px)/1.05 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; }
 .section-head { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
@@ -311,7 +312,7 @@ a:not(.aq-btn):hover { color: var(--accent-ink); text-decoration: underline; }
 .fine-print { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-2); }
 
 /* Nav: fixed floating glass pill. */
-.site-nav { position: fixed; top: 16px; left: 0; right: 0; z-index: 50; padding: 0 clamp(12px, 3vw, 24px); pointer-events: none; }
+.site-nav { position: fixed; top: 16px; left: 0; right: 0; z-index: 50; padding: 0 max(clamp(12px, 3vw, 24px), env(safe-area-inset-right)) 0 max(clamp(12px, 3vw, 24px), env(safe-area-inset-left)); pointer-events: none; }
 .site-nav__inner { max-width: 1072px; margin: 0 auto; pointer-events: auto; display: flex; flex-direction: column; gap: 8px; }
 .site-nav .aq-nav { transition: box-shadow 200ms ease; }
 .site-nav a, .site-nav a:hover { text-decoration: none; }
