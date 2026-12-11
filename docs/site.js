@@ -1,7 +1,7 @@
 const themeStorageKey = "aiquota-theme";
 const legacyThemeStorageKey = "aiquota-docs-theme";
 const themeColorByMode = {
-  dark: "#0b060f",
+  dark: "#110914",
   light: "#f4f1f7",
 };
 
