@@ -1412,6 +1412,7 @@ private final class CodexLoginWindowController: NSObject {
     private var cookieObserver: CodexCookieObserver?
     private var hasCompleted = false
     private var attempt = CodexLoginAttempt()
+    private let callbackReplay = LoginCallbackReplayGuard()
     private var browserStack: NSStackView?
     private let feedbackView = CodexLoginFeedbackView()
     private var lastFeedback: CodexLoginFeedback?
@@ -1593,6 +1594,7 @@ private final class CodexLoginWindowController: NSObject {
     @objc private func tryAnotherAccount() {
         guard !hasCompleted, let oldBrowser = webView, let browserStack else { return }
         attempt.restart()
+        callbackReplay.resetAll()
         closePopupWindows()
         if let cookieObserver { oldBrowser.configuration.websiteDataStore.httpCookieStore.remove(cookieObserver) }
         oldBrowser.stopLoading()
@@ -1650,7 +1652,10 @@ private final class CodexLoginWindowController: NSObject {
     }
 
     fileprivate func closePopupWindows() {
-        for win in popupWindows { win.close() }
+        for win in popupWindows {
+            if let popup = win.contentView as? WKWebView { callbackReplay.reset(for: ObjectIdentifier(popup)) }
+            win.close()
+        }
         popupWindows.removeAll()
     }
 
@@ -1667,6 +1672,7 @@ private final class CodexLoginWindowController: NSObject {
     }
 
     fileprivate func closePopupWindow(hosting webView: WKWebView) {
+        callbackReplay.reset(for: ObjectIdentifier(webView))
         popupWindows.removeAll { win in
             guard win.contentView === webView else { return false }
             win.close()
@@ -1678,6 +1684,59 @@ private final class CodexLoginWindowController: NSObject {
 
 @MainActor
 extension CodexLoginWindowController: WKNavigationDelegate {
+    // A Safari "Add to Dock" web app for chatgpt.com claims the whole site, so
+    // WebKit hands it the sign-in callback and this window waits forever. A
+    // request this window loads itself is not offered to other apps, so the
+    // callback is cancelled once and loaded again unchanged.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        // A request for a new window belongs to its popup, never to this view.
+        guard navigationAction.targetFrame?.isMainFrame == true else { return .allow }
+        let view = ObjectIdentifier(webView)
+        let request = navigationAction.request
+        var actionNavigation: AnyObject?
+        if #available(macOS 27.0, *) { actionNavigation = navigationAction.mainFrameNavigation }
+        let eligible = LoginCallbackReplayRule.codex.isEligible(
+            url: request.url, isMainFrame: true, currentHost: webView.url?.host, attemptActive: !hasCompleted)
+        let fingerprint = LoginCallbackReplayFingerprint(request: request)
+        guard callbackReplay.verdict(for: view, fingerprint: fingerprint,
+                                     actionNavigation: actionNavigation, eligible: eligible) == .replay,
+              let fingerprint else { return .allow }
+        // Without a navigation to track there is nothing to recognise later,
+        // so the original request goes ahead as it would have.
+        guard let replayed = webView.load(request) else { return .allow }
+        callbackReplay.didStartReplay(for: view, navigation: replayed, fingerprint: fingerprint)
+        // Never log the request itself: its query carries the sign-in code.
+        logger.notice("[CodexLogin] loading the sign-in callback in this window")
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        let view = ObjectIdentifier(webView)
+        callbackReplay.navigationEnded(for: view, navigation: navigation)
+        callbackReplay.didCommit(for: view)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) {
+        noteFailedNavigation(navigation, in: webView, error: error)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        noteFailedNavigation(navigation, in: webView, error: error)
+    }
+
+    /// The callback this window replaced reports itself as cancelled; that is
+    /// expected and is not the replay failing. Only the replay's own failure
+    /// ends it.
+    private func noteFailedNavigation(_ navigation: WKNavigation?, in webView: WKWebView, error: Error) {
+        let view = ObjectIdentifier(webView)
+        guard callbackReplay.isReplay(for: view, navigation: navigation) else { return }
+        callbackReplay.navigationEnded(for: view, navigation: navigation)
+        let failure = error as NSError
+        logger.notice("[CodexLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public)")
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard let url = webView.url, url.host?.contains("chatgpt.com") == true else { return }
         logger.info("[CodexLogin] didFinish: \(url.path)")
