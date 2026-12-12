@@ -1678,6 +1678,14 @@ private final class CodexLoginWindowController: NSObject {
 
 @MainActor
 extension CodexLoginWindowController: WKNavigationDelegate {
+    // A Safari web app or desktop app that claims chatgpt.com would otherwise
+    // take the sign-in callback, leaving this window spinning. This raw value is
+    // WebKit's "allow without trying app link" policy.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2)!
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard let url = webView.url, url.host?.contains("chatgpt.com") == true else { return }
         logger.info("[CodexLogin] didFinish: \(url.path)")

@@ -1419,6 +1419,14 @@ private final class CoordLoginWindowController: NSObject {
 
 @MainActor
 extension CoordLoginWindowController: WKNavigationDelegate {
+    // A Safari web app or desktop app that claims claude.ai would otherwise
+    // take the sign-in callback, leaving this window spinning. This raw value is
+    // WebKit's "allow without trying app link" policy.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2)!
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         // Reveal the window the first time the page finishes loading.
         if let win = window, win.alphaValue == 0 {
