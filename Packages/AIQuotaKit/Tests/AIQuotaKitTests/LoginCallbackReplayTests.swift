@@ -346,20 +346,100 @@ final class LoginCallbackReplayTests: XCTestCase {
         let cancelled = NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled)
         let interrupted = NSError(domain: "WebKitErrorDomain", code: 102)
 
-        XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: offline))
-        XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: interrupted))
-        // Overtaken by another navigation in the same window.
-        XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: cancelled))
-        // Any other navigation, whatever its error, including the cancelled original.
-        for error in [offline, cancelled, interrupted] {
-            XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: false, error: error))
+        for overtaken in [false, true] {
+            XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: offline, overtaken: overtaken))
+            XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: interrupted, overtaken: overtaken))
+            // Any other navigation, whatever its error, including the cancelled original.
+            for error in [offline, cancelled, interrupted] {
+                XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: false, error: error, overtaken: overtaken))
+            }
         }
+        // Cancelled because another navigation took over: that one reports for itself.
+        XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: cancelled, overtaken: true))
+        // Cancelled with nothing else under way: the sign-in has simply stopped.
+        XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: cancelled, overtaken: false))
 
         let feedback = CodexLoginFeedback.callbackFailed
         XCTAssertFalse(feedback.title.isEmpty)
         XCTAssertFalse(feedback.message.isEmpty)
         XCTAssertFalse(feedback.retryTitle.isEmpty)
         XCTAssertNotEqual(feedback.retryTitle, CodexLoginFeedback.verificationFailed.retryTitle)
+    }
+
+    /// A page can commit and still fail to finish loading.
+    func testAReplayThatFailsAfterCommittingIsStillTheReplay() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+        replayGuard.navigationStarted(for: view, navigation: replayed)
+
+        replayGuard.didCommit(for: view, navigation: replayed, host: "chatgpt.com")
+
+        // Committing ends recognition, records the page and allows replays again...
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view))
+        XCTAssertEqual(replayGuard.committedHost(for: view), "chatgpt.com")
+        // ...but the replay is still tracked, so its late failure is its own.
+        XCTAssertTrue(replayGuard.isReplay(for: view, navigation: replayed))
+        XCTAssertFalse(replayGuard.isOvertaken(for: view))
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: replayed))
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: replayed))
+    }
+
+    func testAReplayThatFinishesIsNoLongerTracked() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+        replayGuard.didCommit(for: view, navigation: replayed, host: "chatgpt.com")
+
+        // Finishing ends it; a stray failure for it afterwards is nothing.
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: replayed))
+        XCTAssertFalse(replayGuard.isReplay(for: view, navigation: replayed))
+    }
+
+    func testAnotherNavigationStartingOrCommittingOvertakesTheReplay() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token(), other = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+
+        // The replay's own start and redirects are not something else taking over.
+        replayGuard.navigationStarted(for: view, navigation: replayed)
+        XCTAssertFalse(replayGuard.isOvertaken(for: view))
+
+        // Another navigation starting is. The replay is still tracked, and
+        // its cancellation can now be told from the sign-in stopping.
+        replayGuard.navigationStarted(for: view, navigation: other)
+        XCTAssertTrue(replayGuard.isOvertaken(for: view))
+        XCTAssertTrue(replayGuard.isReplay(for: view, navigation: replayed))
+
+        // Once the other navigation commits, the replay is gone for good.
+        replayGuard.didCommit(for: view, navigation: other, host: "chatgpt.com")
+        XCTAssertFalse(replayGuard.isReplay(for: view, navigation: replayed))
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: replayed))
+        XCTAssertFalse(replayGuard.isOvertaken(for: view))
+    }
+
+    func testALateFailureCannotReachTheNextAttempt() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let earlier = Token()
+        replayGuard.didStartReplay(for: view, navigation: earlier, fingerprint: stamp)
+        replayGuard.didCommit(for: view, navigation: earlier, host: "chatgpt.com")
+
+        // Starting over, or the web view going away, forgets the committed replay.
+        replayGuard.resetAll()
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: earlier))
+
+        replayGuard.didStartReplay(for: view, navigation: earlier, fingerprint: stamp)
+        replayGuard.didCommit(for: view, navigation: earlier, host: "chatgpt.com")
+        replayGuard.reset(for: view)
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: earlier))
     }
 
     func testAfterTheLimitAFailedReplayCanStillBeReportedAndACommitRecovers() throws {

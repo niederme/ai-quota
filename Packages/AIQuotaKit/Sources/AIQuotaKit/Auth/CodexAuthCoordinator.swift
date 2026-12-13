@@ -1703,9 +1703,13 @@ extension CodexLoginWindowController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard belongsToSignIn(webView) else { return }
-        let view = ObjectIdentifier(webView)
-        callbackReplay.navigationEnded(for: view, navigation: navigation)
-        callbackReplay.didCommit(for: view, host: webView.url?.host)
+        // The replay stays tracked: a committed page can still fail to finish.
+        callbackReplay.didCommit(for: ObjectIdentifier(webView), navigation: navigation, host: webView.url?.host)
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard belongsToSignIn(webView) else { return }
+        callbackReplay.navigationStarted(for: ObjectIdentifier(webView), navigation: navigation)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
@@ -1723,15 +1727,21 @@ extension CodexLoginWindowController: WKNavigationDelegate {
     /// in front of the person, with a way to start again.
     private func noteFailedNavigation(_ navigation: WKNavigation?, in webView: WKWebView, error: Error) {
         guard belongsToSignIn(webView) else { return }
-        let wasReplay = callbackReplay.navigationEnded(for: ObjectIdentifier(webView), navigation: navigation)
+        let view = ObjectIdentifier(webView)
+        // Another navigation has taken over if one was seen starting, or if
+        // the web view is still loading after this one has ended.
+        let overtaken = callbackReplay.isOvertaken(for: view) || webView.isLoading
+        let wasReplay = callbackReplay.navigationEnded(for: view, navigation: navigation)
         guard wasReplay else { return }
         let failure = error as NSError
-        logger.notice("[CodexLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public)")
-        guard LoginCallbackReplayFailure.needsRetry(isTrackedReplay: wasReplay, error: error) else { return }
+        logger.notice("[CodexLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public) overtaken=\(overtaken, privacy: .public)")
+        guard LoginCallbackReplayFailure.needsRetry(isTrackedReplay: wasReplay, error: error, overtaken: overtaken) else { return }
         showFeedback(.callbackFailed)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard belongsToSignIn(webView) else { return }
+        callbackReplay.navigationEnded(for: ObjectIdentifier(webView), navigation: navigation)
         guard let url = webView.url, url.host?.contains("chatgpt.com") == true else { return }
         logger.info("[CodexLogin] didFinish: \(url.path)")
 
@@ -1754,6 +1764,7 @@ extension CodexLoginWindowController: WKUIDelegate {
                  createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
+        guard belongsToSignIn(webView) else { return nil }
         let popup = WKWebView(frame: .init(x: 0, y: 0, width: 480, height: 640), configuration: configuration)
         popup.navigationDelegate = self
         popup.uiDelegate = self

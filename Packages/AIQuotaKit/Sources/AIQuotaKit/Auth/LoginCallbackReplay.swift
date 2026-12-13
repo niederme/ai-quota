@@ -57,9 +57,12 @@ struct LoginCallbackReplayFingerprint: Equatable, Sendable {
 ///
 /// Two things are kept apart for each web view. *Recognition* answers "is
 /// this action our own replay arriving?" and is given up as soon as anything
-/// else turns up. *Tracking* answers "did the replay we started fail?" and
-/// lasts until that navigation commits or fails, however many redirects come
-/// in between. Both are dropped when the sign-in attempt restarts.
+/// else turns up, and at the latest when the replay commits. *Tracking*
+/// answers "did the replay we started fail?" and lasts until that navigation
+/// finishes or fails, however many redirects come in between and whether or
+/// not it has committed: a page can commit and still fail to finish loading.
+/// Tracking also ends when another navigation commits in its place. Both are
+/// dropped when the sign-in attempt restarts.
 @MainActor
 final class LoginCallbackReplayGuard {
     enum Verdict: Equatable { case allow, replay }
@@ -72,6 +75,8 @@ final class LoginCallbackReplayGuard {
 
     private struct Tracked {
         weak var navigation: AnyObject?
+        /// Another navigation has started in the same web view since.
+        var overtaken = false
     }
 
     /// A replay that never commits must not be able to repeat without end.
@@ -128,13 +133,36 @@ final class LoginCallbackReplayGuard {
         replaysBeforeCommit[view, default: 0] += 1
     }
 
-    /// A page committed in this web view, so a later sign-in step may replay again.
-    func didCommit(for view: ObjectIdentifier, host: String?) {
-        replaysBeforeCommit[view] = nil
-        if let host = host?.lowercased(), !host.isEmpty { committedHosts[view] = host } else { committedHosts[view] = nil }
+    /// A navigation started in this web view. Redirects of the replay belong
+    /// to the replay's own navigation, so a different one means the replay
+    /// has been overtaken.
+    func navigationStarted(for view: ObjectIdentifier, navigation: AnyObject?) {
+        guard let navigation, var current = tracked[view], let replayed = current.navigation,
+              replayed !== navigation else { return }
+        current.overtaken = true
+        tracked[view] = current
     }
 
-    /// A navigation committed or failed. Returns whether it was the replay
+    /// A page committed in this web view, so a later sign-in step may replay
+    /// again, and the page is now where the next navigation comes from.
+    ///
+    /// Committing ends recognition of the replay but not its tracking: it can
+    /// still fail before it finishes. A different navigation committing has
+    /// taken the replay's place, so the replay is no longer tracked at all.
+    func didCommit(for view: ObjectIdentifier, navigation: AnyObject? = nil, host: String?) {
+        replaysBeforeCommit[view] = nil
+        if let host = host?.lowercased(), !host.isEmpty { committedHosts[view] = host } else { committedHosts[view] = nil }
+        guard let navigation else { return }
+        if let current = pending[view], current.navigation == nil || current.navigation === navigation {
+            pending[view] = nil
+        }
+        if let current = tracked[view], current.navigation !== navigation { tracked[view] = nil }
+    }
+
+    /// Whether another navigation has started since the tracked replay did.
+    func isOvertaken(for view: ObjectIdentifier) -> Bool { tracked[view]?.overtaken ?? false }
+
+    /// A navigation finished or failed. Returns whether it was the replay
     /// this web view is tracking; any other navigation changes nothing.
     @discardableResult
     func navigationEnded(for view: ObjectIdentifier, navigation: AnyObject?) -> Bool {
@@ -176,12 +204,17 @@ final class LoginCallbackReplayGuard {
 enum LoginCallbackReplayFailure {
     /// Only the replay this window is tracking counts. The callback it
     /// replaced always reports itself as cancelled and is never the tracked
-    /// navigation, so it is ignored by identity, not by error code. A tracked
-    /// replay that was itself cancelled has been overtaken by another
-    /// navigation in the same window, which will report its own outcome.
-    static func needsRetry(isTrackedReplay: Bool, error: Error) -> Bool {
+    /// navigation, so it is ignored by identity, not by error code.
+    ///
+    /// A tracked replay reported as cancelled is ignored only when another
+    /// navigation is known to have taken over in the same window; that one
+    /// will report its own outcome. Cancelled with nothing else under way
+    /// leaves the person with a sign-in that has stopped, so it asks for a
+    /// retry like any other failure.
+    static func needsRetry(isTrackedReplay: Bool, error: Error, overtaken: Bool) -> Bool {
         guard isTrackedReplay else { return false }
         let failure = error as NSError
-        return !(failure.domain == NSURLErrorDomain && failure.code == NSURLErrorCancelled)
+        let cancelled = failure.domain == NSURLErrorDomain && failure.code == NSURLErrorCancelled
+        return !(cancelled && overtaken)
     }
 }
