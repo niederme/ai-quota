@@ -1,3 +1,5 @@
+import AppKit
+import WebKit
 import XCTest
 @testable import AIQuotaKit
 
@@ -97,7 +99,7 @@ final class LoginCallbackReplayTests: XCTestCase {
         XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .allow)
 
         // The same request again is a new navigation, not our replay.
-        replayGuard.didCommit(for: view)
+        replayGuard.didCommit(for: view, host: "chatgpt.com")
         XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .replay)
     }
 
@@ -171,7 +173,312 @@ final class LoginCallbackReplayTests: XCTestCase {
         }
         XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: Token(), eligible: true), .allow)
 
-        replayGuard.didCommit(for: view)
+        replayGuard.didCommit(for: view, host: "chatgpt.com")
         XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: Token(), eligible: true), .replay)
+    }
+
+    // MARK: - Exactly which address is the callback
+
+    /// Spellings the site treats as the same callback are still kept in the
+    /// window. Leaving one alone would let it go to the other app, while
+    /// replaying it only loads it here, so equivalents are accepted on purpose.
+    func testEquivalentSpellingsOfTheCallbackAreStillReplayed() {
+        let spellings = [
+            "https://chatgpt.com/api/auth/callback/openai/?code=abc",       // trailing slash
+            "https://chatgpt.com/api/auth/callback/open%61i?code=abc",      // percent-encoded letter
+            "https://chatgpt.com:443/api/auth/callback/openai?code=abc",    // the default port, written out
+            "https://CHATGPT.com/api/auth/callback/openai?code=abc",
+        ]
+        for spelling in spellings {
+            XCTAssertTrue(rule.isEligible(url: URL(string: spelling), isMainFrame: true,
+                                          currentHost: "auth.openai.com", attemptActive: true), spelling)
+        }
+    }
+
+    func testOtherPortsAndCredentialsAreNotTheCallback() {
+        let others = [
+            "https://chatgpt.com:8443/api/auth/callback/openai?code=abc",
+            "https://someone@chatgpt.com/api/auth/callback/openai?code=abc",
+            "https://someone:secret@chatgpt.com/api/auth/callback/openai?code=abc",
+            "https://chatgpt.com/api/auth/callback/OpenAI?code=abc",        // paths are case-sensitive
+            "https://chatgpt.com./api/auth/callback/openai?code=abc",
+        ]
+        for other in others {
+            XCTAssertFalse(rule.isEligible(url: URL(string: other), isMainFrame: true,
+                                           currentHost: "auth.openai.com", attemptActive: true), other)
+        }
+    }
+
+    // MARK: - Where a navigation comes from
+
+    /// During a redirect the web view's own address may already name the
+    /// destination, so the origin is the last page that committed.
+    func testOriginIsTheLastCommittedHostNotTheProvisionalAddress() {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+
+        // Nothing has committed: the origin is unknown, so nothing is replayed.
+        XCTAssertNil(replayGuard.committedHost(for: view))
+        XCTAssertFalse(rule.isEligible(url: callback, isMainFrame: true,
+                                       currentHost: replayGuard.committedHost(for: view), attemptActive: true))
+
+        // The sign-in page on another host committed, then redirected (302 or
+        // 307) to the callback. The web view may already report chatgpt.com
+        // as its address; the committed host still says where this came from.
+        replayGuard.didCommit(for: view, host: "Auth.OpenAI.com")
+        XCTAssertEqual(replayGuard.committedHost(for: view), "auth.openai.com")
+        XCTAssertTrue(rule.isEligible(url: callback, isMainFrame: true,
+                                      currentHost: replayGuard.committedHost(for: view), attemptActive: true))
+
+        // Once the provider's own page has committed, its callback is same-site.
+        replayGuard.didCommit(for: view, host: "chatgpt.com")
+        XCTAssertFalse(rule.isEligible(url: callback, isMainFrame: true,
+                                       currentHost: replayGuard.committedHost(for: view), attemptActive: true))
+
+        // A page with no host leaves the origin unknown again.
+        replayGuard.didCommit(for: view, host: nil)
+        XCTAssertNil(replayGuard.committedHost(for: view))
+    }
+
+    func testCommittedHostIsForgottenWithTheWebViewAndTheAttempt() {
+        let replayGuard = LoginCallbackReplayGuard()
+        let main = newView(), popup = newView()
+        replayGuard.didCommit(for: main, host: "auth.openai.com")
+        replayGuard.didCommit(for: popup, host: "accounts.google.com")
+
+        replayGuard.reset(for: popup)
+        XCTAssertNil(replayGuard.committedHost(for: popup))
+        XCTAssertEqual(replayGuard.committedHost(for: main), "auth.openai.com")
+
+        replayGuard.resetAll()
+        XCTAssertNil(replayGuard.committedHost(for: main))
+    }
+
+    // MARK: - Telling the replay from a new navigation
+
+    func testADifferentNavigationWithTheSameRequestIsANewCallback() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token(), later = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+
+        // The system names a different navigation, so the matching address
+        // and method must not let it through as our replay.
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: later, eligible: true), .replay)
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view))
+    }
+
+    func testAReplayThatNoLongerExistsIsNotMatchedByItsRequest() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        do {
+            let gone = Token()
+            replayGuard.didStartReplay(for: view, navigation: gone, fingerprint: stamp)
+        }
+
+        // The replayed navigation has been released, so an identical request
+        // is a new one, with or without a navigation to compare.
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .replay)
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view))
+    }
+
+    func testTwoSignInWindowsShareNothing() throws {
+        let first = LoginCallbackReplayGuard(), second = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token()
+        first.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+        first.didCommit(for: view, host: "auth.openai.com")
+
+        XCTAssertFalse(second.hasPendingReplay(for: view))
+        XCTAssertFalse(second.isReplay(for: view, navigation: replayed))
+        XCTAssertNil(second.committedHost(for: view))
+        XCTAssertEqual(second.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .replay)
+    }
+
+    // MARK: - When the replay fails
+
+    func testFailureIsStillTheReplaysAfterARedirectWhereNavigationIsUnknown() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let next = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(URL(string: "https://chatgpt.com/")!)))
+        let original = Token(), replayed = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+
+        // The replayed request arrives, then redirects. With no navigation to
+        // compare, the redirect ends recognition...
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: false), .allow)
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: next, actionNavigation: nil, eligible: false), .allow)
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view))
+
+        // ...but the replay is still tracked. The cancelled original is not it.
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: original))
+        XCTAssertTrue(replayGuard.isReplay(for: view, navigation: replayed))
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: replayed))
+
+        // It is reported once.
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: replayed))
+    }
+
+    func testAFailureFromAnEarlierAttemptIsNotThisOnes() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let earlier = Token(), current = Token()
+        replayGuard.didStartReplay(for: view, navigation: earlier, fingerprint: stamp)
+
+        // Try another account starts over.
+        replayGuard.resetAll()
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: earlier))
+
+        // A newer replay in the same window replaces the one it overtook.
+        replayGuard.didStartReplay(for: view, navigation: earlier, fingerprint: stamp)
+        replayGuard.didStartReplay(for: view, navigation: current, fingerprint: stamp)
+        XCTAssertFalse(replayGuard.navigationEnded(for: view, navigation: earlier))
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: current))
+    }
+
+    func testOnlyTheReplaysOwnFailureOffersToStartAgain() {
+        let offline = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
+        let cancelled = NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled)
+        let interrupted = NSError(domain: "WebKitErrorDomain", code: 102)
+
+        XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: offline))
+        XCTAssertTrue(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: interrupted))
+        // Overtaken by another navigation in the same window.
+        XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: true, error: cancelled))
+        // Any other navigation, whatever its error, including the cancelled original.
+        for error in [offline, cancelled, interrupted] {
+            XCTAssertFalse(LoginCallbackReplayFailure.needsRetry(isTrackedReplay: false, error: error))
+        }
+
+        let feedback = CodexLoginFeedback.callbackFailed
+        XCTAssertFalse(feedback.title.isEmpty)
+        XCTAssertFalse(feedback.message.isEmpty)
+        XCTAssertFalse(feedback.retryTitle.isEmpty)
+        XCTAssertNotEqual(feedback.retryTitle, CodexLoginFeedback.verificationFailed.retryTitle)
+    }
+
+    func testAfterTheLimitAFailedReplayCanStillBeReportedAndACommitRecovers() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        var kept: [Token] = []
+        for _ in 0..<LoginCallbackReplayGuard.maximumReplaysBeforeCommit {
+            let navigation = Token()
+            kept.append(navigation)
+            replayGuard.didStartReplay(for: view, navigation: navigation, fingerprint: stamp)
+        }
+        let last = try XCTUnwrap(kept.last)
+
+        // No further replay: the next callback is left to load as it would have.
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: Token(), eligible: true), .allow)
+        // The last replay's failure is still its own.
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: last))
+
+        // A page committing, here or after starting over, allows replays again.
+        replayGuard.didCommit(for: view, host: "auth.openai.com")
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: Token(), eligible: true), .replay)
+    }
+
+    // MARK: - Popup windows
+
+    private final class Delegate: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDelegate {
+        var closes = 0
+        func windowWillClose(_ notification: Notification) { closes += 1 }
+    }
+
+    private func makePopup(_ delegate: Delegate) -> WKWebView {
+        let popup = WKWebView(frame: .init(x: 0, y: 0, width: 200, height: 200), configuration: WKWebViewConfiguration())
+        popup.navigationDelegate = delegate
+        popup.uiDelegate = delegate
+        return popup
+    }
+
+    /// The close button ends in `NSWindow.close()`, which is what this calls.
+    func testClosingAPopupWindowTearsItDownOnce() throws {
+        let popups = LoginPopupWindows()
+        let replayGuard = LoginCallbackReplayGuard()
+        let delegate = Delegate()
+        let popup = makePopup(delegate)
+        let view = ObjectIdentifier(popup)
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(callback)))
+        let replayed = Token()
+        var tornDown = 0
+        popups.onTearDown = { closed in
+            tornDown += 1
+            replayGuard.reset(for: ObjectIdentifier(closed))
+        }
+        let window = popups.host(popup, title: "Sign in", show: false)
+        replayGuard.didCommit(for: view, host: "accounts.google.com")
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+
+        window.close()
+
+        XCTAssertEqual(tornDown, 1)
+        XCTAssertEqual(popups.count, 0)
+        XCTAssertFalse(popups.contains(popup))
+        XCTAssertNil(popup.navigationDelegate)
+        XCTAssertNil(popup.uiDelegate)
+        XCTAssertNil(window.delegate)
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view))
+        XCTAssertFalse(replayGuard.isReplay(for: view, navigation: replayed))
+        XCTAssertNil(replayGuard.committedHost(for: view))
+
+        // The page closing it afterwards, or the sign-in ending, changes nothing.
+        popups.close(hosting: popup)
+        popups.closeAll()
+        window.close()
+        XCTAssertEqual(tornDown, 1)
+    }
+
+    func testThePageClosingItsPopupAndTheSignInEndingTearDownOnceEach() {
+        let popups = LoginPopupWindows()
+        let delegate = Delegate()
+        let first = makePopup(delegate), second = makePopup(delegate)
+        var tornDown: [ObjectIdentifier] = []
+        popups.onTearDown = { tornDown.append(ObjectIdentifier($0)) }
+        let firstWindow = popups.host(first, title: "Sign in", show: false)
+        let secondWindow = popups.host(second, title: "Sign in", show: false)
+        firstWindow.orderFront(nil)
+        secondWindow.orderFront(nil)
+
+        popups.close(hosting: first)
+        XCTAssertEqual(tornDown, [ObjectIdentifier(first)])
+        XCTAssertFalse(firstWindow.isVisible)
+        XCTAssertNil(first.navigationDelegate)
+        XCTAssertTrue(popups.contains(second))
+        XCTAssertNotNil(second.navigationDelegate)
+
+        popups.closeAll()
+        XCTAssertEqual(tornDown, [ObjectIdentifier(first), ObjectIdentifier(second)])
+        XCTAssertFalse(secondWindow.isVisible)
+        XCTAssertEqual(popups.count, 0)
+
+        popups.close(hosting: first)
+        popups.closeAll()
+        XCTAssertEqual(tornDown.count, 2)
+    }
+
+    func testClosingAPopupLeavesTheSignInWindowAlone() {
+        let popups = LoginPopupWindows()
+        let delegate = Delegate(), signInDelegate = Delegate()
+        let signIn = NSWindow(contentRect: .init(x: 0, y: 0, width: 200, height: 200),
+                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        signIn.isReleasedWhenClosed = false
+        signIn.delegate = signInDelegate
+        signIn.orderFront(nil)
+        let popup = makePopup(delegate)
+        let window = popups.host(popup, title: "Sign in", show: false)
+
+        window.close()
+
+        XCTAssertEqual(signInDelegate.closes, 0)
+        XCTAssertTrue(signIn.isVisible)
+        signIn.delegate = nil
+        signIn.close()
     }
 }

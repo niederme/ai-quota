@@ -1413,6 +1413,46 @@
         }
       }
     },
+    "Couldn’t finish sign-in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung konnte nicht abgeschlossen werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido completar el inicio de sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de terminer la connexion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインを完了できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인을 완료할 수 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir a sessão"
+          }
+        }
+      }
+    },
     "Couldn’t verify sign-in" : {
       "localizations" : {
         "de" : {
@@ -2339,6 +2379,46 @@
         }
       }
     },
+    "The last step of the ChatGPT sign-in didn’t load. Check your connection, then click Try again to start over. Your saved connection hasn’t changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Schritt der ChatGPT-Anmeldung wurde nicht geladen. Prüfe deine Verbindung und klicke dann auf „Erneut versuchen“, um von vorn zu beginnen. Deine gespeicherte Verbindung wurde nicht geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha cargado el último paso del inicio de sesión de ChatGPT. Comprueba tu conexión y haz clic en Reintentar para empezar de nuevo. Tu conexión guardada no ha cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière étape de la connexion à ChatGPT ne s’est pas chargée. Vérifiez votre connexion, puis cliquez sur Réessayer pour recommencer. Votre connexion enregistrée n’a pas changé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPTのサインインの最後の手順を読み込めませんでした。接続を確認してから「やり直す」をクリックして最初からやり直してください。保存済みの接続は変更されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 로그인의 마지막 단계를 불러오지 못했습니다. 연결을 확인한 다음 ‘다시 시도’를 클릭하여 처음부터 다시 시작하세요. 저장된 연결은 변경되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última etapa do início de sessão no ChatGPT não foi carregada. Verifique sua conexão e clique em Tentar de Novo para recomeçar. Sua conexão salva não mudou."
+          }
+        }
+      }
+    },
     "The service didn’t recognize this account (error %lld). Try reconnecting." : {
       "localizations" : {
         "de" : {
@@ -2455,6 +2535,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta sessão não corresponde à conta do Codex salva. Escolha o espaço de trabalho dela no ChatGPT e clique em Verificar Sessão, ou tente outra conta. Sua conexão salva não mudou."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar de Novo"
           }
         }
       }

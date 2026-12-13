@@ -16,11 +16,21 @@ struct LoginCallbackReplayRule: Sendable, Equatable {
     static let codex = LoginCallbackReplayRule(host: "chatgpt.com", path: "/api/auth/callback/openai")
 
     /// Only the exact callback, arriving in the main frame from a known,
-    /// different host, during a sign-in that is still running.
+    /// different host, during a sign-in that is still running. `currentHost` is the host of
+    /// the last page the web view committed.
+    ///
+    /// The path is compared after the usual normalising, so a trailing slash
+    /// or a percent-encoded spelling of the same path still counts: the site
+    /// would treat those as the same callback, and leaving one alone would let
+    /// it go to the other app. Replaying a request only loads it here, so
+    /// accepting an equivalent spelling costs nothing. An explicit port other
+    /// than 443 and credentials in the address are not the callback.
     func isEligible(url: URL?, isMainFrame: Bool, currentHost: String?, attemptActive: Bool) -> Bool {
         guard attemptActive, isMainFrame, let url,
               url.scheme?.lowercased() == "https",
               url.host?.lowercased() == host,
+              url.port == nil || url.port == 443,
+              url.user == nil, url.password == nil,
               url.path == path,
               let currentHost = currentHost?.lowercased(), !currentHost.isEmpty,
               currentHost != host
@@ -45,8 +55,11 @@ struct LoginCallbackReplayFingerprint: Equatable, Sendable {
 /// Tracks the one replay a web view may have in flight, so the replayed
 /// request is let through and never replayed again.
 ///
-/// State is per web view and is dropped when the replay ends, when another
-/// navigation supersedes it, and when the sign-in attempt restarts.
+/// Two things are kept apart for each web view. *Recognition* answers "is
+/// this action our own replay arriving?" and is given up as soon as anything
+/// else turns up. *Tracking* answers "did the replay we started fail?" and
+/// lasts until that navigation commits or fails, however many redirects come
+/// in between. Both are dropped when the sign-in attempt restarts.
 @MainActor
 final class LoginCallbackReplayGuard {
     enum Verdict: Equatable { case allow, replay }
@@ -57,11 +70,23 @@ final class LoginCallbackReplayGuard {
         var fingerprintUsed = false
     }
 
+    private struct Tracked {
+        weak var navigation: AnyObject?
+    }
+
     /// A replay that never commits must not be able to repeat without end.
     static let maximumReplaysBeforeCommit = 2
 
     private var pending: [ObjectIdentifier: Pending] = [:]
+    private var tracked: [ObjectIdentifier: Tracked] = [:]
     private var replaysBeforeCommit: [ObjectIdentifier: Int] = [:]
+    private var committedHosts: [ObjectIdentifier: String] = [:]
+
+    /// The host of the page this web view last committed, which is where a
+    /// navigation really comes from. The web view's own address cannot be
+    /// used for this: during a redirect it may already name the destination.
+    /// `nil` until a page has committed.
+    func committedHost(for view: ObjectIdentifier) -> String? { committedHosts[view] }
 
     /// - Parameters:
     ///   - actionNavigation: the navigation this action belongs to, where the
@@ -72,19 +97,21 @@ final class LoginCallbackReplayGuard {
                  actionNavigation: AnyObject?,
                  eligible: Bool) -> Verdict {
         if var current = pending[view] {
-            // Every hop of our own replay belongs to the navigation that
-            // load() returned.
-            if let actionNavigation, let replayed = current.navigation, replayed === actionNavigation {
-                return .allow
+            if let replayed = current.navigation {
+                if let actionNavigation {
+                    // The system names the navigation: only our own replay
+                    // passes, on every hop. A different navigation is a new
+                    // one, however alike the request looks.
+                    if replayed === actionNavigation { return .allow }
+                } else if !current.fingerprintUsed, let fingerprint, fingerprint == current.fingerprint {
+                    // The system cannot say, so the replayed request is
+                    // recognised once by what it asks for.
+                    current.fingerprintUsed = true
+                    pending[view] = current
+                    return .allow
+                }
             }
-            // Where the system cannot say, the replayed request is recognised
-            // once by what it asks for.
-            if !current.fingerprintUsed, let fingerprint, fingerprint == current.fingerprint {
-                current.fingerprintUsed = true
-                pending[view] = current
-                return .allow
-            }
-            // Anything else has replaced the replay.
+            // The replay is gone, or something else has replaced it.
             pending[view] = nil
         }
         guard eligible, replaysBeforeCommit[view, default: 0] < Self.maximumReplaysBeforeCommit else { return .allow }
@@ -97,25 +124,34 @@ final class LoginCallbackReplayGuard {
                         navigation: AnyObject,
                         fingerprint: LoginCallbackReplayFingerprint) {
         pending[view] = Pending(navigation: navigation, fingerprint: fingerprint)
+        tracked[view] = Tracked(navigation: navigation)
         replaysBeforeCommit[view, default: 0] += 1
     }
 
     /// A page committed in this web view, so a later sign-in step may replay again.
-    func didCommit(for view: ObjectIdentifier) { replaysBeforeCommit[view] = nil }
-
-    /// The replayed navigation committed or failed.
-    func navigationEnded(for view: ObjectIdentifier, navigation: AnyObject?) {
-        guard let current = pending[view] else { return }
-        if let navigation, let replayed = current.navigation, replayed === navigation {
-            pending[view] = nil
-        } else if current.navigation == nil {
-            // The replayed navigation is gone, so nothing can match it.
-            pending[view] = nil
-        }
+    func didCommit(for view: ObjectIdentifier, host: String?) {
+        replaysBeforeCommit[view] = nil
+        if let host = host?.lowercased(), !host.isEmpty { committedHosts[view] = host } else { committedHosts[view] = nil }
     }
 
+    /// A navigation committed or failed. Returns whether it was the replay
+    /// this web view is tracking; any other navigation changes nothing.
+    @discardableResult
+    func navigationEnded(for view: ObjectIdentifier, navigation: AnyObject?) -> Bool {
+        if let current = pending[view], current.navigation == nil { pending[view] = nil }
+        guard isReplay(for: view, navigation: navigation) else {
+            if let current = tracked[view], current.navigation == nil { tracked[view] = nil }
+            return false
+        }
+        tracked[view] = nil
+        if let current = pending[view], current.navigation === navigation { pending[view] = nil }
+        return true
+    }
+
+    /// Whether this is the replay the web view is tracking, including after
+    /// redirects have ended its recognition.
     func isReplay(for view: ObjectIdentifier, navigation: AnyObject?) -> Bool {
-        guard let navigation, let replayed = pending[view]?.navigation else { return false }
+        guard let navigation, let replayed = tracked[view]?.navigation else { return false }
         return replayed === navigation
     }
 
@@ -123,11 +159,29 @@ final class LoginCallbackReplayGuard {
 
     func reset(for view: ObjectIdentifier) {
         pending[view] = nil
+        tracked[view] = nil
         replaysBeforeCommit[view] = nil
+        committedHosts[view] = nil
     }
 
     func resetAll() {
         pending.removeAll()
+        tracked.removeAll()
         replaysBeforeCommit.removeAll()
+        committedHosts.removeAll()
+    }
+}
+
+/// Whether a failed navigation should be put in front of the person signing in.
+enum LoginCallbackReplayFailure {
+    /// Only the replay this window is tracking counts. The callback it
+    /// replaced always reports itself as cancelled and is never the tracked
+    /// navigation, so it is ignored by identity, not by error code. A tracked
+    /// replay that was itself cancelled has been overtaken by another
+    /// navigation in the same window, which will report its own outcome.
+    static func needsRetry(isTrackedReplay: Bool, error: Error) -> Bool {
+        guard isTrackedReplay else { return false }
+        let failure = error as NSError
+        return !(failure.domain == NSURLErrorDomain && failure.code == NSURLErrorCancelled)
     }
 }
