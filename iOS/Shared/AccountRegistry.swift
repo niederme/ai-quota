@@ -32,13 +32,19 @@ struct AccountProfile: Codable, Equatable, Identifiable, Sendable {
         .init(key: orderKey, service: service.name, label: label, plan: plan,
               origin: labelExplicitlyNamed == true ? .user : labelExplicitlyNamed == false || suggestedNamePending == true ? .generated : .unknown)
     }
-    func presentation(reading: QuotaReading? = nil, among profiles: [AccountProfile], readings: [String: QuotaReading] = [:]) -> AccountPresentation {
+    /// `isShown` says which other cards the person can actually see. A card that
+    /// isn't shown (signed out, or carried to a new phone by a device transfer
+    /// without its sign-in) must not make a visible card look like a duplicate
+    /// that needs a distinct name.
+    func presentation(reading: QuotaReading? = nil, among profiles: [AccountProfile], readings: [String: QuotaReading] = [:],
+                      isShown: (AccountProfile) -> Bool = { _ in true }) -> AccountPresentation {
         func plan(_ profile: AccountProfile, _ reading: QuotaReading?) -> String? {
             if let expected = profile.providerIdentity, let actual = reading?.providerIdentity, expected != actual { return nil }
             return reading?.metadata?.displayPlan
         }
         let identity = identity(plan: plan(self, reading ?? readings[orderKey]))
-        return AccountPresentation.resolve(identity, among: profiles.map { $0.identity(plan: plan($0, readings[$0.orderKey])) })
+        let peers = profiles.filter { $0.orderKey != orderKey && isShown($0) }
+        return AccountPresentation.resolve(identity, among: peers.map { $0.identity(plan: plan($0, readings[$0.orderKey])) })
     }
     var alertDisplayName: String { AccountRegistry.presentation(for: self).title }
 
