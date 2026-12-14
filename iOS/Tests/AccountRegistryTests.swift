@@ -237,7 +237,7 @@ final class MobileAccountNamingTests: XCTestCase {
 
     func testHiddenCardsNeverAskAVisibleCardForADistinctName() {
         // A signed-out card carried over from another phone keeps its old name.
-        let ghost = AccountProfile(id: "old", service: .codex, label: "Codex Business", isLegacy: false, labelExplicitlyNamed: false)
+        let ghost = AccountProfile(id: "old", service: .codex, label: "Codex Business", isLegacy: false)
         let card = AccountProfile(id: "new", service: .codex, label: "Codex Business", isLegacy: false, labelExplicitlyNamed: true)
         XCTAssertTrue(card.presentation(among: [ghost, card]).requiresName)
         XCTAssertFalse(card.presentation(among: [ghost, card], isShown: { $0.id != "old" }).requiresName)
