@@ -1300,7 +1300,8 @@ extension ClaudeHeadlessSessionReviver: WKNavigationDelegate {
 private final class CoordLoginWindowController: NSObject {
     private var window: NSWindow?
     private var webView: WKWebView?
-    private var popupWindows: [NSWindow] = []
+    private let popups = LoginPopupWindows()
+    private let callbackReplay = LoginCallbackReplayGuard()
     private var cookieObserver: CoordCookieObserver?
     private var pollTimer: Timer?
     private var hasCompleted = false
@@ -1321,6 +1322,9 @@ private final class CoordLoginWindowController: NSObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         self.webView = webView
+        popups.onTearDown = { [weak self] popup in
+            self?.callbackReplay.reset(for: ObjectIdentifier(popup))
+        }
 
         let observer = CoordCookieObserver { [weak self] orgId, cookies in
             Task { @MainActor [weak self] in self?.complete(orgId: orgId, cookies: cookies) }
@@ -1372,6 +1376,7 @@ private final class CoordLoginWindowController: NSObject {
         hasCompleted = true
         stopPolling()
         closePopupWindows()
+        callbackReplay.resetAll()
         window?.close()
         window = nil; webView = nil; cookieObserver = nil
         let callback = onComplete
@@ -1384,6 +1389,7 @@ private final class CoordLoginWindowController: NSObject {
         hasCompleted = true
         stopPolling()
         closePopupWindows()
+        callbackReplay.resetAll()
         window?.close()
         window = nil; webView = nil; cookieObserver = nil
         let callback = onComplete
@@ -1391,35 +1397,106 @@ private final class CoordLoginWindowController: NSObject {
         callback(.failure(error))
     }
 
-    fileprivate func closePopupWindows() {
-        for win in popupWindows { win.close() }
-        popupWindows.removeAll()
+    fileprivate func closePopupWindows() { popups.closeAll() }
+
+    fileprivate func hostPopup(_ popup: WKWebView, title: String) { popups.host(popup, title: title) }
+
+    fileprivate func closePopupWindow(hosting webView: WKWebView) { popups.close(hosting: webView) }
+
+    /// The sign-in browser and its open popups, while the sign-in is running.
+    /// Anything else is a web view that has already been let go.
+    fileprivate func belongsToSignIn(_ webView: WKWebView) -> Bool {
+        !hasCompleted && (webView === self.webView || popups.contains(webView))
     }
 
-    fileprivate func hostPopup(_ popup: WKWebView, title: String) {
-        let win = NSWindow(contentRect: popup.frame,
-                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        win.title = title
-        win.contentView = popup
-        win.isReleasedWhenClosed = false
-        win.level = .floating
-        win.center()
-        win.makeKeyAndOrderFront(nil)
-        popupWindows.append(win)
-    }
-
-    fileprivate func closePopupWindow(hosting webView: WKWebView) {
-        popupWindows.removeAll { win in
-            guard win.contentView === webView else { return false }
-            win.close()
-            return true
+    /// The replayed callback did not load, so the sign-in has stopped where
+    /// it is. Offers to start it again from the sign-in page.
+    fileprivate func offerToStartAgain() {
+        guard !hasCompleted, let window, window.isVisible, window.attachedSheet == nil else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Couldn’t finish sign-in", bundle: .module)
+        alert.addButton(withTitle: String(localized: "Try again", bundle: .module))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, !self.hasCompleted, let webView = self.webView else { return }
+            self.closePopupWindows()
+            self.callbackReplay.resetAll()
+            webView.load(URLRequest(url: URL(string: "https://claude.ai/login")!))
         }
     }
 }
 
 @MainActor
 extension CoordLoginWindowController: WKNavigationDelegate {
+    // With a Safari "Add to Dock" web app for claude.ai installed, macOS
+    // hands the last step of Sign in with Apple to that app, and this window
+    // never finishes. A request this window loads itself is not offered to
+    // other apps, so that one navigation is cancelled and loaded again here.
+    func webView(_ webView: WKWebView,
+                 decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        // A request for a new window belongs to its popup, never to this view.
+        guard navigationAction.targetFrame?.isMainFrame == true else { return .allow }
+        guard belongsToSignIn(webView) else { return .cancel }
+        let view = ObjectIdentifier(webView)
+        let request = navigationAction.request
+        var actionNavigation: AnyObject?
+        if #available(macOS 27.0, *) { actionNavigation = navigationAction.mainFrameNavigation }
+        // The callback is a form post: without its body there is nothing
+        // worth loading again, so that request is left exactly as it was.
+        let eligible = LoginCallbackReplayRule.claude.isEligible(
+            url: request.url, isMainFrame: true, currentHost: callbackReplay.committedHost(for: view),
+            attemptActive: !hasCompleted) && LoginCallbackReplayRule.carriesItsBody(request)
+        let fingerprint = LoginCallbackReplayFingerprint(request: request)
+        guard callbackReplay.verdict(for: view, fingerprint: fingerprint,
+                                     actionNavigation: actionNavigation, eligible: eligible) == .replay,
+              let fingerprint else { return .allow }
+        // Without a navigation to track there is nothing to recognise later,
+        // so the original request goes ahead as it would have.
+        guard let replayed = webView.load(request) else { return .allow }
+        callbackReplay.didStartReplay(for: view, navigation: replayed, fingerprint: fingerprint)
+        // Never log the request itself: it carries the sign-in code.
+        logger.notice("[ClaudeLogin] loading the sign-in callback in this window")
+        return .cancel
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard belongsToSignIn(webView) else { return }
+        callbackReplay.navigationStarted(for: ObjectIdentifier(webView), navigation: navigation)
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        guard belongsToSignIn(webView) else { return }
+        // The replay stays tracked: a committed page can still fail to finish.
+        callbackReplay.didCommit(for: ObjectIdentifier(webView), navigation: navigation, host: webView.url?.host)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        noteFailedNavigation(navigation, in: webView, error: error)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        noteFailedNavigation(navigation, in: webView, error: error)
+    }
+
+    /// Only the replayed callback matters here; every other failure is the
+    /// page's own to show, as before.
+    private func noteFailedNavigation(_ navigation: WKNavigation?, in webView: WKWebView, error: Error) {
+        guard belongsToSignIn(webView) else { return }
+        let view = ObjectIdentifier(webView)
+        // Another navigation has taken over if one was seen starting, or if
+        // the web view is still loading after this one has ended.
+        let overtaken = callbackReplay.isOvertaken(for: view) || webView.isLoading
+        let wasReplay = callbackReplay.navigationEnded(for: view, navigation: navigation)
+        guard wasReplay else { return }
+        let failure = error as NSError
+        logger.notice("[ClaudeLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public) overtaken=\(overtaken, privacy: .public)")
+        guard LoginCallbackReplayFailure.needsRetry(isTrackedReplay: wasReplay, error: error, overtaken: overtaken) else { return }
+        offerToStartAgain()
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard belongsToSignIn(webView) else { return }
+        callbackReplay.navigationEnded(for: ObjectIdentifier(webView), navigation: navigation)
         // Reveal the window the first time the page finishes loading.
         if let win = window, win.alphaValue == 0 {
             win.makeKeyAndOrderFront(nil)
@@ -1463,6 +1540,7 @@ extension CoordLoginWindowController: WKUIDelegate {
                  createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction,
                  windowFeatures: WKWindowFeatures) -> WKWebView? {
+        guard belongsToSignIn(webView) else { return nil }
         let popup = WKWebView(frame: .init(x: 0, y: 0, width: 480, height: 640), configuration: configuration)
         popup.navigationDelegate = self
         popup.uiDelegate = self

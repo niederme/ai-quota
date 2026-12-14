@@ -10,10 +10,35 @@ import Foundation
 /// the same request again.
 struct LoginCallbackReplayRule: Sendable, Equatable {
     let host: String
-    let path: String
+    /// The exact callback paths. Only paths seen being handed to another app
+    /// belong here; a guessed path would replay requests nobody has checked.
+    let paths: Set<String>
+
+    init(host: String, paths: Set<String>) {
+        self.host = host
+        self.paths = paths
+    }
+
+    init(host: String, path: String) { self.init(host: host, paths: [path]) }
 
     /// ChatGPT's sign-in ends by redirecting here from another host.
     static let codex = LoginCallbackReplayRule(host: "chatgpt.com", path: "/api/auth/callback/openai")
+
+    /// Sign in with Apple ends with Apple's page posting a form here. Claude's
+    /// other sign-in methods are not listed: none has been seen to end in a
+    /// navigation from another site in the sign-in window.
+    static let claude = LoginCallbackReplayRule(host: "claude.ai", path: "/api/auth/apple/callback")
+
+    /// Whether loading this request again would send what the original sends.
+    /// A form post is only worth replaying with its body; the system does not
+    /// always hand the body over, and posting the callback without it would
+    /// fail the sign-in for everyone, with or without another app installed.
+    static func carriesItsBody(_ request: URLRequest) -> Bool {
+        switch (request.httpMethod ?? "GET").uppercased() {
+        case "GET", "HEAD": return true
+        default: return request.httpBody?.isEmpty == false || request.httpBodyStream != nil
+        }
+    }
 
     /// Only the exact callback, arriving in the main frame from a known,
     /// different host, during a sign-in that is still running. `currentHost` is the host of
@@ -31,7 +56,7 @@ struct LoginCallbackReplayRule: Sendable, Equatable {
               url.host?.lowercased() == host,
               url.port == nil || url.port == 443,
               url.user == nil, url.password == nil,
-              url.path == path,
+              paths.contains(url.path),
               let currentHost = currentHost?.lowercased(), !currentHost.isEmpty,
               currentHost != host
         else { return false }
