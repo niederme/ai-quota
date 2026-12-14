@@ -132,7 +132,10 @@ final class MobileAccountCollection {
         let readings = Dictionary(uniqueKeysWithValues: profiles.compactMap { p in
             (p.service == .codex ? codex(p)?.reading : claude(p)?.reading).map { (p.orderKey, $0) }
         })
-        return profile.presentation(among: profiles, readings: readings)
+        // Only cards on the overview count as look-alikes; a hidden signed-out
+        // card must not ask a visible one for a distinct name.
+        let shown = Set((connected(.codex) + connected(.claude)).map(\.orderKey))
+        return profile.presentation(among: profiles, readings: readings, isShown: { shown.contains($0.orderKey) })
     }
     func canName(_ profile: AccountProfile?, label: String) -> Bool {
         guard var profile, !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }

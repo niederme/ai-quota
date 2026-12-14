@@ -230,9 +230,6 @@ struct MacAccountCard: View {
                     .foregroundStyle(Color.overviewPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if identity.requiresName {
-                Text("Choose a distinct name in Settings").font(.caption).foregroundStyle(.secondary)
-            }
             if let budget {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(budgetSummary(budget))

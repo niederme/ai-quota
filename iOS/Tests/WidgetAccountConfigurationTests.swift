@@ -84,6 +84,18 @@ final class WidgetAccountConfigurationTests: XCTestCase {
         XCTAssertTrue(sameIdentity.allSatisfy(\.needsFriendlyName))
     }
 
+    func testHiddenSignedOutCardDoesNotPushAVisibleCardOutOfThePicker() {
+        let ghost = AccountProfile(id: "old", service: .codex, label: "Codex Business", isLegacy: false)
+        let card = AccountProfile(id: "new", service: .codex, label: "Codex Business", isLegacy: false, labelExplicitlyNamed: true)
+        let all = WidgetAccount.make([ghost, card])
+        XCTAssertTrue(all.allSatisfy(\.needsFriendlyName))
+        let shown = widgetVisibleAccounts(all, profiles: [ghost, card], isSignedIn: { $0.id == "new" })
+        XCTAssertEqual(shown.map(\.profileID), ["new"])
+        XCTAssertFalse(shown[0].needsFriendlyName)
+        // Two signed-in look-alikes still need distinct names.
+        XCTAssertTrue(widgetVisibleAccounts(all, profiles: [ghost, card], isSignedIn: { _ in true }).allSatisfy(\.needsFriendlyName))
+    }
+
     func testStableIdentitySurvivesRenameAndReorder() throws {
         let selectedID = try XCTUnwrap(WidgetAccount.make([codexPersonal, codexWork]).last).id
         var renamed = codexWork

@@ -225,8 +225,22 @@ func widgetDefaultProfile(_ defaultProfile: AccountProfile?, among profiles: [Ac
 }
 
 private func widgetVisibleAccounts(_ accounts: [WidgetAccount], profiles: [AccountProfile]) -> [WidgetAccount] {
-    let visible = Set(widgetVisibleProfiles(profiles, isSignedIn: widgetHasSavedSignIn).map(\.orderKey))
-    return accounts.filter { visible.contains("\($0.service.rawValue)\u{0}\($0.profileID)") }
+    widgetVisibleAccounts(accounts, profiles: profiles, isSignedIn: widgetHasSavedSignIn)
+}
+
+/// The cards the app shows. Whether one needs a distinct name is judged among
+/// those cards only: a hidden signed-out card with the same name (carried over
+/// from another phone) must not push a visible card out of the picker.
+func widgetVisibleAccounts(_ accounts: [WidgetAccount], profiles: [AccountProfile],
+                           isSignedIn: (AccountProfile) -> Bool) -> [WidgetAccount] {
+    let shown = widgetVisibleProfiles(profiles, isSignedIn: isSignedIn)
+    let visible = Set(shown.map(\.orderKey))
+    let needsName = Dictionary(WidgetAccount.make(shown).map { ($0.id, $0.needsFriendlyName) }, uniquingKeysWith: { first, _ in first })
+    return accounts.filter { visible.contains("\($0.service.rawValue)\u{0}\($0.profileID)") }.map { account in
+        var account = account
+        account.needsFriendlyName = needsName[account.id] ?? account.needsFriendlyName
+        return account
+    }
 }
 
 private func profile(_ selection: WidgetAccount?, for service: QuotaService) -> WidgetProfileResolution {

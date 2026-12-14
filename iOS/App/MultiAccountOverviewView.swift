@@ -294,10 +294,6 @@ struct MultiAccountOverviewView: View {
             }
         }
         }
-        if identity.requiresName {
-            Button("Name this connection") { namingProfile = profile; nameDraft = ""; showsNamePrompt = true }
-                .font(.subheadline).accessibilityHint(identity.managementHint ?? "")
-        }
         }.contextMenu {
             Button("Rename connection") { namingProfile = profile; nameDraft = accounts.presentation(for: profile).alias ?? ""; showsNamePrompt = true }
         }

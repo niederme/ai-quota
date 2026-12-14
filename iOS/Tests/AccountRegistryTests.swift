@@ -235,6 +235,16 @@ final class MobileAccountNamingTests: XCTestCase {
         XCTAssertEqual(accounts.finishAdding(added)?.label, "Claude")
     }
 
+    func testHiddenCardsNeverAskAVisibleCardForADistinctName() {
+        // A signed-out card carried over from another phone keeps its old name.
+        let ghost = AccountProfile(id: "old", service: .codex, label: "Codex Business", isLegacy: false, labelExplicitlyNamed: false)
+        let card = AccountProfile(id: "new", service: .codex, label: "Codex Business", isLegacy: false, labelExplicitlyNamed: true)
+        XCTAssertTrue(card.presentation(among: [ghost, card]).requiresName)
+        XCTAssertFalse(card.presentation(among: [ghost, card], isShown: { $0.id != "old" }).requiresName)
+        // Two cards the person can see still count as look-alikes.
+        XCTAssertTrue(card.presentation(among: [ghost, card], isShown: { _ in true }).requiresName)
+    }
+
     func testMissingConnectionDoesNotProceedToNaming() {
         let accounts = MobileAccountCollection(fixtureProfiles: [])
         let missing = AccountProfile(id: "cancelled", service: .codex, label: "Codex", isLegacy: false)
