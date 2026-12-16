@@ -261,6 +261,12 @@ struct MacAccountCard: View {
                     }
                 }
             }
+            if let creditsUsed {
+                Text("Credits used  \(creditsUsed)")
+                    .font(.system(size: 13).monospacedDigit())
+                    .foregroundStyle(Color.overviewSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
             if needsReconnect {
                 reconnectButton
                     .hidden()
@@ -332,6 +338,15 @@ struct MacAccountCard: View {
     }
 
     /// Matches iOS: whole currency amounts drop their cents ("$1,000"), fractional keep two.
+    /// Paid usage credits spent this month on a personal Claude plan (usage
+    /// past the plan limits). Same line as the iOS card; hidden at zero.
+    private var creditsUsed: String? {
+        guard budget == nil, connected, let credits = claudeUsage?.usageCredits,
+              credits.spent.isFinite, credits.spent > 0 else { return nil }
+        if let code = credits.currencyCode { return credits.spent.formatted(.currency(code: code)) }
+        return String(localized: "\(credits.spent.formatted(.number.precision(.fractionLength(0...2)))) credits")
+    }
+
     private func amount(_ value: Double, currency: String?) -> String {
         if let currency {
             let digits = value == value.rounded() ? 0 : 2
@@ -355,7 +370,8 @@ struct MacAccountCard: View {
         let percentage = primaryPercent.map { String(localized: ", \($0) percent used, \(period)") } ?? ""
         let secondary = secondaryPercent.map { String(localized: ", \($0) percent used in 7d") } ?? ""
         let activity = loading ? (hasReading ? String(localized: "Refreshing saved reading") : String(localized: "Connecting")) : statusExplanation
-        return "\(self.identity.title)\(percentage)\(secondary)\(activity.map { ", \($0)" } ?? "")"
+        let credits = creditsUsed.map { ", " + String(localized: "Credits used: \($0)") } ?? ""
+        return "\(self.identity.title)\(percentage)\(secondary)\(credits)\(activity.map { ", \($0)" } ?? "")"
     }
 }
 
