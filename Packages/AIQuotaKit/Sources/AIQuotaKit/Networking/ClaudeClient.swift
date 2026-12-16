@@ -354,7 +354,8 @@ public actor ClaudeClient {
                         rateLimitTier: credentials.rateLimitTier
                     ),
                     source: .oauth,
-                    weeklyBreakdown: Self.weeklyBreakdown(from: data)
+                    weeklyBreakdown: Self.weeklyBreakdown(from: data),
+                    modelLimit: ClaudeModelLimit.parse(from: data)
                 )
             case 401, 403:
                 throw ClaudeOAuthFetchError.unauthorized(
@@ -402,7 +403,8 @@ public actor ClaudeClient {
 
         do {
             let raw = try Self.decoder.decode(ClaudeUsageResponse.self, from: data)
-            return Self.buildUsage(from: raw, planLabel: planLabel, source: .web, weeklyBreakdown: Self.weeklyBreakdown(from: data))
+            return Self.buildUsage(from: raw, planLabel: planLabel, source: .web, weeklyBreakdown: Self.weeklyBreakdown(from: data),
+                                   modelLimit: ClaudeModelLimit.parse(from: data))
         } catch {
             logger.error("[ClaudeClient] usage response decoding failed")
             throw NetworkError.decodingError(underlying: error)
@@ -712,7 +714,8 @@ public actor ClaudeClient {
         fetchedAt: Date
     ) throws -> ClaudeUsage {
         let raw = try decoder.decode(ClaudeUsageResponse.self, from: data)
-        return buildUsage(from: raw, planLabel: planLabel, source: source, fetchedAt: fetchedAt, weeklyBreakdown: weeklyBreakdown(from: data))
+        return buildUsage(from: raw, planLabel: planLabel, source: source, fetchedAt: fetchedAt, weeklyBreakdown: weeklyBreakdown(from: data),
+                          modelLimit: ClaudeModelLimit.parse(from: data))
     }
 
     public nonisolated static func _decodeEnterpriseSpendForTesting(
@@ -756,7 +759,8 @@ public actor ClaudeClient {
         planLabel: ClaudeUsage.PlanLabel?,
         source: ClaudeUsage.Source,
         fetchedAt: Date = .now,
-        weeklyBreakdown: ClaudeWeeklyBreakdown? = nil
+        weeklyBreakdown: ClaudeWeeklyBreakdown? = nil,
+        modelLimit: ClaudeModelLimit? = nil
     ) -> ClaudeUsage {
         let sevenDay = raw.preferredSevenDayWindow
         let hasNormalWindow = raw.fiveHour?.utilization != nil || sevenDay?.utilization != nil
@@ -780,7 +784,9 @@ public actor ClaudeClient {
             planLabel: planLabel,
             source: source,
             fetchedAt: fetchedAt,
-            weeklyBreakdown: weeklyBreakdown
+            weeklyBreakdown: weeklyBreakdown,
+            // A model limit lives inside the weekly window; without one there is no ring to place it on.
+            modelLimit: sevenDay?.utilization == nil ? nil : modelLimit
         )
     }
 

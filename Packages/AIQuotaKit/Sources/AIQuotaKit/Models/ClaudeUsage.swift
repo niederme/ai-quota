@@ -17,6 +17,9 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
     public internal(set) var quotaScopeID: String?
     public let fetchedAt: Date
     public let weeklyBreakdown: ClaudeWeeklyBreakdown?
+    /// A model-only weekly limit inside the weekly window ("Fable only"); absent
+    /// when the provider reports none and in older caches.
+    public let modelLimit: ClaudeModelLimit?
 
     public enum DisplayKind: String, Codable, Sendable, Equatable {
         case fiveHour
@@ -234,7 +237,8 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         source: Source = .unknown,
         fetchedAt: Date,
         weeklyBreakdown: ClaudeWeeklyBreakdown? = nil,
-        quotaScopeID: String? = nil
+        quotaScopeID: String? = nil,
+        modelLimit: ClaudeModelLimit? = nil
     ) {
         self.fiveHourUtilization = fiveHourUtilization
         self.fiveHourResetsAt = fiveHourResetsAt
@@ -276,6 +280,7 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         self.quotaScopeID = quotaScopeID
         self.fetchedAt = fetchedAt
         self.weeklyBreakdown = weeklyBreakdown
+        self.modelLimit = modelLimit
     }
 
     public static func makePrimaryMetric(
@@ -349,6 +354,7 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         case fetchedAt
         case weeklyBreakdown
         case quotaScopeID
+        case modelLimit
     }
 
     public init(from decoder: Decoder) throws {
@@ -377,7 +383,8 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
             source: source,
             fetchedAt: fetchedAt,
             weeklyBreakdown: try? container.decodeIfPresent(ClaudeWeeklyBreakdown.self, forKey: .weeklyBreakdown),
-            quotaScopeID: try container.decodeIfPresent(String.self, forKey: .quotaScopeID)
+            quotaScopeID: try container.decodeIfPresent(String.self, forKey: .quotaScopeID),
+            modelLimit: try? container.decodeIfPresent(ClaudeModelLimit.self, forKey: .modelLimit)
         )
     }
 }
