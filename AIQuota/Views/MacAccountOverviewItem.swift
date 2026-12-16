@@ -337,7 +337,6 @@ struct MacAccountCard: View {
                       comment: "Reset caption at a calendar time. First value is a window key such as “7d”, second a clock time or day and time such as “Wed 3:00 PM”, never a duration. Means the window resets at that time.")
     }
 
-    /// Matches iOS: whole currency amounts drop their cents ("$1,000"), fractional keep two.
     /// Paid usage credits spent this month on a personal Claude plan (usage
     /// past the plan limits). Same line as the iOS card; hidden at zero.
     private var creditsUsed: String? {
@@ -347,6 +346,7 @@ struct MacAccountCard: View {
         return String(localized: "\(credits.spent.formatted(.number.precision(.fractionLength(0...2)))) credits")
     }
 
+    /// Matches iOS: whole currency amounts drop their cents ("$1,000"), fractional keep two.
     private func amount(_ value: Double, currency: String?) -> String {
         if let currency {
             let digits = value == value.rounded() ? 0 : 2
