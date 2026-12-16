@@ -35,10 +35,14 @@ private struct WidgetServiceSnapshot {
     let alertText: String?
     var monthlyBudget: CodexUsage.MonthlyBudget? = nil
     var usageUnavailable = false
+    var modelSegment: ClaudeModelLimit.RingSegment? = nil
+    var modelPercent: Int = 0
+    var modelReadoutName: String? = nil
 
     var statusColor: Color {
         if (showsPrimaryMetric && primaryLimitReached) || (showsSecondaryMetric && secondaryLimitReached) { return .red }
-        let worst = max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0)
+        let worst = max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0,
+                        showsSecondaryMetric && modelSegment != nil ? modelPercent : 0)
         if worst >= 95 { return .red }
         if worst >= 85 { return Color(red: 1.0, green: 0.65, blue: 0.0) }
         return widgetAccentColor
@@ -185,7 +189,10 @@ private extension QuotaEntry {
                 secondaryLimitReached: (usage.sevenDayUtilization ?? 0) >= 100,
                 detailRows: detailRows,
                 detailFooter: usage.sevenDayResetAfterSeconds.map { widgetCountdownText(windowKey: "7d", seconds: $0) } ?? "",
-                alertText: usage.limitReached ? String(localized: "Limit reached") : nil
+                alertText: usage.limitReached ? String(localized: "Limit reached") : nil,
+                modelSegment: usage.modelRingSegment,
+                modelPercent: usage.modelLimitPercent,
+                modelReadoutName: usage.modelLimitIsClosest ? usage.displayedModelLimit?.modelName : nil
             )
         }
     }
@@ -427,7 +434,10 @@ private struct WidgetSingleGaugePanel: View {
                     resetSeconds: snapshot.resetSeconds,
                     weeklyResetSeconds: snapshot.weeklyResetSeconds,
                     secondaryLimitReached: snapshot.secondaryLimitReached,
-                    size: gaugeSize
+                    size: gaugeSize,
+                    modelSegment: snapshot.modelSegment,
+                    modelPercent: snapshot.modelPercent,
+                    modelReadoutName: snapshot.modelReadoutName
                     )
                 }
             } else {
@@ -510,7 +520,10 @@ private struct WidgetServiceDetailPanel: View {
                 resetSeconds: snapshot.resetSeconds,
                 weeklyResetSeconds: snapshot.weeklyResetSeconds,
                 secondaryLimitReached: snapshot.secondaryLimitReached,
-                size: gaugeSize
+                size: gaugeSize,
+                modelSegment: snapshot.modelSegment,
+                modelPercent: snapshot.modelPercent,
+                modelReadoutName: snapshot.modelReadoutName
                     )
                 }
             }
@@ -699,7 +712,10 @@ struct WidgetMediumView: View {
                     resetSeconds: u.resetAfterSeconds ?? 0,
                     weeklyResetSeconds: u.sevenDayResetAfterSeconds ?? 0,
                     secondaryLimitReached: (u.sevenDayUtilization ?? 0) >= 100,
-                    size: size
+                    size: size,
+                    modelSegment: u.modelRingSegment,
+                    modelPercent: u.modelLimitPercent,
+                    modelReadoutName: u.modelLimitIsClosest ? u.displayedModelLimit?.modelName : nil
                 )
             } else {
                 emptySlot(icon: "logo-claude", label: entry.displayName(for: .claude))

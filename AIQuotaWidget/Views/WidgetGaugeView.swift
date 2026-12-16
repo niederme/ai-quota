@@ -84,10 +84,19 @@ struct WidgetGaugeView: View {
     let weeklyResetSeconds: Int
     let secondaryLimitReached: Bool
     let size: CGFloat
+    /// A model-only limit ("Fable") inside the weekly window: its part of the
+    /// inner ring, its own percent used, and its name once it is the limit the
+    /// account is closest to and takes the second readout line.
+    var modelSegment: ClaudeModelLimit.RingSegment? = nil
+    var modelPercent: Int = 0
+    var modelReadoutName: String? = nil
+
+    private var showsModel: Bool { showsSecondaryMetric && modelSegment != nil }
 
     private var statusColor: Color {
         if (showsPrimaryMetric && primaryLimitReached) || (showsSecondaryMetric && secondaryLimitReached) { return .red }
-        let worst = max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0)
+        let worst = max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0,
+                        showsModel ? modelPercent : 0)
         if worst >= 95 { return .red }
         if worst >= 85 { return Color(red: 1.0, green: 0.65, blue: 0.0) }
         return Self.accent
@@ -96,7 +105,9 @@ struct WidgetGaugeView: View {
     private var primaryFill:   Double { Double(max(0, min(100, primaryPercent)))   / 100.0 }
     private var secondaryFill: Double { Double(max(0, min(100, secondaryPercent))) / 100.0 }
     private var secondaryOpacity: Double {
-        max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0) >= 85 ? 0.65 : 0.45
+        // With a model segment the rest of the week stays dim so the segment reads.
+        if showsModel { return 0.45 }
+        return max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0) >= 85 ? 0.65 : 0.45
     }
 
     // Scaled dimensions — outer ring wider, inner narrower, 2pt-equivalent gap between them.
@@ -146,6 +157,22 @@ struct WidgetGaugeView: View {
                         .stroke(statusColor.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: innerLW, lineCap: .butt))
                         .rotationEffect(.degrees(135))
                         .padding(innerPad)
+
+                    if let modelSegment {
+                        // ── Model-only limit: full-strength start of the week, tick at its cap ──
+                        Circle()
+                            .trim(from: 0, to: 0.75 * modelSegment.share)
+                            .stroke(statusColor, style: StrokeStyle(lineWidth: innerLW, lineCap: .butt))
+                            .rotationEffect(.degrees(135))
+                            .padding(innerPad)
+                        if modelSegment.cap > 0, modelSegment.cap < 1 {
+                            Circle()
+                                .trim(from: 0.75 * modelSegment.cap - 0.0045, to: 0.75 * modelSegment.cap + 0.0045)
+                                .stroke(statusColor, style: StrokeStyle(lineWidth: innerLW, lineCap: .butt))
+                                .rotationEffect(.degrees(135))
+                                .padding(innerPad)
+                        }
+                    }
                 }
 
                 // ── Centre ────────────────────────────────────────────
@@ -169,10 +196,10 @@ struct WidgetGaugeView: View {
                         .minimumScaleFactor(0.6)
                         if showsSecondaryMetric {
                             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                                Text("\(secondaryPercent)%")
+                                Text("\(showsModel && modelReadoutName != nil ? modelPercent : secondaryPercent)%")
                                     .font(.system(size: secPt, weight: .semibold, design: .rounded))
                                     .foregroundStyle(statusColor)
-                                Text(secondaryKey)
+                                Text(showsModel ? modelReadoutName ?? secondaryKey : secondaryKey)
                                     .font(.system(size: secPt * 0.7))
                                     .foregroundStyle(.secondary)
                             }

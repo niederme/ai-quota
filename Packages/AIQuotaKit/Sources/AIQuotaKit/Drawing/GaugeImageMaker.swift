@@ -16,6 +16,10 @@ public enum GaugeImageMaker {
     ///   - size: point size of the square image (rendered at backing scale).
     ///   - worstPercent: 0–100 status metric chosen by the caller to drive ring colour.
     ///     Defaults to the max of primaryPercent / secondaryPercent when omitted.
+    ///   - secondaryStrongFraction: 0–1 of the inner ring drawn at full strength: the
+    ///     part of the secondary allowance used by a model that has its own limit.
+    ///   - secondaryCapFraction: 0–1 of the inner ring where that model's limit sits,
+    ///     marked with a tick.
     public static func image(
         primaryPercent: Int,
         secondaryPercent: Int,
@@ -23,7 +27,9 @@ public enum GaugeImageMaker {
         isLoading: Bool,
         size: CGFloat,
         worstPercent: Int? = nil,
-        showsSecondaryMetric: Bool = true
+        showsSecondaryMetric: Bool = true,
+        secondaryStrongFraction: Double? = nil,
+        secondaryCapFraction: Double? = nil
     ) -> NSImage {
         let img = NSImage(size: NSSize(width: size, height: size))
         img.lockFocusFlipped(false)         // y-up, origin bottom-left
@@ -91,6 +97,26 @@ public enum GaugeImageMaker {
             ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r2,
                        startAngle: deg(225), endAngle: deg(225.0 - pct2 * 270.0), clockwise: true)
             ctx.strokePath()
+        }
+
+        // ── Model-only limit inside the secondary ring ────────────────────
+        // The model's share is the full-strength start of the inner fill; a
+        // tick marks where the model's own limit sits on the ring.
+        if showsSecondaryMetric, let strong = secondaryStrongFraction {
+            let share = min(max(0, strong), 1)
+            if share > 0 {
+                ctx.setStrokeColor(sharedColor)
+                ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r2,
+                           startAngle: deg(225), endAngle: deg(225.0 - share * 270.0), clockwise: true)
+                ctx.strokePath()
+            }
+            if let cap = secondaryCapFraction, cap > 0, cap < 1 {
+                let mid = 225.0 - cap * 270.0
+                ctx.setStrokeColor(sharedColor)
+                ctx.addArc(center: CGPoint(x: cx, y: cy), radius: r2,
+                           startAngle: deg(mid + 4.5), endAngle: deg(mid - 4.5), clockwise: true)
+                ctx.strokePath()
+            }
         }
 
         // ── Sparkle ────────────────────────────────────────────────────────

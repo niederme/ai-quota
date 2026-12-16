@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import AIQuotaKit
+import MobileAccessCore
 
 @Suite("ClaudeUsage model")
 struct ClaudeUsageModelTests {
@@ -27,6 +28,51 @@ struct ClaudeUsageModelTests {
         let old = try ClaudeClient._decodeUsageForTesting(Data(#"{"seven_day":{"utilization":44}}"#.utf8), fetchedAt: .now)
         #expect(old.weeklyBreakdown == nil)
         #expect(try JSONDecoder().decode(ClaudeUsage.self, from: JSONEncoder().encode(old)) == old)
+    }
+
+    @Test("model-only weekly limit is read from the limits array and survives the cache")
+    func modelOnlyWeeklyLimit() throws {
+        let json = Data(#"{"five_hour":{"utilization":12,"resets_at":"2026-12-11T20:00:00Z"},"seven_day":{"utilization":21,"resets_at":"2026-12-15T14:00:00Z"},"limits":[{"group":"session","kind":"session","percent":12,"percent_precise":12.4,"resets_at":"2026-12-11T20:00:00Z","is_active":false,"severity":"normal","scope":null},{"group":"weekly","kind":"weekly_all","percent":21,"percent_precise":21.2,"resets_at":"2026-12-15T14:00:00Z","is_active":true,"severity":"normal","scope":null},{"group":"weekly","kind":"weekly_scoped","percent":6,"percent_precise":5.8,"resets_at":"2026-12-15T14:00:00Z","is_active":false,"severity":"normal","scope":{"model":{"id":null,"display_name":"Fable"},"surface":null}}],"weekly_scoped_shares":[{"limit_index":2,"allowance_percent_of_weekly":50,"used_percent_of_weekly":3}]}"#.utf8)
+        let usage = try ClaudeClient._decodeUsageForTesting(json, source: .web, fetchedAt: .now)
+        let limit = try #require(usage.modelLimit)
+        #expect(limit.modelName == "Fable")
+        #expect(limit.utilization == 5.8)
+        #expect(limit.allowancePercentOfWeekly == 50)
+        #expect(usage.displayedModelLimit == limit)
+        #expect(usage.modelLimitPercent == 6)
+        #expect(!usage.modelLimitIsClosest)
+        let segment = try #require(usage.modelRingSegment)
+        #expect(segment.cap == 0.5)
+        #expect(abs(segment.share - 0.029) < 0.0001)
+        let cached = try JSONDecoder().decode(ClaudeUsage.self, from: JSONEncoder().encode(usage))
+        #expect(cached == usage)
+    }
+
+    @Test("a missing or malformed model limit never discards the allowance")
+    func malformedModelLimit() throws {
+        for extra in [#""limits":null"#, #""limits":"soon""#, #""limits":[{"kind":"weekly_scoped","percent":"lots"}]"#,
+                      #""limits":[{"group":"weekly","kind":"weekly_all","percent":21,"scope":null}]"#] {
+            let data = Data("{\"five_hour\":{\"utilization\":12},\"seven_day\":{\"utilization\":44},\(extra)}".utf8)
+            let usage = try ClaudeClient._decodeUsageForTesting(data, fetchedAt: .now)
+            #expect(usage.sevenDayUtilization == 44)
+            #expect(usage.modelLimit == nil)
+            #expect(usage.modelRingSegment == nil)
+            #expect(usage.modelLimitPercent == 0)
+        }
+    }
+
+    @Test("the model's ring segment never passes the weekly fill, and takes the readout only when closest")
+    func modelRingSegmentRules() {
+        let limit = ClaudeModelLimit(modelName: "Fable", utilization: 92, resetsAt: nil,
+                                     allowancePercentOfWeekly: 50, usedPercentOfWeekly: 46)
+        #expect(limit.ringSegment(weeklyUtilization: 56)?.share == 0.46)
+        #expect(limit.ringSegment(weeklyUtilization: 30)?.share == 0.30)
+        #expect(limit.ringSegment(weeklyUtilization: nil) == nil)
+        #expect(limit.isClosestLimit(weeklyUtilization: 56))
+        #expect(!limit.isClosestLimit(weeklyUtilization: 97))
+        let calm = ClaudeModelLimit(modelName: "Fable", utilization: 64, resetsAt: nil,
+                                    allowancePercentOfWeekly: 50, usedPercentOfWeekly: 32)
+        #expect(!calm.isClosestLimit(weeklyUtilization: 40))
     }
 
     @Test("primary metric prefers 5-hour, then 7-day, then spend limit")

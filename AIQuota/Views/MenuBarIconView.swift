@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import AIQuotaKit
+import MobileAccessCore
 
 struct MenuBarGaugeInput {
     let usedPercent: Int
@@ -9,6 +10,8 @@ struct MenuBarGaugeInput {
     let isLoading: Bool
     let worstPercent: Int
     var showsSecondaryMetric: Bool = true
+    /// A model-only limit ("Fable") drawn inside the 7d ring.
+    var modelSegment: ClaudeModelLimit.RingSegment? = nil
 }
 
 struct MenuBarIconView: View {
@@ -20,6 +23,7 @@ struct MenuBarIconView: View {
     let worstPercent: Int
     let showsSecondaryMetric: Bool
     let showsUpdateBadge: Bool
+    let modelSegment: ClaudeModelLimit.RingSegment?
 
     init(
         usedPercent: Int,
@@ -28,7 +32,8 @@ struct MenuBarIconView: View {
         isLoading: Bool,
         worstPercent: Int,
         showsUpdateBadge: Bool = false,
-        showsSecondaryMetric: Bool = true
+        showsSecondaryMetric: Bool = true,
+        modelSegment: ClaudeModelLimit.RingSegment? = nil
     ) {
         self.usedPercent = usedPercent
         self.secondaryPercent = secondaryPercent
@@ -37,6 +42,7 @@ struct MenuBarIconView: View {
         self.worstPercent = worstPercent
         self.showsSecondaryMetric = showsSecondaryMetric
         self.showsUpdateBadge = showsUpdateBadge
+        self.modelSegment = modelSegment
     }
 
     init(input: MenuBarGaugeInput, showsUpdateBadge: Bool = false) {
@@ -47,7 +53,8 @@ struct MenuBarIconView: View {
             isLoading: input.isLoading,
             worstPercent: input.worstPercent,
             showsUpdateBadge: showsUpdateBadge,
-            showsSecondaryMetric: input.showsSecondaryMetric
+            showsSecondaryMetric: input.showsSecondaryMetric,
+            modelSegment: input.modelSegment
         )
     }
 
@@ -66,7 +73,9 @@ struct MenuBarIconView: View {
             isLoading: isLoading,
             size: 22,
             worstPercent: worstPercent,
-            showsSecondaryMetric: showsSecondaryMetric
+            showsSecondaryMetric: showsSecondaryMetric,
+            secondaryStrongFraction: modelSegment?.share,
+            secondaryCapFraction: modelSegment?.cap
         )
         if showsUpdateBadge { MenuBarUpdateBadge.draw(in: image) }
         return image
@@ -130,7 +139,9 @@ struct MultiMenuBarIconView: View {
             isLoading: input.isLoading,
             size: gaugeSize,
             worstPercent: input.worstPercent,
-            showsSecondaryMetric: input.showsSecondaryMetric
+            showsSecondaryMetric: input.showsSecondaryMetric,
+            secondaryStrongFraction: input.modelSegment?.share,
+            secondaryCapFraction: input.modelSegment?.cap
         )
     }
 }

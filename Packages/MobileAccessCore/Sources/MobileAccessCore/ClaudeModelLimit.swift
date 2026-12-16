@@ -39,6 +39,27 @@ public struct ClaudeModelLimit: Codable, Sendable, Equatable {
         return min(max(0, utilization / 100 * cap), cap)
     }
 
+    /// The model's part of the weekly ring and where its cap sits, both 0...1 of
+    /// the whole ring. Drawn as the stronger part of the weekly fill plus a tick.
+    public struct RingSegment: Sendable, Equatable {
+        public let share: Double
+        public let cap: Double
+        public init(share: Double, cap: Double) {
+            self.share = share
+            self.cap = cap
+        }
+    }
+
+    /// Nil when the provider did not report the cap. The share never passes the
+    /// weekly fill: model usage is part of weekly usage, so a longer segment
+    /// could only come from two readings taken at different moments.
+    public func ringSegment(weeklyUtilization: Double?) -> RingSegment? {
+        guard let cap = capFractionOfWeekly, let share = shareFractionOfWeekly,
+              let weeklyUtilization, weeklyUtilization.isFinite else { return nil }
+        let weekly = min(max(0, weeklyUtilization / 100), 1)
+        return RingSegment(share: min(share, weekly), cap: cap)
+    }
+
     /// True once this limit is in warning range and nearer its end than the week is,
     /// so it is the reading worth a line in the dial.
     public func isClosestLimit(weeklyUtilization: Double?) -> Bool {

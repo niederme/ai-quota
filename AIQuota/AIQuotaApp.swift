@@ -215,11 +215,13 @@ private struct MenuBarStatusLabel: View {
         let usage = session?.claudeUsage ?? (primary ? viewModel.claudeUsage : nil)
         let used = usage?.usedPercent ?? 0
         let weekly = UsagePercentage.roundedForDisplay(usage?.sevenDayUtilization ?? 0)
+        // A model-only limit ("Fable") colours the dial too, and shows inside the 7d ring.
         return MenuBarGaugeInput(usedPercent: used, secondaryPercent: weekly,
                                  limitReached: usage?.limitReached ?? false, isLoading: loading,
-                                 worstPercent: max(used, weekly),
+                                 worstPercent: max(used, weekly, usage?.modelLimitPercent ?? 0),
                                  showsSecondaryMetric: usage?.primaryMetric.kind != .sevenDay &&
-                                     usage?.sevenDayUtilization != nil)
+                                     usage?.sevenDayUtilization != nil,
+                                 modelSegment: usage?.modelRingSegment)
     }
 
     private var shouldShowBothMenuBarGauges: Bool {
@@ -250,7 +252,8 @@ private struct MenuBarStatusLabel: View {
                 secondaryPercent: secondary,
                 limitReached: viewModel.claudeUsage?.limitReached ?? false,
                 isLoading: viewModel.isLoading,
-                worstPercent: max(used, secondary)
+                worstPercent: max(used, secondary, viewModel.claudeUsage?.modelLimitPercent ?? 0),
+                modelSegment: viewModel.claudeUsage?.modelRingSegment
             )
         }
     }

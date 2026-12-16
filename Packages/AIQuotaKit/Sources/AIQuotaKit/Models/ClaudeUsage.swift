@@ -216,6 +216,22 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
     public var hasFiveHourWindow: Bool { fiveHourUtilization != nil && fiveHourResetsAt != nil }
     public var hasSevenDayWindow: Bool { sevenDayUtilization != nil && sevenDayResetsAt != nil }
     public var primaryMetricLabel: String { primaryMetric.displayLabel }
+    /// The model-only limit, when the weekly window is shown as the second ring.
+    public var displayedModelLimit: ClaudeModelLimit? {
+        primaryMetric.kind == .fiveHour && sevenDayUtilization != nil ? modelLimit : nil
+    }
+    /// Where the model-only limit sits on the weekly ring.
+    public var modelRingSegment: ClaudeModelLimit.RingSegment? {
+        displayedModelLimit?.ringSegment(weeklyUtilization: sevenDayUtilization)
+    }
+    /// The model-only reading for status colour, 0 when there is none.
+    public var modelLimitPercent: Int {
+        displayedModelLimit.map { UsagePercentage.roundedForDisplay($0.utilization) } ?? 0
+    }
+    /// True when the model-only limit, not the week, is the reading to show second.
+    public var modelLimitIsClosest: Bool {
+        displayedModelLimit?.isClosestLimit(weeklyUtilization: sevenDayUtilization) == true
+    }
     public var shouldExplainUsageCreditsSeparation: Bool {
         guard let usageCredits, usageCredits.spent > 0,
               let fiveHourUtilization,

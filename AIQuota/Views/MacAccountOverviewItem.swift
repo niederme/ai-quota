@@ -103,6 +103,14 @@ struct MacAccountCard: View {
            let weekly = usage.sevenDayUtilization { return UsagePercentage.roundedForDisplay(weekly) }
         return nil
     }
+    /// The model-only weekly limit ("Fable"), shown only beside a 7d ring.
+    private var modelLimit: ClaudeModelLimit? {
+        guard budget == nil, secondaryPercent != nil else { return nil }
+        return claudeUsage?.displayedModelLimit
+    }
+    private var modelPercent: Int { modelLimit == nil ? 0 : claudeUsage?.modelLimitPercent ?? 0 }
+    private var modelIsClosest: Bool { modelLimit != nil && claudeUsage?.modelLimitIsClosest == true }
+
     private var primaryLabel: String {
         if budget != nil { return CalendarMonthLabel.compact(containing: readingAt) }
         if account.provider == .codex { return codexUsage?.reportedWindowShape == .dual ? "5h" : "7d" }
@@ -134,7 +142,10 @@ struct MacAccountCard: View {
                                primaryLabel: primaryLabel, secondaryPercent: connected || loading ? secondaryPercent : nil,
                                loading: loading, connected: connected || (loading && hasReading),
                                hasIssue: !loading && issue != nil,
-                               showsSecondaryPlaceholder: secondaryPercent != nil || !hasReading)
+                               showsSecondaryPlaceholder: secondaryPercent != nil || !hasReading,
+                               modelSegment: connected || loading ? (modelLimit == nil ? nil : claudeUsage?.modelRingSegment) : nil,
+                               modelPercent: connected || loading ? modelPercent : 0,
+                               modelReadoutName: connected || loading ? (modelIsClosest ? modelLimit?.modelName : nil) : nil)
                     .help(budget == nil ? WindowKeyText.display(primaryLabel) : String(localized: "\(CalendarMonthLabel.spoken(containing: readingAt)). Reset uses the provider's date."))
                 details
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -259,6 +270,7 @@ struct MacAccountCard: View {
                         resetCaption(primaryLabel, at: usage.resetAt)
                         if secondaryPercent != nil { resetCaption("7d", at: usage.sevenDayResetsAt) }
                     }
+                    if let modelLimit { modelCaption(modelLimit, usage: usage) }
                 }
             }
             if needsReconnect {
@@ -313,6 +325,38 @@ struct MacAccountCard: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// The reading that is not in the dial: the model-only limit normally, or the
+    /// week once the model's name has taken the dial's second line.
+    private func modelCaption(_ limit: ClaudeModelLimit, usage: ClaudeUsage) -> some View {
+        Text(modelCaptionText(limit, usage: usage))
+            .font(.system(size: 13).monospacedDigit())
+            .foregroundStyle(Color.overviewResetAccent)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func modelCaptionText(_ limit: ClaudeModelLimit, usage: ClaudeUsage) -> String {
+        let week = WindowKeyText.days(7)
+        if modelIsClosest, let weekly = secondaryPercent {
+            return String(localized: "model.limit.week", defaultValue: "\(week) \(weekly)% used",
+                          comment: "Card caption shown when a model-only limit has taken the dial's second line. First value is the window key “7d”, second the percent of the weekly limit used.")
+        }
+        let name = limit.modelName
+        if modelPercent >= 100 {
+            return String(localized: "model.limit.reached", defaultValue: "\(name) limit reached · resets with \(week)",
+                          comment: "Card caption. First value is a model name such as “Fable”, second the window key “7d”. The model's own weekly limit is used up and resets when the weekly window does.")
+        }
+        // The model's limit lives inside the weekly window and resets with it.
+        if let reset = limit.resetsAt, let weeklyReset = usage.sevenDayResetsAt,
+           abs(reset.timeIntervalSince(weeklyReset)) > 120, reset > .now {
+            let format: Date.FormatStyle = Calendar.current.isDateInToday(reset)
+                ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()
+            return String(localized: "model.limit.resets.at", defaultValue: "\(name) \(modelPercent)% · resets \(reset.formatted(format))",
+                          comment: "Card caption. First value is a model name such as “Fable”, second the percent of that model's weekly limit used, third a clock time or day and time.")
+        }
+        return String(localized: "model.limit.resets.with", defaultValue: "\(name) \(modelPercent)% · resets with \(week)",
+                      comment: "Card caption. First value is a model name such as “Fable”, second the percent of that model's weekly limit used, third the window key “7d”. The model's limit resets when the weekly window does.")
+    }
+
     // Every caption names its window ("5h resets Wed 3:00 AM"), worded like
     // the iOS card's QuotaWindow.resetDescription so both platforms read the same.
     private func resetText(_ window: String, at date: Date?, monthly: Bool) -> String {
@@ -353,7 +397,9 @@ struct MacAccountCard: View {
     private var accessibilitySummary: String {
         let period = budget == nil ? WindowKeyText.display(primaryLabel) : CalendarMonthLabel.spoken(containing: readingAt)
         let percentage = primaryPercent.map { String(localized: ", \($0) percent used, \(period)") } ?? ""
-        let secondary = secondaryPercent.map { String(localized: ", \($0) percent used in 7d") } ?? ""
+        let weekly = secondaryPercent.map { String(localized: ", \($0) percent used in 7d") } ?? ""
+        let model = modelLimit.map { String(localized: ", \($0.modelName) limit \(modelPercent) percent used") } ?? ""
+        let secondary = weekly + model
         let activity = loading ? (hasReading ? String(localized: "Refreshing saved reading") : String(localized: "Connecting")) : statusExplanation
         return "\(self.identity.title)\(percentage)\(secondary)\(activity.map { ", \($0)" } ?? "")"
     }
