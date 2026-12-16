@@ -1107,8 +1107,6 @@ struct ProviderDialCardContent: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 8) {
             accountSummary
-            if connected, reading?.monthlyBudget == nil,
-               let spent = reading?.metadata?.usageSpent, spent > 0 { spending(spent) }
         }.padding(.top, usesWideLayout && !showsTokenHistory ? 0 : 8).frame(maxWidth: .infinity, alignment: .leading)
     }
     private var accountSummary: some View {
@@ -1172,15 +1170,27 @@ struct ProviderDialCardContent: View {
                         .anchorPreference(key: ReconnectButtonAnchor.self, value: .bounds) { $0 }
                         .padding(.top, 4)
                         .padding(.bottom, 4)
-                } else if failure != nil || error != nil || reading == nil || worst >= 100 {
-                    Text(statusText).modifier(OverviewDetailType(weight: .regular, wide: usesWideLayout))
-                        .foregroundStyle(failure != nil || error != nil ? OverviewStyle.warning : OverviewStyle.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let creditsSpent { spending(creditsSpent) }
+                } else if showsStatusText || creditsSpent != nil {
+                    // Status and credits read as one block: no gap between the lines.
+                    VStack(alignment: .leading, spacing: 0) {
+                        if showsStatusText {
+                            Text(statusText).modifier(OverviewDetailType(weight: .regular, wide: usesWideLayout))
+                                .foregroundStyle(failure != nil || error != nil ? OverviewStyle.warning : OverviewStyle.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let creditsSpent { spending(creditsSpent) }
+                    }
                 }
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private var hasIssue: Bool { connected && (failure != nil || error != nil) }
+    private var showsStatusText: Bool { failure != nil || error != nil || reading == nil || worst >= 100 }
+    private var creditsSpent: Double? {
+        guard reading?.monthlyBudget == nil, let spent = reading?.metadata?.usageSpent, spent > 0 else { return nil }
+        return spent
+    }
     private var showsReconnectButton: Bool {
         (failure == .reconnect || failure == .renewal) && onReconnect != nil
     }
