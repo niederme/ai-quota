@@ -27,6 +27,7 @@ public actor NotificationManager {
         // Claude 7-day window
         static let claudeSevenDayThresholds  = "claudeSevenDayThresholds"
         static let claudeSevenDayLastResetAt = "claudeSevenDayLastResetAt"
+        static let claudeModelLimitThresholds = "claudeModelLimitThresholds"
     }
 
     private var defaults: UserDefaults {
@@ -163,6 +164,19 @@ public actor NotificationManager {
                 service: display, window: .sevenDay, used: used, end: end,
                 enabled: prefs.claude7dThresholdAlerts, threshold: prefs.claudeUsageThreshold)
         }
+        // A model-only weekly limit ("Fable") follows the 7-day alert setting. It
+        // resets with the weekly window, so it has no reset alert of its own.
+        if let model = claude.displayedModelLimit, let end = model.resetsAt ?? claude.sevenDayResetsAt {
+            await evaluateUsage(key: Key.claudeModelLimitThresholds, legacyEndKey: Key.claudeModelLimitThresholds + ".legacyEnd",
+                service: display, window: .sevenDay, used: model.utilization, end: end,
+                enabled: prefs.claude7dThresholdAlerts, threshold: prefs.claudeUsageThreshold,
+                modelName: model.modelName)
+        }
+    }
+
+    static func modelUsageTitle(_ account: String, model: String, used: Int) -> String {
+        String(localized: "\(account) \(model) usage at \(used)%", bundle: .module,
+               comment: "Notification title. First value is the account name, second a model name such as “Fable”, third the percent of that model's weekly limit used.")
     }
 
     enum AlertWindow { case fiveHour, sevenDay }
@@ -193,7 +207,8 @@ public actor NotificationManager {
     }
 
     private func evaluateUsage(key: String, legacyEndKey: String, service: String, window: AlertWindow,
-                               used: Double, end: Date, enabled: Bool, threshold: Int) async {
+                               used: Double, end: Date, enabled: Bool, threshold: Int,
+                               modelName: String? = nil) async {
         guard end > .now else { return }
         let stateKey = key + ".singleUsage"
         var state = defaults.data(forKey: stateKey).flatMap { try? JSONDecoder().decode(UsageAlertState.self, from: $0) }
@@ -210,7 +225,10 @@ public actor NotificationManager {
         // Reserve before awaiting delivery so concurrent refreshes cannot duplicate the alert.
         defaults.set(try? JSONEncoder().encode(observation), forKey: stateKey)
         let resetsIn = timeString(max(0, Int(end.timeIntervalSinceNow)))
-        let delivered = await send(id: key + ".usage", title: Self.usageTitle(service, window: window, used: Int(used.rounded())),
+        let usedPercent = Int(used.rounded())
+        let title = modelName.map { Self.modelUsageTitle(service, model: $0, used: usedPercent) }
+            ?? Self.usageTitle(service, window: window, used: usedPercent)
+        let delivered = await send(id: key + ".usage", title: title,
             body: String(localized: "Your \(threshold)% threshold was reached. Resets in \(resetsIn).", bundle: .module,
                          comment: "Notification body. First value is the alert threshold percent, second a duration such as “2h 15m”."))
         if !delivered { defaults.removeObject(forKey: stateKey) }
@@ -247,7 +265,7 @@ public actor NotificationManager {
             defaults.removeObject(forKey: key + ".resetObservation")
             defaults.removeObject(forKey: key)
         }
-        let usageKeys = service == .codex ? [Key.codexThresholds, Key.codex5hThresholds] : [Key.claudeThresholds, Key.claudeSevenDayThresholds]
+        let usageKeys = service == .codex ? [Key.codexThresholds, Key.codex5hThresholds] : [Key.claudeThresholds, Key.claudeSevenDayThresholds, Key.claudeModelLimitThresholds]
         for key in usageKeys {
             defaults.removeObject(forKey: key + ".singleUsage")
             defaults.removeObject(forKey: key)

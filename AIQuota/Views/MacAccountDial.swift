@@ -14,10 +14,18 @@ struct MacAccountDial: View {
     let connected: Bool
     let hasIssue: Bool
     var showsSecondaryPlaceholder = true
+    /// A model-only limit ("Fable") inside the second ring: the stronger part of
+    /// its fill, and a tick where that model's cap sits.
+    var modelSegment: ClaudeModelLimit.RingSegment? = nil
+    /// The model-only reading, 0...100. It can raise the status colour.
+    var modelPercent: Int = 0
+    /// Set when the model-only limit is the closest one: its name replaces the
+    /// 7d key on the second line, which then shows `modelPercent`.
+    var modelReadoutName: String? = nil
 
     private var tint: Color {
         guard connected else { return .overviewTertiary }
-        let worst = max(primaryPercent ?? 0, secondaryPercent ?? 0)
+        let worst = max(primaryPercent ?? 0, secondaryPercent ?? 0, modelPercent)
         if worst >= 95 { return .overviewCritical }
         if worst >= 85 { return .overviewWarning }
         return .overviewAccent
@@ -29,7 +37,10 @@ struct MacAccountDial: View {
         ZStack {
             arc(percent: primaryPercent, lineWidth: showsSecondary ? 7 : 10, opacity: 1)
             if showsSecondary {
-                arc(percent: secondaryPercent, lineWidth: 7, opacity: 0.7)
+                // With a model segment the rest of the week steps back so the
+                // model's part reads as the stronger tone.
+                arc(percent: secondaryPercent, lineWidth: 7, opacity: modelSegment == nil ? 0.7 : 0.45)
+                    .overlay { modelArc }
                     .padding(9)
             }
             // Two readouts (matches the iOS dial and Figma "Gauge / iPhone /
@@ -72,7 +83,8 @@ struct MacAccountDial: View {
     @ViewBuilder private func readout(_ primaryPercent: Int) -> some View {
         let first = "\(primaryPercent)% \(WindowKeyText.display(primaryLabel))"
         if let secondaryPercent {
-            let second = "\(secondaryPercent)% \(WindowKeyText.days(7))"
+            let second = modelReadoutName.map { "\(modelPercent)% \($0)" }
+                ?? "\(secondaryPercent)% \(WindowKeyText.days(7))"
             // Both lines share one size, so a key longer than English
             // ("100% 5 Std.") shrinks both lines together, not only the first.
             ViewThatFits(in: .horizontal) {
@@ -95,13 +107,29 @@ struct MacAccountDial: View {
             Text(first)
                 .frame(height: Self.dualLineHeight)
             Text(second)
-                .foregroundStyle(tint.opacity(0.7))
+                .foregroundStyle(tint.opacity(modelReadoutName == nil ? 0.7 : 1))
                 .frame(height: Self.dualLineHeight)
         }
         .font(.system(size: size, weight: .semibold).monospacedDigit())
         .lineLimit(1)
         .fixedSize(horizontal: !shrinks, vertical: false)
         .minimumScaleFactor(shrinks ? 0.5 : 1)
+    }
+
+    /// Half the cap tick's width as a fraction of the 90pt second ring (about 1.25pt).
+    private static let capTickHalfWidth = 0.0045
+
+    @ViewBuilder private var modelArc: some View {
+        if connected, secondaryPercent != nil, let segment = modelSegment {
+            let cap = 0.75 * segment.cap
+            ZStack {
+                Circle().trim(from: 0, to: 0.75 * segment.share)
+                    .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+                Circle().trim(from: max(0, cap - Self.capTickHalfWidth), to: min(0.75, cap + Self.capTickHalfWidth))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+            }
+            .rotationEffect(.degrees(135))
+        }
     }
 
     private func arc(percent: Int?, lineWidth: CGFloat, opacity: Double) -> some View {

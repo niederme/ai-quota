@@ -25,7 +25,10 @@ struct WidgetSmallView: View {
                         resetSeconds: u.resetAfterSeconds ?? 0,
                         weeklyResetSeconds: u.sevenDayResetAfterSeconds ?? 0,
                         secondaryLimitReached: (u.sevenDayUtilization ?? 0) >= 100,
-                        size: 90
+                        size: 90,
+                        modelSegment: u.modelRingSegment,
+                        modelPercent: u.modelLimitPercent,
+                        modelReadoutName: u.modelLimitIsClosest ? u.displayedModelLimit?.modelName : nil
                     )
                 } else {
                     emptyView(entry.displayName(for: .claude))

@@ -1586,6 +1586,7 @@ final class QuotaViewModel {
         return claudeUsage.limitReached
             || claudeUsage.usedPercent >= 85
             || (claudeUsage.sevenDayUtilization ?? 0) >= 85
+            || claudeUsage.modelLimitPercent >= 85
             || (claudeUsage.resetAfterSeconds.map { $0 <= 900 } ?? false)
             || (claudeUsage.sevenDayResetAfterSeconds.map { $0 <= 900 } ?? false)
     }

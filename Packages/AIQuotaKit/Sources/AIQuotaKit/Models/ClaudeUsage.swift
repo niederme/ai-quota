@@ -17,6 +17,9 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
     public internal(set) var quotaScopeID: String?
     public let fetchedAt: Date
     public let weeklyBreakdown: ClaudeWeeklyBreakdown?
+    /// A model-only weekly limit inside the weekly window ("Fable only"); absent
+    /// when the provider reports none and in older caches.
+    public let modelLimit: ClaudeModelLimit?
 
     public enum DisplayKind: String, Codable, Sendable, Equatable {
         case fiveHour
@@ -213,6 +216,22 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
     public var hasFiveHourWindow: Bool { fiveHourUtilization != nil && fiveHourResetsAt != nil }
     public var hasSevenDayWindow: Bool { sevenDayUtilization != nil && sevenDayResetsAt != nil }
     public var primaryMetricLabel: String { primaryMetric.displayLabel }
+    /// The model-only limit, when the weekly window is shown as the second ring.
+    public var displayedModelLimit: ClaudeModelLimit? {
+        primaryMetric.kind == .fiveHour && sevenDayUtilization != nil ? modelLimit : nil
+    }
+    /// Where the model-only limit sits on the weekly ring.
+    public var modelRingSegment: ClaudeModelLimit.RingSegment? {
+        displayedModelLimit?.ringSegment(weeklyUtilization: sevenDayUtilization)
+    }
+    /// The model-only reading for status colour, 0 when there is none.
+    public var modelLimitPercent: Int {
+        displayedModelLimit.map { UsagePercentage.roundedForDisplay($0.utilization) } ?? 0
+    }
+    /// True when the model-only limit, not the week, is the reading to show second.
+    public var modelLimitIsClosest: Bool {
+        displayedModelLimit?.isClosestLimit(weeklyUtilization: sevenDayUtilization) == true
+    }
     public var shouldExplainUsageCreditsSeparation: Bool {
         guard let usageCredits, usageCredits.spent > 0,
               let fiveHourUtilization,
@@ -234,7 +253,8 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         source: Source = .unknown,
         fetchedAt: Date,
         weeklyBreakdown: ClaudeWeeklyBreakdown? = nil,
-        quotaScopeID: String? = nil
+        quotaScopeID: String? = nil,
+        modelLimit: ClaudeModelLimit? = nil
     ) {
         self.fiveHourUtilization = fiveHourUtilization
         self.fiveHourResetsAt = fiveHourResetsAt
@@ -276,6 +296,7 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         self.quotaScopeID = quotaScopeID
         self.fetchedAt = fetchedAt
         self.weeklyBreakdown = weeklyBreakdown
+        self.modelLimit = modelLimit
     }
 
     public static func makePrimaryMetric(
@@ -349,6 +370,7 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
         case fetchedAt
         case weeklyBreakdown
         case quotaScopeID
+        case modelLimit
     }
 
     public init(from decoder: Decoder) throws {
@@ -377,7 +399,8 @@ public struct ClaudeUsage: Codable, Sendable, Equatable {
             source: source,
             fetchedAt: fetchedAt,
             weeklyBreakdown: try? container.decodeIfPresent(ClaudeWeeklyBreakdown.self, forKey: .weeklyBreakdown),
-            quotaScopeID: try container.decodeIfPresent(String.self, forKey: .quotaScopeID)
+            quotaScopeID: try container.decodeIfPresent(String.self, forKey: .quotaScopeID),
+            modelLimit: try? container.decodeIfPresent(ClaudeModelLimit.self, forKey: .modelLimit)
         )
     }
 }
