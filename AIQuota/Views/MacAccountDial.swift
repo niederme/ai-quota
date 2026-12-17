@@ -62,7 +62,7 @@ struct MacAccountDial: View {
                     .font(.system(size: 16, weight: .semibold).monospacedDigit())
                 }
             }
-            .frame(width: 80)
+            .frame(width: showsModelArc ? Self.modelReadoutWidth : 80)
             .offset(y: showsSecondary ? Self.dualReadoutOffset : 0)
             .foregroundStyle(tint)
         }
@@ -121,8 +121,14 @@ struct MacAccountDial: View {
     /// Half the cap tick's width as a fraction of the model track (about 1.25pt).
     private static let capTickHalfWidth = 0.005
 
+    /// The second line sits low, where the track starts, so the readouts keep to
+    /// the chord between the track's ends and step down a size instead of crossing it.
+    private static let modelReadoutWidth: CGFloat = 58
+
+    private var showsModelArc: Bool { connected && secondaryPercent != nil && modelSegment != nil }
+
     @ViewBuilder private var modelArc: some View {
-        if connected, secondaryPercent != nil, let segment = modelSegment {
+        if showsModelArc, let segment = modelSegment {
             let cap = 0.75 * segment.cap
             ZStack {
                 // Same tone as the 7d ring it belongs to, never the 5h tone.
@@ -130,6 +136,8 @@ struct MacAccountDial: View {
                     .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .butt))
                 Circle().trim(from: max(0, cap - Self.capTickHalfWidth), to: min(0.75, cap + Self.capTickHalfWidth))
                     .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 4, lineCap: .butt))
+                    // Grow inward from the track's outer edge, clear of the 7d ring.
+                    .padding(1)
             }
             .rotationEffect(.degrees(135))
         }
