@@ -119,7 +119,8 @@ struct WidgetGaugeView: View {
     private var modelPad: CGFloat { innerPad + innerLW / 2 + size * 0.015 + modelLW / 2 }
     private var iconPt:   CGFloat { size * 0.16 }
     private var primPt:   CGFloat { size * 0.175 }
-    private var secPt:    CGFloat { size * 0.125 }
+    // A model name is longer than "7d"; a smaller line stays clear of the model track.
+    private var secPt:    CGFloat { size * (showsModel && modelReadoutName != nil ? 0.100 : 0.125) }
     private var labelPt:  CGFloat { size * 0.125 }
     private var resetPt:  CGFloat { size * 0.100 }
     private var showsSecondaryResetLine: Bool {
@@ -171,7 +172,7 @@ struct WidgetGaugeView: View {
                                 .trim(from: 0.75 * modelSegment.cap - 0.005, to: 0.75 * modelSegment.cap + 0.005)
                                 .stroke(statusColor.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: modelLW * 2, lineCap: .butt))
                                 .rotationEffect(.degrees(135))
-                                .padding(modelPad)
+                                .padding(modelPad + modelLW / 2)
                         }
                     }
                 }
