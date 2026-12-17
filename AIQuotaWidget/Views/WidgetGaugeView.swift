@@ -84,8 +84,8 @@ struct WidgetGaugeView: View {
     let weeklyResetSeconds: Int
     let secondaryLimitReached: Bool
     let size: CGFloat
-    /// A model-only limit ("Fable") inside the weekly window: its part of the
-    /// inner ring, its own percent used, and its name once it is the limit the
+    /// A model-only limit ("Fable") inside the weekly window: a thin track inside
+    /// the inner ring, its own percent used, and its name once it is the limit the
     /// account is closest to and takes the second readout line.
     var modelSegment: ClaudeModelLimit.RingSegment? = nil
     var modelPercent: Int = 0
@@ -105,8 +105,6 @@ struct WidgetGaugeView: View {
     private var primaryFill:   Double { Double(max(0, min(100, primaryPercent)))   / 100.0 }
     private var secondaryFill: Double { Double(max(0, min(100, secondaryPercent))) / 100.0 }
     private var secondaryOpacity: Double {
-        // With a model segment the rest of the week stays dim so the segment reads.
-        if showsModel { return 0.45 }
         return max(showsPrimaryMetric ? primaryPercent : 0, showsSecondaryMetric ? secondaryPercent : 0) >= 85 ? 0.65 : 0.45
     }
 
@@ -117,6 +115,8 @@ struct WidgetGaugeView: View {
     private var primaryInset: CGFloat { showsSecondaryMetric ? 0 : size * 0.010 }
     private var innerLW: CGFloat { size * 0.070 }
     private var innerPad: CGFloat { outerLW / 2 + size * 0.020 + innerLW / 2 }
+    private var modelLW: CGFloat { size * 0.020 }
+    private var modelPad: CGFloat { innerPad + innerLW / 2 + size * 0.015 + modelLW / 2 }
     private var iconPt:   CGFloat { size * 0.16 }
     private var primPt:   CGFloat { size * 0.175 }
     private var secPt:    CGFloat { size * 0.125 }
@@ -159,18 +159,19 @@ struct WidgetGaugeView: View {
                         .padding(innerPad)
 
                     if let modelSegment {
-                        // ── Model-only limit: full-strength start of the week, tick at its cap ──
+                        // ── Model-only limit: thin track inside the inner ring, tick at its cap.
+                        // It takes the inner ring's tone, never the outer ring's. ──
                         Circle()
                             .trim(from: 0, to: 0.75 * modelSegment.share)
-                            .stroke(statusColor, style: StrokeStyle(lineWidth: innerLW, lineCap: .butt))
+                            .stroke(statusColor.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: modelLW, lineCap: .butt))
                             .rotationEffect(.degrees(135))
-                            .padding(innerPad)
+                            .padding(modelPad)
                         if modelSegment.cap > 0, modelSegment.cap < 1 {
                             Circle()
-                                .trim(from: 0.75 * modelSegment.cap - 0.0045, to: 0.75 * modelSegment.cap + 0.0045)
-                                .stroke(statusColor, style: StrokeStyle(lineWidth: innerLW, lineCap: .butt))
+                                .trim(from: 0.75 * modelSegment.cap - 0.005, to: 0.75 * modelSegment.cap + 0.005)
+                                .stroke(statusColor.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: modelLW * 2, lineCap: .butt))
                                 .rotationEffect(.degrees(135))
-                                .padding(innerPad)
+                                .padding(modelPad)
                         }
                     }
                 }

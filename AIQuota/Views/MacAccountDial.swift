@@ -14,8 +14,9 @@ struct MacAccountDial: View {
     let connected: Bool
     let hasIssue: Bool
     var showsSecondaryPlaceholder = true
-    /// A model-only limit ("Fable") inside the second ring: the stronger part of
-    /// its fill, and a tick where that model's cap sits.
+    /// A model-only limit ("Fable"): a thin track inside the second ring, with a
+    /// tick where that model's cap sits. The rings keep their own tones, which
+    /// are the key for the 5h and 7d readouts.
     var modelSegment: ClaudeModelLimit.RingSegment? = nil
     /// The model-only reading, 0...100. It can raise the status colour.
     var modelPercent: Int = 0
@@ -37,11 +38,9 @@ struct MacAccountDial: View {
         ZStack {
             arc(percent: primaryPercent, lineWidth: showsSecondary ? 7 : 10, opacity: 1)
             if showsSecondary {
-                // With a model segment the rest of the week steps back so the
-                // model's part reads as the stronger tone.
-                arc(percent: secondaryPercent, lineWidth: 7, opacity: modelSegment == nil ? 0.7 : 0.45)
-                    .overlay { modelArc }
+                arc(percent: secondaryPercent, lineWidth: 7, opacity: 0.7)
                     .padding(9)
+                modelArc.padding(Self.modelTrackInset)
             }
             // Two readouts (matches the iOS dial and Figma "Gauge / iPhone /
             // Claude Personal"): logo 3pt above a tight pair of 19pt lines on a
@@ -107,7 +106,7 @@ struct MacAccountDial: View {
             Text(first)
                 .frame(height: Self.dualLineHeight)
             Text(second)
-                .foregroundStyle(tint.opacity(modelReadoutName == nil ? 0.7 : 1))
+                .foregroundStyle(tint.opacity(0.7))
                 .frame(height: Self.dualLineHeight)
         }
         .font(.system(size: size, weight: .semibold).monospacedDigit())
@@ -116,17 +115,21 @@ struct MacAccountDial: View {
         .minimumScaleFactor(shrinks ? 0.5 : 1)
     }
 
-    /// Half the cap tick's width as a fraction of the 90pt second ring (about 1.25pt).
-    private static let capTickHalfWidth = 0.0045
+    /// The model track rides just inside the second ring: that ring's inner edge
+    /// (9 + 3.5) plus a 1.5pt gap and half the track's own 2pt width.
+    private static let modelTrackInset: CGFloat = 15
+    /// Half the cap tick's width as a fraction of the model track (about 1.25pt).
+    private static let capTickHalfWidth = 0.005
 
     @ViewBuilder private var modelArc: some View {
         if connected, secondaryPercent != nil, let segment = modelSegment {
             let cap = 0.75 * segment.cap
             ZStack {
+                // Same tone as the 7d ring it belongs to, never the 5h tone.
                 Circle().trim(from: 0, to: 0.75 * segment.share)
-                    .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+                    .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .butt))
                 Circle().trim(from: max(0, cap - Self.capTickHalfWidth), to: min(0.75, cap + Self.capTickHalfWidth))
-                    .stroke(tint, style: StrokeStyle(lineWidth: 7, lineCap: .butt))
+                    .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 4, lineCap: .butt))
             }
             .rotationEffect(.degrees(135))
         }
