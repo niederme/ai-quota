@@ -147,6 +147,11 @@ struct HomeQuotaView: View {
                         Text(String(localized: "reset.at", defaultValue: "\(WidgetCopy.key(window)) resets \(WidgetCopy.reset(window.resetsAt, at: date))",
                                     comment: "Reset caption at a calendar time. First value is a usage window such as “7d” or “Weekly”, second a date and time, never a duration. Means the window resets at that time.")).lineLimit(1)
                     }
+                    if let limit = reading.displayedModelLimit {
+                        // The reading that is not in the dial: the model-only limit,
+                        // or the week once the model's name took the second line.
+                        Text(limit.caption(weekly: reading.weekly)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
                     if let budget = reading.monthlyBudget {
                         Text(budget.usageText).lineLimit(1).minimumScaleFactor(0.8)
                     } else if let spent = reading.metadata?.usageSpent, spent > 0 {

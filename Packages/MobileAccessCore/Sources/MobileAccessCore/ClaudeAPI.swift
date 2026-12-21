@@ -187,7 +187,8 @@ public struct ClaudeAPI: Sendable {
             usageSpent: reading.metadata?.usageSpent, usageCurrency: reading.metadata?.usageCurrency)
         return QuotaReading(fetchedAt: reading.fetchedAt, shortTerm: reading.shortTerm,
                             weekly: reading.weekly, metadata: metadata, claudeBreakdown: reading.claudeBreakdown,
-                            monthlyBudget: reading.monthlyBudget, providerIdentity: identity)
+                            monthlyBudget: reading.monthlyBudget, providerIdentity: identity,
+                            claudeModelLimit: reading.claudeModelLimit)
     }
     /// Returns the opaque organization UUID from the authenticated profile.
     /// A profile without an organization UUID is a valid, unavailable result.
@@ -271,7 +272,9 @@ public struct ClaudeAPI: Sendable {
             usageSpent: amount ?? raw.extra_usage?.used_credits?.value,
             usageCurrency: amount != nil ? money?.currency : raw.extra_usage?.currency)
         return QuotaReading(fetchedAt: now, shortTerm: short, weekly: weekly, metadata: metadata,
-                            claudeBreakdown: raw.seven_day_breakdown, monthlyBudget: budget)
+                            claudeBreakdown: raw.seven_day_breakdown, monthlyBudget: budget,
+                            // A model-only limit sits inside the week, so it needs that window.
+                            claudeModelLimit: weekly == nil ? nil : ClaudeModelLimit.parse(from: data))
     }
     private struct TokenResponse: Decodable {
         let access_token: String

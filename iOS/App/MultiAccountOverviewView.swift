@@ -210,8 +210,7 @@ struct MultiAccountOverviewView: View {
                 while !Task.isCancelled {
                     let percentages = accounts.profiles.flatMap { profile -> [Double] in
                         let reading = profile.service == .codex ? accounts.codex(profile)?.reading : accounts.claude(profile)?.reading
-                        return (reading?.windows.compactMap(\.usedPercent) ?? []) +
-                            (reading?.monthlyBudget.map { [$0.usedPercent] } ?? [])
+                        return reading?.statusPercentages ?? []
                     }
                     let minutes = refreshMinutes == 0 ? (percentages.contains { $0 >= 85 } ? 1 : 5) : max(1, refreshMinutes)
                     do { try await Task.sleep(for: .seconds(minutes * 60)) }

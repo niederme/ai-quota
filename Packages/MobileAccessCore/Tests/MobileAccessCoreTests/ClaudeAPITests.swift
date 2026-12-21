@@ -319,3 +319,57 @@ private actor ChangingClaudeProfile: HTTPTransport {
     let halfDollar = try #require(MonthlyBudget(used: 654.5, limit: 1_000, unit: "USD"))
     #expect(halfDollar.amountText(halfDollar.used) == "$654.50")
 }
+
+private func fableUsage(fiveHour: Double? = 12, weekly: Double? = 45, fable: Double) -> Data {
+    let short = fiveHour.map { #"{"utilization":\#($0),"resets_at":"2027-01-15T12:00:00Z"}"# } ?? "null"
+    let week = weekly.map { #"{"utilization":\#($0),"resets_at":"2027-01-20T12:00:00Z"}"# } ?? "null"
+    return Data(#"""
+    {"five_hour":\#(short),"seven_day":\#(week),
+     "limits":[{"group":"session","kind":"session","percent":12},
+               {"group":"weekly","kind":"weekly_all","percent":45},
+               {"group":"weekly","kind":"weekly_scoped","percent":\#(Int(fable)),"percent_precise":\#(fable),
+                "resets_at":"2027-01-20T12:00:00Z","scope":{"model":{"display_name":"Fable","id":null},"surface":null}}],
+     "weekly_scoped_shares":[{"limit_index":2,"allowance_percent_of_weekly":50,"used_percent_of_weekly":3}]}
+    """#.utf8)
+}
+@Test func claudeModelLimitIsReadBesideTheWeekAndPersists() throws {
+    let reading = try ClaudeAPI.decodeUsage(fableUsage(fable: 64.2), now: timestamp)
+    #expect(reading.claudeModelLimit?.modelName == "Fable")
+    #expect(reading.displayedModelLimit?.displayPercent == 64)
+    #expect(reading.modelRingSegment?.cap == 0.5)
+    #expect(abs((reading.modelRingSegment?.share ?? 0) - 0.321) < 0.0001)
+    #expect(reading.closestModelLimit == nil)
+    #expect(reading.statusPercentages == [12, 45, 64.2])
+    #expect(reading.displayedModelLimit?.caption(weekly: reading.weekly) == "Fable 64% · resets with 7d")
+    #expect(reading.accessibilitySummary == "5 hours: 12 percent used. Weekly: 45 percent used. Fable limit: 64 percent used")
+    #expect(try JSONDecoder().decode(QuotaReading.self, from: JSONEncoder().encode(reading)) == reading)
+    // Identity and plan rebuilds keep the limit.
+    #expect(reading.identifying("org").claudeModelLimit == reading.claudeModelLimit)
+}
+@Test func claudeModelLimitTakesTheSecondLineOnlyWhenClosest() throws {
+    let reading = try ClaudeAPI.decodeUsage(fableUsage(fable: 92), now: timestamp)
+    #expect(reading.closestModelLimit?.readout == "92% Fable")
+    #expect(reading.closestModelLimit?.caption(weekly: reading.weekly) == "7d 45% used")
+    // The model's share never passes the weekly fill.
+    #expect(reading.modelRingSegment?.share == 0.45)
+    let behind = try ClaudeAPI.decodeUsage(fableUsage(weekly: 96, fable: 92), now: timestamp)
+    #expect(behind.closestModelLimit == nil)
+    let full = try ClaudeAPI.decodeUsage(fableUsage(weekly: 100, fable: 100), now: timestamp)
+    #expect(full.displayedModelLimit?.caption(weekly: full.weekly) == "Fable limit reached · resets with 7d")
+    #expect(full.displayedModelLimit?.limitReachedText == "Fable limit reached")
+}
+@Test func claudeModelLimitNeedsBothRingsAndNeverFailsAReading() throws {
+    // No week: the limit has no ring to sit in.
+    #expect(try ClaudeAPI.decodeUsage(fableUsage(weekly: nil, fable: 64), now: timestamp).claudeModelLimit == nil)
+    // No 5h window: the week is the only ring, so the limit is kept but not shown.
+    let weekOnly = try ClaudeAPI.decodeUsage(fableUsage(fiveHour: nil, fable: 64), now: timestamp)
+    #expect(weekOnly.claudeModelLimit != nil)
+    #expect(weekOnly.displayedModelLimit == nil)
+    #expect(weekOnly.statusPercentages == [45])
+    // Malformed limits leave the reading intact, and older saved readings still decode.
+    let malformed = try ClaudeAPI.decodeUsage(Data(#"{"five_hour":{"utilization":12},"seven_day":{"utilization":45},"limits":"nope"}"#.utf8), now: timestamp)
+    #expect(malformed.claudeModelLimit == nil)
+    #expect(malformed.weekly?.usedPercent == 45)
+    let saved = Data(#"{"fetchedAt":0,"weekly":{"usedPercent":6,"durationSeconds":604800}}"#.utf8)
+    #expect(try JSONDecoder().decode(QuotaReading.self, from: saved).claudeModelLimit == nil)
+}

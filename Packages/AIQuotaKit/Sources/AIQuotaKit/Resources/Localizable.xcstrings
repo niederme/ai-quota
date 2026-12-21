@@ -1,6 +1,53 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ %@ usage at %lld%%" : {
+      "comment" : "Notification title. First value is the account name, second a model name such as “Fable”, third the percent of that model's weekly limit used.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@-Nutzung bei %3$lld %%"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ usage at %3$lld%%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: uso de %2$@ al %3$lld%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : utilisation de %2$@ à %3$lld %%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の%2$@使用量が%3$lld%%に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ 사용량 %3$lld%%"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: uso de %2$@ em %3$lld%%"
+          }
+        }
+      }
+    },
     "%@ 5-hour usage at %lld%%" : {
       "comment" : "Notification title. First value is the account name, second the percent of the 5-hour limit used.",
       "localizations" : {

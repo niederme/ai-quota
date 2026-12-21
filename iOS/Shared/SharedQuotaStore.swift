@@ -167,6 +167,9 @@ struct SharedQuotaStore: Sendable {
                 forKey: MobileResetNotifications.windowPrefix(service, window, namespace: namespace) + "usageState"
             )
         }
+        MobileResetNotifications.defaults.removeObject(
+            forKey: MobileResetNotifications.windowPrefix(service, "7d", namespace: namespace) + "modelUsageState"
+        )
         log("app", "disconnected")
     }
     func withLease<T: Sendable>(_ action: @Sendable () async throws -> T) async throws -> T {
@@ -416,7 +419,8 @@ enum MobileResetNotifications {
             identifier(service, "5h", namespace: namespace),
             identifier(service, "7d", namespace: namespace),
             usageIdentifier(service, "5h", namespace: namespace),
-            usageIdentifier(service, "7d", namespace: namespace)
+            usageIdentifier(service, "7d", namespace: namespace),
+            usageIdentifier(service, modelUsageWindow, namespace: namespace)
         ]
         // Preserve the legacy live cancellation set exactly. New profiles own
         // their plan-change request as part of their isolated notification set.
@@ -468,31 +472,47 @@ enum MobileResetNotifications {
             defaults.set(String(localized: "Couldn’t schedule reset alerts. Try again."), forKey: errorKey(service, namespace: namespace))
         }
     }
+    /// Identifier slot for the model-only limit's alert. It has no setting of its
+    /// own: it follows the 7d alert, because that limit lives inside the week.
+    private static let modelUsageWindow = "7d.model"
     private static func usageAlerts(_ service: QuotaService, reading: QuotaReading?, namespace: String) async throws {
         guard let reading, !WidgetFreshness.isOld(reading, at: .now) else { return }
-        for (label, window) in [("5h", reading.shortTerm), ("7d", reading.weekly)] {
-            guard let window, let end = window.resetsAt, end > .now else { continue }
-            let prefix = windowPrefix(service, label, namespace: namespace)
-            var state = defaults.data(forKey: prefix + "usageState").flatMap { try? JSONDecoder().decode(UsageAlertState.self, from: $0) }
+        struct Candidate {
+            let settings: String, state: String, identifier: String
+            let label: String, used: Double, shown: Int, end: Date?
+        }
+        var candidates = [("5h", reading.shortTerm), ("7d", reading.weekly)].compactMap { label, window in
+            window.map { Candidate(settings: label, state: "usageState", identifier: label, label: $0.resetLabel,
+                                   used: $0.usedPercent, shown: $0.displayPercent, end: $0.resetsAt) }
+        }
+        if let limit = reading.displayedModelLimit {
+            candidates.append(Candidate(settings: "7d", state: "modelUsageState", identifier: modelUsageWindow,
+                label: limit.modelName, used: limit.utilization, shown: limit.displayPercent,
+                end: limit.resetsAt ?? reading.weekly?.resetsAt))
+        }
+        for candidate in candidates {
+            guard let end = candidate.end, end > .now else { continue }
+            let prefix = windowPrefix(service, candidate.settings, namespace: namespace)
+            var state = defaults.data(forKey: prefix + candidate.state).flatMap { try? JSONDecoder().decode(UsageAlertState.self, from: $0) }
                 ?? UsageAlertState(windowEnd: end)
             state.updateWindow(end: end, now: .now)
-            defaults.set(try JSONEncoder().encode(state), forKey: prefix + "usageState")
-            guard let level = state.next(used: window.usedPercent, now: .now,
+            defaults.set(try JSONEncoder().encode(state), forKey: prefix + candidate.state)
+            guard let level = state.next(used: candidate.used, now: .now,
                 enabled: alertEnabled(prefix + "usageEnabled"),
                 threshold: usageThreshold(service, namespace: namespace)) else { continue }
             let content = UNMutableNotificationContent()
             let name = displayName(service, namespace: namespace)
-            let windowLabel = window.resetLabel
+            let windowLabel = candidate.label
             content.title = level == 100
                 ? String(localized: "\(name) \(windowLabel) limit reached")
                 : String(localized: "\(name) \(windowLabel) usage high")
-            content.body = String(localized: "\(window.displayPercent)% used. Open AIQuota for current usage.")
+            content.body = String(localized: "\(candidate.shown)% used. Open AIQuota for current usage.")
             content.sound = .default
             try await UNUserNotificationCenter.current().add(UNNotificationRequest(
-                identifier: usageIdentifier(service, label, namespace: namespace), content: content, trigger: nil
+                identifier: usageIdentifier(service, candidate.identifier, namespace: namespace), content: content, trigger: nil
             ))
             state.highestNotified = level
-            defaults.set(try JSONEncoder().encode(state), forKey: prefix + "usageState")
+            defaults.set(try JSONEncoder().encode(state), forKey: prefix + candidate.state)
         }
     }
     static func apply(_ service: QuotaService, plan: [(String, Date)], namespace: String = "live",
