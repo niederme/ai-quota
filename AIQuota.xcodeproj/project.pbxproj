@@ -35,6 +35,7 @@
 		17126B49397A4A50A1B6325F /* MenuBarIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB657B3EE7EFE0906CC89C7E /* MenuBarIconView.swift */; };
 		1727F23951BE50DC04B61D58 /* MacQuotaInsightRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 115906498DE453D508A34102 /* MacQuotaInsightRow.swift */; };
 		182E7BC50A120FEEBA58E14A /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2DD6DC0C92D6E6CBCA60A64 /* WidgetStore.swift */; };
+		18AA9351D1DEC4B0D02C7840 /* AccountsWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63BB3874482FFD02091B76 /* AccountsWidgetViews.swift */; };
 		18EC848EC90BD55FFC140C56 /* LockScreenResetPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B0E5DE08ACE9177CD91F9C /* LockScreenResetPresentation.swift */; };
 		18F490DA24873632F7F02099 /* HomeWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3805EE8533FA745C2DDA0491 /* HomeWidgetTests.swift */; };
 		1BCF1728DA3A0B920CD21668 /* MacAccountGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41981861E4B4857781EB49AF /* MacAccountGridView.swift */; };
@@ -44,6 +45,7 @@
 		2494810777DC407773DE4C13 /* DemoDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4CC237C662A19D0C0A77A43 /* DemoDriver.swift */; };
 		24AB209DBB7AE96670BFC71E /* CodexWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC43070E1A6F758DB7AF31A6 /* CodexWidget.swift */; };
 		24BC6BA77116E7B799ADB68C /* CodexResetNoticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D52F88BFBFBF549EA3102907 /* CodexResetNoticeTests.swift */; };
+		254AFABA7D69B82E619BD46C /* AccountsWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63BB3874482FFD02091B76 /* AccountsWidgetViews.swift */; };
 		2C69185386A36C7DF06FA250 /* WidgetSmallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AABA7E1FF303A5852FC6BCC6 /* WidgetSmallView.swift */; };
 		2FCFA2535E9E9290F1988907 /* MobileSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC6483FA9D6F3174B3E47F3D /* MobileSettingsView.swift */; };
 		31617F1EEAF0A9A374712D99 /* DemoAutoOpen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AD1CC15EEE16B262B2BBC8D /* DemoAutoOpen.swift */; };
@@ -52,6 +54,7 @@
 		34291CAF4BE6B471F7DEDBCA /* AnalyticsStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A074E47680C85B7B7EF28 /* AnalyticsStyle.swift */; };
 		3568D6582714BA2727EE1ED5 /* ClaudeAnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7478EF1D21286EACF2376DC4 /* ClaudeAnalyticsView.swift */; };
 		3613E6EC6F19D0D27161FD72 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9209085EEB25A6FC729B4DD8 /* AppIcon.icon */; };
+		385A0F51DB54B8C5D820A71A /* AccountsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C026E358ACF3D70AFE286F99 /* AccountsWidget.swift */; };
 		3892FBCE6F29D61C6870986E /* WidgetReadingStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952D934237812E7F9D3348A7 /* WidgetReadingStatus.swift */; };
 		3998200B47F5B46584BF7C45 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6C0DFA733E87407E931236AA /* Localizable.xcstrings */; };
 		406B2A057E900C83096B5271 /* ServiceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2601AEFB08EAA539E27A5071 /* ServiceDetailView.swift */; };
@@ -199,6 +202,7 @@
 		E3F55B61B9B4300EF2BC6FED /* ClaudeWebDetailsSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35CC64D9185207C8ACB73893 /* ClaudeWebDetailsSession.swift */; };
 		E3F95AF78B2FB568C2E16BB1 /* WidgetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2DD6DC0C92D6E6CBCA60A64 /* WidgetStore.swift */; };
 		E6208E9986DE6F1DEE678DB7 /* MacAdditionalAccountDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4A306983C301460D4EB3DD /* MacAdditionalAccountDetailView.swift */; };
+		E63C22FFBD945BF2F97F2E10 /* AccountsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C026E358ACF3D70AFE286F99 /* AccountsWidget.swift */; };
 		E8EEDCE93DA5BCE1A7910DFE /* AIQuotaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E3E5BEBFAE5CBFD5ABBEB22 /* AIQuotaApp.swift */; };
 		E8EF46CD148FBE9562C21B18 /* HomeQuotaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39129D16B4B1A86FA705A17C /* HomeQuotaView.swift */; };
 		E945BF2B00318FE39A03B755 /* TokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFBABD81D84B816E058A18A /* TokenStore.swift */; };
@@ -379,6 +383,7 @@
 		8C0ACC770721BA686B7B6401 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8D95553FAC04DFF7EC1268BF /* MobileAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileAnalytics.swift; sourceTree = "<group>"; };
 		8DE0C98D698289C7424807C8 /* AIQuota-iOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = "AIQuota-iOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E63BB3874482FFD02091B76 /* AccountsWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsWidgetViews.swift; sourceTree = "<group>"; };
 		90F339EED4E57F5EF82149E5 /* ClaudeReconnectPromptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeReconnectPromptTests.swift; sourceTree = "<group>"; };
 		9209085EEB25A6FC729B4DD8 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		926FEB7F8D7432AC85C40F34 /* Mobile.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mobile.entitlements; sourceTree = "<group>"; };
@@ -407,6 +412,7 @@
 		BC43070E1A6F758DB7AF31A6 /* CodexWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexWidget.swift; sourceTree = "<group>"; };
 		BE646C3065C7605692946277 /* AIQuota.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIQuota.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BE8ADE851C1D83398F38FC6A /* SplashScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = SplashScreen.storyboard; sourceTree = "<group>"; };
+		C026E358ACF3D70AFE286F99 /* AccountsWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsWidget.swift; sourceTree = "<group>"; };
 		C1E24D8AE870084C7D061ADA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C2B17E24014F0F3200B311E8 /* CodexAnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAnalyticsTests.swift; sourceTree = "<group>"; };
 		C4A665A3F6E10210205651C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -578,6 +584,7 @@
 				1F1F18DB5A7FD4515D863D71 /* WidgetIntent.swift */,
 				D923091536A6036DDB722437 /* Views */,
 				F72C8D04646252EEA19E44E4 /* Resources */,
+				DE854F3DE6D84B253F3CF9C5 /* Accounts */,
 				E6EEDCE741693B8BB8F8AE5A /* Provider */,
 			);
 			path = AIQuotaWidget;
@@ -783,6 +790,15 @@
 				AABA7E1FF303A5852FC6BCC6 /* WidgetSmallView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		DE854F3DE6D84B253F3CF9C5 /* Accounts */ = {
+			isa = PBXGroup;
+			children = (
+				C026E358ACF3D70AFE286F99 /* AccountsWidget.swift */,
+				8E63BB3874482FFD02091B76 /* AccountsWidgetViews.swift */,
+			);
+			path = Accounts;
 			sourceTree = "<group>";
 		};
 		DF1FD1C46EF5560633CFBF8F /* Frameworks */ = {
@@ -1302,6 +1318,8 @@
 			files = (
 				ADD6CD78B8173A141696E733 /* AIQuotaWidget.swift in Sources */,
 				FC5F1405D182501F5FFAC02C /* AIQuotaWidgetBundle.swift in Sources */,
+				385A0F51DB54B8C5D820A71A /* AccountsWidget.swift in Sources */,
+				254AFABA7D69B82E619BD46C /* AccountsWidgetViews.swift in Sources */,
 				92585202E96046BAB9CFF37E /* QuotaTimelineProvider.swift in Sources */,
 				B9AB1446FA6064350C523453 /* WidgetGaugeView.swift in Sources */,
 				924F0EB6579EBF80E4C0FF46 /* WidgetIntent.swift in Sources */,
@@ -1425,6 +1443,8 @@
 			files = (
 				7368987071D51B0183E4C30B /* AIQuotaWidget.swift in Sources */,
 				5CF50DFE3EEB715DC76B3F30 /* AIQuotaWidgetBundle.swift in Sources */,
+				E63C22FFBD945BF2F97F2E10 /* AccountsWidget.swift in Sources */,
+				18AA9351D1DEC4B0D02C7840 /* AccountsWidgetViews.swift in Sources */,
 				9647B4BB043BD10C36077083 /* QuotaTimelineProvider.swift in Sources */,
 				5DE66EB0726126B4F486029E /* WidgetGaugeView.swift in Sources */,
 				045BF5454A00DF2152B504B9 /* WidgetIntent.swift in Sources */,
