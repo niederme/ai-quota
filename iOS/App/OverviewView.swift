@@ -171,11 +171,7 @@ struct OverviewView: View {
             .task(id: "\(scenePhase)-\(refreshMinutes)") {
                 guard scenePhase == .active else { return }
                 while !Task.isCancelled {
-                    let windows = [codex.reading?.shortTerm, codex.reading?.weekly,
-                                   claude.reading?.shortTerm, claude.reading?.weekly]
-                    let percentages = windows.compactMap { $0?.usedPercent } +
-                        [codex.reading?.monthlyBudget?.usedPercent,
-                         claude.reading?.monthlyBudget?.usedPercent].compactMap { $0 }
+                    let percentages = (codex.reading?.statusPercentages ?? []) + (claude.reading?.statusPercentages ?? [])
                     let nearLimit = percentages.contains { $0 >= 85 }
                     let minutes = refreshMinutes == 0 ? (nearLimit ? 1 : 5) : max(1, refreshMinutes)
                     do { try await Task.sleep(for: .seconds(minutes * 60)) }
@@ -997,10 +993,13 @@ struct ProviderDialCardContent: View {
     @ScaledMetric(relativeTo: .body) private var dialSize = 108.0
     private var needsReconnect: Bool { !connected || failure == .reconnect || failure == .renewal }
     private var worst: Double {
-        max(max(reading?.shortTerm?.usedPercent ?? 0,
-                reading?.weekly?.usedPercent ?? 0),
-            reading?.monthlyBudget?.usedPercent ?? 0)
+        reading?.statusPercentages.max() ?? 0
     }
+    /// The model-only weekly limit ("Fable"), shown only beside a 7d ring.
+    private var modelLimit: ClaudeModelLimit? { connected ? reading?.displayedModelLimit : nil }
+    private var modelSegment: ClaudeModelLimit.RingSegment? { connected ? reading?.modelRingSegment : nil }
+    /// Set once the model-only limit is the closest one: it takes the dial's second line.
+    private var closestModelLimit: ClaudeModelLimit? { connected ? reading?.closestModelLimit : nil }
     private var budgetOnly: MonthlyBudget? {
         reading?.windows.isEmpty == true ? reading?.monthlyBudget : nil
     }
@@ -1145,6 +1144,14 @@ struct ProviderDialCardContent: View {
                         ForEach(reading?.windows ?? []) { window in
                             resetCaption(window, label: window.resetLabel)
                         }
+                        if let modelLimit {
+                            // The reading that is not in the dial: the model-only limit
+                            // normally, or the week once its name took the second line.
+                            Text(modelLimit.caption(weekly: reading?.weekly))
+                                .modifier(OverviewDetailType(weight: .regular, wide: usesWideLayout)).monospacedDigit()
+                                .foregroundStyle(resetTextColor)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if let budget = reading?.monthlyBudget {
                         // Same purple and regular weight as the reset captions,
@@ -1186,7 +1193,11 @@ struct ProviderDialCardContent: View {
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private var hasIssue: Bool { connected && (failure != nil || error != nil) }
-    private var showsStatusText: Bool { failure != nil || error != nil || reading == nil || worst >= 100 }
+    // The model-only limit has its own caption line, so it does not add "Limit reached".
+    private var showsStatusText: Bool {
+        failure != nil || error != nil || reading == nil
+            || ((reading?.windows.map(\.usedPercent) ?? []) + (reading?.monthlyBudget.map { [$0.usedPercent] } ?? [])).contains { $0 >= 100 }
+    }
     private var creditsSpent: Double? {
         guard reading?.monthlyBudget == nil, let spent = reading?.metadata?.usageSpent, spent > 0 else { return nil }
         return spent
@@ -1228,6 +1239,7 @@ struct ProviderDialCardContent: View {
             if showsSecondary {
                 arc(reading?.secondaryWindow, lineWidth: 7 * scale, opacity: secondaryOpacity)
                     .padding(9 * scale)
+                modelArc(scale: scale).padding(Self.modelTrackInset * scale)
             }
             // Two readouts (Figma "Gauge / iPhone / Claude Personal"): logo 3pt
             // above a tight pair of 19pt lines on a 17pt pitch, the block sitting
@@ -1246,11 +1258,18 @@ struct ProviderDialCardContent: View {
                         dialValue(primary, label: primary?.compactLabel ?? WindowKeyText.hours(5))
                     }
                     if showsSecondary {
-                        dialValue(reading?.secondaryWindow, label: WindowKeyText.days(7)).opacity(secondaryOpacity)
+                        Group {
+                            if let closestModelLimit {
+                                // The swap: the closest limit's name replaces the 7d key.
+                                dialText(closestModelLimit.readout)
+                            } else {
+                                dialValue(reading?.secondaryWindow, label: WindowKeyText.days(7))
+                            }
+                        }.opacity(secondaryOpacity)
                     }
                 }
             }
-            .frame(width: 80 * scale)
+            .frame(width: (modelSegment != nil ? Self.modelReadoutWidth : 80) * scale)
             .offset(y: (showsSecondary ? Self.dualReadoutOffset : 0) * scale)
             .foregroundStyle(tint)
         }
@@ -1268,12 +1287,44 @@ struct ProviderDialCardContent: View {
     /// Centres the 57pt block (18 + 3 + 17 + 19) 1.5pt above the ring centre,
     /// putting the logo top 29pt below the top of the 103pt dial.
     static let dualReadoutOffset: CGFloat = -1.5
+    /// The model track rides just inside the second ring: that ring's inner edge
+    /// (9 + 3.5) plus a 1.5pt gap and half the track's own 2pt width.
+    static let modelTrackInset: CGFloat = 15
+    /// Half the cap tick's width as a fraction of the model track (about 1.25pt).
+    private static let capTickHalfWidth = 0.005
+    /// The second line sits low, where the track starts, so with a track the
+    /// readouts keep to the chord between its ends and step down in size.
+    static let modelReadoutWidth: CGFloat = 58
+    /// Both lines share one size, as on the Mac: 14.4pt beside the track, 11.2pt
+    /// once a model name ("92% Fable") takes the second line.
+    private var modelReadoutScale: CGFloat {
+        modelSegment == nil ? 1 : closestModelLimit == nil ? 0.9 : 0.7
+    }
     private func dialValue(_ window: QuotaWindow?, label: String) -> some View {
-        Text(window.map { "\($0.displayPercent)% \(label)" } ?? "— \(label)")
-            .font(.system(size: 16 * dialScale, weight: .semibold).monospacedDigit())
+        dialText(window.map { "\($0.displayPercent)% \(label)" } ?? "— \(label)")
+    }
+    private func dialText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 16 * dialScale * modelReadoutScale, weight: .semibold).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.85)
             .frame(height: showsSecondary ? Self.dualLineHeight * dialScale : nil)
+    }
+    /// A model-only limit: a thin track inside the 7d ring in that ring's tone,
+    /// never the 5h tone, with a tick where the model's cap sits.
+    @ViewBuilder private func modelArc(scale: CGFloat) -> some View {
+        if let segment = modelSegment {
+            let cap = 0.75 * segment.cap
+            ZStack {
+                Circle().trim(from: 0, to: 0.75 * segment.share)
+                    .stroke(tint.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: 2 * scale, lineCap: .butt))
+                Circle().trim(from: max(0, cap - Self.capTickHalfWidth), to: min(0.75, cap + Self.capTickHalfWidth))
+                    .stroke(tint.opacity(secondaryOpacity), style: StrokeStyle(lineWidth: 4 * scale, lineCap: .butt))
+                    // Grow inward from the track's outer edge, clear of the 7d ring.
+                    .padding(1 * scale)
+            }
+            .rotationEffect(.degrees(135))
+        }
     }
 
     private func resetCaption(_ window: QuotaWindow?, label: String) -> some View {

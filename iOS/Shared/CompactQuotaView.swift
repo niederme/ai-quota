@@ -37,7 +37,14 @@ struct AccountLockView: View {
                             } else {
                                 accessoryMetric(reading?.primaryWindow).foregroundStyle(.primary)
                             }
-                            if let secondary = reading?.secondaryWindow {
+                            if let limit = reading?.closestModelLimit {
+                                // The swap: the closest limit's name replaces the 7d key.
+                                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                    Text("\(limit.displayPercent)%").monospacedDigit()
+                                    Text(limit.modelName)
+                                }.font(.system(size: 14, weight: .medium)).lineLimit(1)
+                                    .foregroundStyle(.secondary).offset(y: 1)
+                            } else if let secondary = reading?.secondaryWindow {
                                 accessoryMetric(secondary).foregroundStyle(.secondary).offset(y: 1)
                             } else {
                                 if let reset = LockScreenResetPresentation.make(reading: reading, needsApp: false, at: date) {

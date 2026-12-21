@@ -165,24 +165,30 @@ public struct QuotaReading: Codable, Sendable, Equatable {
         }
     }
     public var accessibilitySummary: String {
-        let summaries = windows.map(\.accessibilitySummary) + (monthlyBudget.map { [$0.accessibilitySummary] } ?? [])
+        let summaries = windows.map(\.accessibilitySummary)
+            + (displayedModelLimit.map { [$0.accessibilitySummary] } ?? [])
+            + (monthlyBudget.map { [$0.accessibilitySummary] } ?? [])
         return summaries.isEmpty
             ? String(localized: "Allowance unavailable", bundle: .module, comment: "VoiceOver summary when an account reported no usage.")
             : summaries.joined(separator: ". ")
     }
     public let metadata: AccountMetadata?
     public let claudeBreakdown: ClaudeWeeklyBreakdown?
+    /// Claude's weekly limit for one model only ("Fable"), when the provider reports one.
+    public let claudeModelLimit: ClaudeModelLimit?
     public let resetCredits: CodexResetCredits?
     /// Identity verified by the authenticated request, never inferred from cached account labels.
     public let providerIdentity: String?
-    public init(fetchedAt: Date, shortTerm: QuotaWindow?, weekly: QuotaWindow?, metadata: AccountMetadata? = nil, claudeBreakdown: ClaudeWeeklyBreakdown? = nil, monthlyBudget: MonthlyBudget? = nil, providerIdentity: String? = nil, resetCredits: CodexResetCredits? = nil) {
+    public init(fetchedAt: Date, shortTerm: QuotaWindow?, weekly: QuotaWindow?, metadata: AccountMetadata? = nil, claudeBreakdown: ClaudeWeeklyBreakdown? = nil, monthlyBudget: MonthlyBudget? = nil, providerIdentity: String? = nil, resetCredits: CodexResetCredits? = nil, claudeModelLimit: ClaudeModelLimit? = nil) {
         self.fetchedAt = fetchedAt; self.shortTerm = shortTerm; self.weekly = weekly; self.metadata = metadata; self.claudeBreakdown = claudeBreakdown; self.monthlyBudget = monthlyBudget
+        self.claudeModelLimit = claudeModelLimit
         self.providerIdentity = providerIdentity
         self.resetCredits = resetCredits
     }
     public func identifying(_ identity: String?, resetCreditsAllowed: Bool = true) -> Self {
         Self(fetchedAt: fetchedAt, shortTerm: shortTerm, weekly: weekly, metadata: metadata,
-             claudeBreakdown: claudeBreakdown, monthlyBudget: monthlyBudget, providerIdentity: identity, resetCredits: resetCreditsAllowed ? resetCredits : nil)
+             claudeBreakdown: claudeBreakdown, monthlyBudget: monthlyBudget, providerIdentity: identity, resetCredits: resetCreditsAllowed ? resetCredits : nil,
+             claudeModelLimit: claudeModelLimit)
     }
     public static func decode(_ data: Data, now: Date) throws -> Self {
         let raw = try JSONDecoder().decode(UsageResponse.self, from: data)

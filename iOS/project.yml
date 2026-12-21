@@ -10,7 +10,7 @@ targetTemplates:
         SWIFT_VERSION: "6.0"
         DEVELOPMENT_TEAM: 289GY9L343
         CODE_SIGN_STYLE: Automatic
-        MARKETING_VERSION: "2.0"
+        MARKETING_VERSION: "2.1"
         CURRENT_PROJECT_VERSION: "169"
 targets:
   AIQuota-iOS:

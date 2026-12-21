@@ -49,8 +49,8 @@ struct WidgetAccountContent: Identifiable, Sendable {
     // Every widget opens the overview, regardless of the displayed account.
     var url: URL { WidgetDestination.app }
     var worstPercent: Double? {
-        let percentages = (value.reading?.windows.map(\.usedPercent) ?? []) + (value.reading?.monthlyBudget.map { [$0.usedPercent] } ?? [])
-        return percentages.max()
+        // Includes a model-only limit ("Fable"), so it can raise the status colour.
+        value.reading?.statusPercentages.max()
     }
     func isSaved(at date: Date) -> Bool {
         WidgetReadingStatus.isSaved(value.reading, needsApp: value.needsApp, updateFailed: value.updateFailed, at: date)
@@ -60,7 +60,12 @@ struct WidgetAccountContent: Identifiable, Sendable {
         guard let reading = value.reading else { return String(localized: "Not connected") }
         if reading.metadata?.plan == "Demo" { return String(localized: "Sample usage") }
         if isSaved(at: date) { return WidgetCopy.olderReading(reading, at: date) }
-        if (worstPercent ?? 0) >= 95 { return String(localized: "Limit reached") }
+        if (worstPercent ?? 0) >= 95 {
+            // Name the limit when only the model-only one is at its end.
+            let others = reading.windows.map(\.usedPercent) + (reading.monthlyBudget.map { [$0.usedPercent] } ?? [])
+            if let limit = reading.displayedModelLimit, !others.contains(where: { $0 >= 95 }) { return limit.limitReachedText }
+            return String(localized: "Limit reached")
+        }
         if let budget = reading.budgetOnly {
             let used = WidgetCopy.amount(budget.used, budget: budget)
             let limit = WidgetCopy.amount(budget.limit, budget: budget)
@@ -179,6 +184,19 @@ struct AccountWidgetDial: View {
     private var captionWindow: QuotaWindow? {
         reading?.windows.max(by: { $0.usedPercent < $1.usedPercent }) ?? reading?.primaryDisplayWindow
     }
+    /// A model-only limit ("Fable") that is nearer its end than every window:
+    /// it names the curved label and takes the second readout line.
+    private var closestModel: ClaudeModelLimit? {
+        guard !account.value.needsApp, let limit = reading?.closestModelLimit,
+              limit.utilization > (reading?.shortTerm?.usedPercent ?? 0) || !curvedCaption else { return nil }
+        return limit
+    }
+    /// The thin model track inside the 7d ring. Only dials large enough to show
+    /// their readings draw it; smaller ones change colour instead.
+    private var modelSegment: ClaudeModelLimit.RingSegment? {
+        guard two, readings, !curvedCaption, !account.value.needsApp else { return nil }
+        return reading?.modelRingSegment
+    }
     /// Curved Lock Screen label: window key, then its reset ("31D NOV 30",
     /// "5H 3:40P"). No percentage: the ring already shows usage.
     private var caption: (key: String, rest: String) {
@@ -186,13 +204,19 @@ struct AccountWidgetDial: View {
         guard reading != nil else { return ("", String(localized: "Not connected").localizedUppercase) }
         if account.isSaved(at: date) { return ("", String(localized: "Older reading").localizedUppercase) }
         guard let window = captionWindow else { return ("", "N/A") }
+        if let closestModel, let weekly = reading?.weekly {
+            // The model's limit resets with the week, so the label keeps the week's reset.
+            let key = closestModel.modelName.localizedUppercase
+            guard let reset = weekly.resetsAt, reset > date else { return (key, "") }
+            return (key, WidgetCopy.reset(reset, at: date, compact: true).uppercased())
+        }
         let key = WidgetCopy.key(window).uppercased()
         guard let reset = window.resetsAt, reset > date else { return (key, "") }
         return (key, WidgetCopy.reset(reset, at: date, compact: true).uppercased())
     }
     /// The key takes the brightness of the ring it describes.
     private var captionKeyOpacity: Double {
-        guard two, let secondary = reading?.secondaryWindow, captionWindow == secondary else { return 1 }
+        guard two, let secondary = reading?.secondaryWindow, captionWindow == secondary || closestModel != nil else { return 1 }
         return vibrant ? 0.6 : 0.7
     }
     /// Ring geometry as fractions of the dial size. With the curved label the
@@ -209,6 +233,7 @@ struct AccountWidgetDial: View {
         ZStack {
             ring(reading?.primaryDisplayWindow, radius: rings.outer, stroke: rings.stroke)
             if two { ring(reading?.secondaryWindow, radius: rings.inner, stroke: rings.stroke).opacity(vibrant ? 0.6 : 0.7) }
+            if let modelSegment { modelTrack(modelSegment).opacity(vibrant ? 0.6 : 0.7) }
             if curvedCaption {
                 CurvedWidgetText(key: caption.key, keyOpacity: captionKeyOpacity, text: caption.rest, size: size)
                     .foregroundStyle(ink).accessibilityHidden(true)
@@ -219,13 +244,17 @@ struct AccountWidgetDial: View {
                     VStack(spacing: 0) {
                         if two {
                             Text(reading?.primaryWindow.map(WidgetCopy.metric) ?? "N/A 5h")
-                            Text(reading?.secondaryWindow.map(WidgetCopy.metric) ?? "N/A 7d").opacity(0.7)
+                            // The swap: the closest limit's name replaces the 7d key.
+                            Text(closestModel?.readout ?? reading?.secondaryWindow.map(WidgetCopy.metric) ?? "N/A 7d").opacity(0.7)
                         } else {
                             Text(reading?.primaryDisplayWindow.map { "\($0.displayPercent)%" } ?? "N/A")
                             Text(WidgetCopy.key(reading?.primaryDisplayWindow)).opacity(0.7)
                         }
                     }
                     .font(.system(size: size * 0.121, weight: .medium)).monospacedDigit().lineLimit(1)
+                    // Beside the model track the lines keep to the chord between its ends.
+                    .minimumScaleFactor(modelSegment == nil ? 1 : 0.7)
+                    .frame(width: modelSegment == nil ? nil : size * Self.modelReadoutWidth)
                 }
             }
             .foregroundStyle(ink)
@@ -256,6 +285,26 @@ struct AccountWidgetDial: View {
     private var curvedGlyph: CGFloat {
         let openRadius = (two ? rings.inner : rings.outer) - rings.stroke / 2
         return min(0.26, openRadius * 1.15)
+    }
+    /// Width of the readouts beside the model track, as a fraction of the dial.
+    private static let modelReadoutWidth: CGFloat = 0.52
+    /// The model-only limit: a thin track just inside the 7d ring, in that ring's
+    /// tone, with a tick where the model's cap sits. Mirrors the app's card dial
+    /// (2pt track, 1.5pt gap, 4pt tick on a 108pt dial).
+    private func modelTrack(_ segment: ClaudeModelLimit.RingSegment) -> some View {
+        let width = size * 0.0185
+        let radius = rings.inner - rings.stroke / 2 - 0.014 - 0.0185 / 2
+        let cap = 0.75 * segment.cap
+        return ZStack {
+            Circle().trim(from: 0, to: 0.75 * segment.share)
+                .stroke(ink, style: StrokeStyle(lineWidth: width, lineCap: .butt))
+            Circle().trim(from: max(0, cap - 0.005), to: min(0.75, cap + 0.005))
+                .stroke(ink, style: StrokeStyle(lineWidth: width * 2, lineCap: .butt))
+                // Grow inward from the track's outer edge, clear of the 7d ring.
+                .padding(width / 2)
+        }
+        .rotationEffect(.degrees(135))
+        .frame(width: size * radius * 2, height: size * radius * 2)
     }
     private func ring(_ window: QuotaWindow?, radius: CGFloat, stroke: CGFloat) -> some View {
         ZStack {
