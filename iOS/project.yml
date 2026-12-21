@@ -11,7 +11,7 @@ targetTemplates:
         DEVELOPMENT_TEAM: 289GY9L343
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "2.1"
-        CURRENT_PROJECT_VERSION: "170"
+        CURRENT_PROJECT_VERSION: "171"
 targets:
   AIQuota-iOS:
     type: application
