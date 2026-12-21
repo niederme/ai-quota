@@ -6,5 +6,7 @@ struct AIQuotaWidgetBundle: WidgetBundle {
     var body: some Widget {
         AIQuotaSmallWidget()
         AIQuotaMediumWidget()
+        AIQuotaAccountsWidget()
+        AIQuotaAccountsRowsWidget()
     }
 }
