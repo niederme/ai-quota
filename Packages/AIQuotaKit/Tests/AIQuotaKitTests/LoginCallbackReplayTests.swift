@@ -561,4 +561,128 @@ final class LoginCallbackReplayTests: XCTestCase {
         signIn.delegate = nil
         signIn.close()
     }
+    // MARK: - Claude: Sign in with Apple posts its callback
+
+    private let claudeRule = LoginCallbackReplayRule.claude
+    private let claudeCallback = URL(string: "https://claude.ai/api/auth/apple/callback")!
+
+    private func formPost(_ url: URL, body: String? = "code=abc&state=xyz") -> URLRequest {
+        var post = request(url, method: "POST")
+        post.httpBody = body.map { Data($0.utf8) }
+        post.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        return post
+    }
+
+    func testClaudeAppleCallbackFromApplesPageIsEligible() {
+        XCTAssertTrue(claudeRule.isEligible(url: claudeCallback, isMainFrame: true,
+                                            currentHost: "appleid.apple.com", attemptActive: true))
+        // Equivalent spellings of the same path still count.
+        XCTAssertTrue(claudeRule.isEligible(url: URL(string: "https://CLAUDE.AI:443/api/auth/apple/callback"),
+                                            isMainFrame: true, currentHost: "appleid.apple.com", attemptActive: true))
+    }
+
+    func testClaudeRuleLeavesEverythingElseAlone() {
+        let cases: [(String, String?, Bool, Bool)] = [
+            ("https://claude.ai/api/auth/apple/callback", "claude.ai", true, true),          // already on Claude
+            ("https://claude.ai/api/auth/apple/callback", nil, true, true),                  // nothing committed yet
+            ("https://claude.ai/api/auth/apple/callback", "appleid.apple.com", false, true), // not the main frame
+            ("https://claude.ai/api/auth/apple/callback", "appleid.apple.com", true, false), // sign-in is over
+            ("https://claude.ai/api/auth/apple/callback/extra", "appleid.apple.com", true, true),
+            ("https://claude.ai/api/auth/google/callback", "accounts.google.com", true, true), // not evidenced
+            ("https://claude.ai/magic-link", "mail.example.com", true, true),
+            ("https://claude.ai/login", "appleid.apple.com", true, true),
+            ("http://claude.ai/api/auth/apple/callback", "appleid.apple.com", true, true),
+            ("https://claude.ai:8443/api/auth/apple/callback", "appleid.apple.com", true, true),
+            ("https://user:secret@claude.ai/api/auth/apple/callback", "appleid.apple.com", true, true),
+            ("https://claude.ai.example.com/api/auth/apple/callback", "appleid.apple.com", true, true),
+            ("https://chatgpt.com/api/auth/callback/openai", "auth.openai.com", true, true),  // the other provider's
+        ]
+        for (address, from, mainFrame, active) in cases {
+            XCTAssertFalse(claudeRule.isEligible(url: URL(string: address), isMainFrame: mainFrame,
+                                                 currentHost: from, attemptActive: active), address)
+        }
+        // And the ChatGPT rule does not pick up Claude's callback.
+        XCTAssertFalse(rule.isEligible(url: claudeCallback, isMainFrame: true,
+                                       currentHost: "appleid.apple.com", attemptActive: true))
+    }
+
+    func testARuleCanHoldSeveralExactPaths() {
+        let several = LoginCallbackReplayRule(host: "example.com", paths: ["/one/callback", "/two/callback"])
+        for path in ["/one/callback", "/two/callback"] {
+            XCTAssertTrue(several.isEligible(url: URL(string: "https://example.com" + path), isMainFrame: true,
+                                             currentHost: "login.example.org", attemptActive: true))
+        }
+        XCTAssertFalse(several.isEligible(url: URL(string: "https://example.com/three/callback"), isMainFrame: true,
+                                          currentHost: "login.example.org", attemptActive: true))
+        XCTAssertEqual(LoginCallbackReplayRule.codex.paths, ["/api/auth/callback/openai"])
+    }
+
+    func testClaudeOnlyReplaysAPostWhoseBodyIsInHand() throws {
+        XCTAssertTrue(claudeRule.accepts(formPost(claudeCallback)))
+        // The system did not hand the form over: loading it again would post nothing.
+        XCTAssertFalse(claudeRule.accepts(formPost(claudeCallback, body: nil)))
+        XCTAssertFalse(claudeRule.accepts(formPost(claudeCallback, body: "")))
+        // A body that can only be read as a stream may not be readable twice.
+        var streamed = formPost(claudeCallback, body: nil)
+        streamed.httpBodyStream = InputStream(data: Data("code=abc".utf8))
+        XCTAssertFalse(claudeRule.accepts(streamed))
+        // The callback is a post; anything else to that address is not it.
+        XCTAssertFalse(claudeRule.accepts(request(claudeCallback)))
+        XCTAssertFalse(claudeRule.accepts(request(claudeCallback, method: "HEAD")))
+        XCTAssertFalse(claudeRule.accepts(URLRequest(url: claudeCallback)))
+        // ChatGPT's callback is a redirect and is unchanged.
+        XCTAssertTrue(rule.accepts(request(callback)))
+        XCTAssertEqual(rule.request, .any)
+        XCTAssertFalse(rule.needsIdentifiableReplay)
+        XCTAssertTrue(claudeRule.needsIdentifiableReplay)
+    }
+
+    /// The replayed post is let through once and never replayed again, and a
+    /// GET to the same address is not mistaken for it.
+    func testAPostedCallbackIsReplayedOnceAndRecognisedByMethod() throws {
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let post = formPost(claudeCallback)
+        let stamp = try XCTUnwrap(LoginCallbackReplayFingerprint(request: post))
+        XCTAssertEqual(stamp.method, "POST")
+
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .replay)
+        let replayed = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: stamp)
+
+        // Where the system cannot name the navigation, a GET to the same address is something else.
+        let get = try XCTUnwrap(LoginCallbackReplayFingerprint(request: request(claudeCallback)))
+        XCTAssertNotEqual(get, stamp)
+
+        // Our own replay arrives and passes; it commits on Claude, so nothing is eligible after.
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: stamp, actionNavigation: nil, eligible: true), .allow)
+        replayGuard.didCommit(for: view, navigation: replayed, host: "claude.ai")
+        XCTAssertFalse(claudeRule.isEligible(url: claudeCallback, isMainFrame: true,
+                                             currentHost: replayGuard.committedHost(for: view), attemptActive: true))
+        XCTAssertTrue(replayGuard.navigationEnded(for: view, navigation: replayed))
+    }
+    /// Two posts to the callback with different forms look the same by
+    /// address and method, which is why Claude's callback is never
+    /// recognised that way: only the navigation the system names is ours.
+    func testTwoPostsWithDifferentFormsAreToldApartOnlyByTheirNavigation() throws {
+        let ours = try XCTUnwrap(LoginCallbackReplayFingerprint(request: formPost(claudeCallback, body: "code=first")))
+        let other = try XCTUnwrap(LoginCallbackReplayFingerprint(request: formPost(claudeCallback, body: "code=second")))
+        XCTAssertEqual(ours, other, "the fingerprint cannot see the form")
+
+        let replayGuard = LoginCallbackReplayGuard()
+        let view = newView()
+        let replayed = Token(), someoneElses = Token()
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: ours)
+
+        // A different post arrives while ours is pending: it is not let
+        // through as the replay, and ours is still recognised afterwards
+        // only if it is the one the system names.
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: other, actionNavigation: someoneElses, eligible: false), .allow)
+        XCTAssertFalse(replayGuard.hasPendingReplay(for: view), "the other post replaced ours; nothing is waiting to be matched")
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: other, actionNavigation: someoneElses, eligible: true), .replay)
+
+        // And with ours pending, the system naming it is what lets it pass.
+        replayGuard.didStartReplay(for: view, navigation: replayed, fingerprint: ours)
+        XCTAssertEqual(replayGuard.verdict(for: view, fingerprint: ours, actionNavigation: replayed, eligible: true), .allow)
+    }
 }

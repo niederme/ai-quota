@@ -9,11 +9,63 @@ import Foundation
 /// offered to other apps, so the window cancels that one navigation and loads
 /// the same request again.
 struct LoginCallbackReplayRule: Sendable, Equatable {
+    /// What a request must be for loading it again to send what the original sends.
+    enum Request: Sendable, Equatable {
+        /// A redirect: the address is the whole request.
+        case any
+        /// A form post whose body the system has handed over in full. A post
+        /// without its body, or with a body that can only be read once as a
+        /// stream, is not loaded again: it would send something else.
+        case postWithBufferedBody
+    }
+
     let host: String
-    let path: String
+    /// The exact callback paths. Only paths seen being handed to another app
+    /// belong here; a guessed path would replay requests nobody has checked.
+    let paths: Set<String>
+    let request: Request
+    /// Whether a replay may only happen where the system can say which
+    /// navigation an action belongs to (macOS 27 and later). Without that,
+    /// the replayed request can only be recognised by its address and
+    /// method, and two posts carrying different single-use codes look the
+    /// same. Such a callback is left on its original path on older systems.
+    let needsIdentifiableReplay: Bool
+    /// The scheme and port the callback uses. Only tests use anything but
+    /// https on its default port.
+    let scheme: String
+    let port: Int?
+
+    init(host: String, paths: Set<String>, request: Request = .any, needsIdentifiableReplay: Bool = false,
+         scheme: String = "https", port: Int? = nil) {
+        self.host = host
+        self.paths = paths
+        self.request = request
+        self.needsIdentifiableReplay = needsIdentifiableReplay
+        self.scheme = scheme
+        self.port = port
+    }
+
+    init(host: String, path: String) { self.init(host: host, paths: [path]) }
 
     /// ChatGPT's sign-in ends by redirecting here from another host.
     static let codex = LoginCallbackReplayRule(host: "chatgpt.com", path: "/api/auth/callback/openai")
+
+    /// Sign in with Apple ends with Apple's page posting a form here. The
+    /// form carries a code that works once, so it is only loaded again with
+    /// its whole body and where the replay can be told apart with certainty.
+    /// Claude's other sign-in methods are not listed: none has been seen to
+    /// end in a navigation from another site in the sign-in window.
+    static let claude = LoginCallbackReplayRule(host: "claude.ai", paths: ["/api/auth/apple/callback"],
+                                                request: .postWithBufferedBody, needsIdentifiableReplay: true)
+
+    /// Whether this request is of the kind the rule loads again.
+    func accepts(_ request: URLRequest) -> Bool {
+        switch self.request {
+        case .any: return true
+        case .postWithBufferedBody:
+            return (request.httpMethod ?? "GET").uppercased() == "POST" && request.httpBody?.isEmpty == false
+        }
+    }
 
     /// Only the exact callback, arriving in the main frame from a known,
     /// different host, during a sign-in that is still running. `currentHost` is the host of
@@ -27,11 +79,11 @@ struct LoginCallbackReplayRule: Sendable, Equatable {
     /// than 443 and credentials in the address are not the callback.
     func isEligible(url: URL?, isMainFrame: Bool, currentHost: String?, attemptActive: Bool) -> Bool {
         guard attemptActive, isMainFrame, let url,
-              url.scheme?.lowercased() == "https",
+              url.scheme?.lowercased() == scheme,
               url.host?.lowercased() == host,
-              url.port == nil || url.port == 443,
+              port.map({ url.port == $0 }) ?? (url.port == nil || url.port == 443),
               url.user == nil, url.password == nil,
-              url.path == path,
+              paths.contains(url.path),
               let currentHost = currentHost?.lowercased(), !currentHost.isEmpty,
               currentHost != host
         else { return false }
