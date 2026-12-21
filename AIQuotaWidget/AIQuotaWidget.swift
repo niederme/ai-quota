@@ -57,19 +57,19 @@ struct AIQuotaSmallWidget: Widget {
     }
 }
 
-// MARK: - Static widget (medium + large, both services)
+// MARK: - Two-service widget (medium + large). Keeps its original kind so placed widgets survive.
 
 struct AIQuotaMediumWidget: Widget {
     let kind = "AIQuotaWidgetMedium"
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind, provider: StaticQuotaTimelineProvider()) { entry in
+        AppIntentConfiguration(kind: kind, intent: MediumConfigurationAppIntent.self, provider: PairedQuotaTimelineProvider()) { entry in
             StaticQuotaWidgetView(entry: entry)
                 .environment(\.colorScheme, .dark)
                 .containerBackground(for: .widget) { WidgetSurface() }
         }
         .configurationDisplayName("AIQuota")
-        .description("Track both Codex and Claude Code with room for more detail.")
+        .description("Track a Codex and a Claude account side by side. Choose them in Edit Widget.")
         .supportedFamilies([.systemMedium, .systemLarge])
         .contentMarginsDisabled()
         .containerBackgroundRemovable(false)

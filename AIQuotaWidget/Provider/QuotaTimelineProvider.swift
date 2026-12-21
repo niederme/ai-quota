@@ -10,6 +10,8 @@ struct QuotaEntry: TimelineEntry {
     let enrolledServices: Set<ServiceType>
     // Keep naming and selection checks on the same registry snapshot as this entry.
     var accounts: [ConnectedAccount] = AccountRegistry.accounts()
+    /// The two-service widget's own choices, one per provider. Empty means the original connection.
+    var pairedAccounts: [ServiceType: WidgetAccount] = [:]
 
     var selectedService: ServiceType {
         configuration.account?.provider ?? configuration.service.serviceType
@@ -23,7 +25,11 @@ struct QuotaEntry: TimelineEntry {
     func displayName(for provider: ServiceType) -> String {
         let plan = provider == .codex ? codexUsage?.displayPlan : claudeUsage?.planDisplayName
         let account: ConnectedAccount?
-        if let selected = configuration.account {
+        if let selected = pairedAccounts[provider] {
+            guard let match = accounts.first(where: { $0.id == selected.id && $0.provider == provider })
+            else { return provider == .codex ? String(localized: "Codex connection unavailable") : String(localized: "Claude connection unavailable") }
+            account = match
+        } else if let selected = configuration.account {
             // An installed widget can retain an entity after its connection is removed.
             // Its label must never fall back to another connection's identity.
             guard selected.provider == provider,
@@ -96,55 +102,71 @@ private func snapshotClaudeUsage(
     return enrolledServices.contains(.claude) ? .placeholder : nil
 }
 
-private final class TimelineCompletionBox: @unchecked Sendable {
-    let completion: (Timeline<QuotaEntry>) -> Void
 
-    init(_ completion: @escaping (Timeline<QuotaEntry>) -> Void) {
-        self.completion = completion
-    }
-}
+/// Provider for the two-service widget. It keeps the original widget kind, so
+/// widgets placed before account selection existed keep showing the first accounts.
+struct PairedQuotaTimelineProvider: AppIntentTimelineProvider {
+    typealias Entry  = QuotaEntry
+    typealias Intent = MediumConfigurationAppIntent
 
-/// Static provider for the medium widget — keeps existing widget instances valid
-/// while still allowing async fetches via an internal task.
-struct StaticQuotaTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> QuotaEntry { .placeholder }
 
-    func getSnapshot(in context: Context, completion: @escaping (QuotaEntry) -> Void) {
+    func snapshot(for configuration: MediumConfigurationAppIntent, in context: Context) async -> QuotaEntry {
         let enrolledServices = SharedDefaults.loadEnrolledServices()
-        completion(QuotaEntry(
-            date: .now,
-            codexUsage: snapshotCodexUsage(
-                SharedDefaults.loadCachedUsage(),
-                configuration: nil,
-                enrolledServices: enrolledServices
-            ),
-            claudeUsage: snapshotClaudeUsage(
-                SharedDefaults.loadCachedClaudeUsage(),
-                configuration: nil,
-                enrolledServices: enrolledServices
-            ),
-            configuration: ConfigurationAppIntent(),
+        return entry(
+            for: configuration,
+            codex: snapshotCodexUsage(SharedDefaults.loadCachedUsage(), configuration: nil, enrolledServices: enrolledServices),
+            claude: snapshotClaudeUsage(SharedDefaults.loadCachedClaudeUsage(), configuration: nil, enrolledServices: enrolledServices),
             enrolledServices: enrolledServices
-        ))
+        )
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<QuotaEntry>) -> Void) {
-        let completionBox = TimelineCompletionBox(completion)
-        Task {
-            let snapshot = await loadSnapshot(forceRefresh: false)
-            let entry = QuotaEntry(
-                date: .now,
-                codexUsage: snapshot.codexUsage,
-                claudeUsage: snapshot.claudeUsage,
-                configuration: ConfigurationAppIntent(),
-                enrolledServices: SharedDefaults.loadEnrolledServices()
-            )
-            let nextRefresh = WidgetRefreshPolicy.nextTimelineDate(
-                codex: snapshot.codexUsage,
-                claude: snapshot.claudeUsage
-            )
-            completionBox.completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+    func timeline(for configuration: MediumConfigurationAppIntent, in context: Context) async -> Timeline<QuotaEntry> {
+        let snapshot = await loadSnapshot(forceRefresh: false)
+        let entry = entry(
+            for: configuration,
+            codex: snapshot.codexUsage,
+            claude: snapshot.claudeUsage,
+            enrolledServices: SharedDefaults.loadEnrolledServices()
+        )
+        let nextRefresh = WidgetRefreshPolicy.nextTimelineDate(codex: entry.codexUsage, claude: entry.claudeUsage)
+        return Timeline(entries: [entry], policy: .after(nextRefresh))
+    }
+
+    /// A chosen account shows its own reading. Only the original connection may
+    /// fall back to the shared primary reading, so one account never borrows another's numbers.
+    private func entry(
+        for configuration: MediumConfigurationAppIntent,
+        codex primaryCodex: CodexUsage?,
+        claude primaryClaude: ClaudeUsage?,
+        enrolledServices: Set<ServiceType>
+    ) -> QuotaEntry {
+        let accounts = AccountRegistry.accounts()
+        var paired: [ServiceType: WidgetAccount] = [:]
+        var enrolled = enrolledServices
+        var codex = primaryCodex
+        var claude = primaryClaude
+        if let choice = configuration.codexAccount, choice.provider == .codex {
+            paired[.codex] = choice
+            enrolled.insert(.codex)
+            let isOriginal = accounts.first { $0.id == choice.id }?.connectionKind == .legacyPrimary
+            codex = SharedDefaults.loadCachedUsage(forAccountID: choice.id) ?? (isOriginal ? primaryCodex : nil)
         }
+        if let choice = configuration.claudeAccount, choice.provider == .claude {
+            paired[.claude] = choice
+            enrolled.insert(.claude)
+            let isOriginal = accounts.first { $0.id == choice.id }?.connectionKind == .legacyPrimary
+            claude = SharedDefaults.loadCachedClaudeUsage(forAccountID: choice.id) ?? (isOriginal ? primaryClaude : nil)
+        }
+        return QuotaEntry(
+            date: .now,
+            codexUsage: codex,
+            claudeUsage: claude,
+            configuration: ConfigurationAppIntent(),
+            enrolledServices: enrolled,
+            accounts: accounts,
+            pairedAccounts: paired
+        )
     }
 }
 

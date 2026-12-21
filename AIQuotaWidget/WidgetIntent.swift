@@ -72,7 +72,26 @@ struct ConfigurationAppIntent: WidgetConfigurationIntent {
     var account: WidgetAccount?
 }
 
+/// Lists one provider's accounts for the two-service widget's pickers.
+struct CodexWidgetAccountOptions: DynamicOptionsProvider {
+    func results() async throws -> [WidgetAccount] {
+        try await WidgetAccountQuery().suggestedEntities().filter { $0.provider == .codex }
+    }
+}
+
+struct ClaudeWidgetAccountOptions: DynamicOptionsProvider {
+    func results() async throws -> [WidgetAccount] {
+        try await WidgetAccountQuery().suggestedEntities().filter { $0.provider == .claude }
+    }
+}
+
 struct MediumConfigurationAppIntent: WidgetConfigurationIntent {
     nonisolated(unsafe) static var title: LocalizedStringResource = "AIQuota"
-    nonisolated(unsafe) static var description = IntentDescription("Shows both Codex and Claude Code usage.")
+    nonisolated(unsafe) static var description = IntentDescription("Choose which Codex and Claude accounts to show. Leave one empty to show your first account.")
+
+    @Parameter(title: "Codex account", optionsProvider: CodexWidgetAccountOptions())
+    var codexAccount: WidgetAccount?
+
+    @Parameter(title: "Claude account", optionsProvider: ClaudeWidgetAccountOptions())
+    var claudeAccount: WidgetAccount?
 }
