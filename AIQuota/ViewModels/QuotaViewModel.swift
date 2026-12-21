@@ -1985,6 +1985,13 @@ final class AdditionalAccountSession: Identifiable {
             if let claudeCoordinator { adoptState(await claudeCoordinator.state) }
             issue = previousIssue
             issueError = previousIssueError
+        } catch is AuthCoordinatorError {
+            // The account is already signing in, restoring or signing out, so
+            // this request was a repeat. That is not a failure to show.
+            if let codexCoordinator { adoptState(await codexCoordinator.state) }
+            if let claudeCoordinator { adoptState(await claudeCoordinator.state) }
+            issue = previousIssue
+            issueError = previousIssueError
         } catch {
             if let codexCoordinator { adoptState(await codexCoordinator.state) }
             if let claudeCoordinator { adoptState(await claudeCoordinator.state) }
