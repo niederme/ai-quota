@@ -81,6 +81,21 @@ private struct TunedLockScreenDial: View {
     let date: Date
     private var reading: QuotaReading? { account.value.reading }
     private var single: Bool { reading?.windows.count == 1 || reading?.budgetOnly != nil }
+    private var modelSegment: ClaudeModelLimit.RingSegment? {
+        account.value.needsApp ? nil : reading?.modelRingSegment
+    }
+    /// The logo steps down a little to clear the model track.
+    private var logoScale: CGFloat { modelSegment == nil ? 1 : 0.85 }
+    private func modelTrack(_ segment: ClaudeModelLimit.RingSegment, width: CGFloat) -> some View {
+        let cap = 0.75 * segment.cap
+        return ZStack {
+            Circle().trim(from: 0, to: 0.75 * segment.share)
+                .stroke(.primary.opacity(0.6), style: StrokeStyle(lineWidth: width, lineCap: .butt))
+            Circle().trim(from: max(0, cap - 0.006), to: min(0.75, cap + 0.006))
+                .stroke(.primary.opacity(0.6), style: StrokeStyle(lineWidth: width * 2, lineCap: .butt))
+                .padding(width / 2)
+        }.rotationEffect(.degrees(135))
+    }
     var body: some View {
         GeometryReader { geometry in
             let size = min(geometry.size.width, geometry.size.height)
@@ -89,6 +104,12 @@ private struct TunedLockScreenDial: View {
                     .padding(size * (single ? 0.095 : 0.09))
                 if let secondary = reading?.secondaryWindow {
                     ring(secondary, width: size * 0.12, opacity: 0.6).padding(size * 0.21 + 1)
+                    if let segment = modelSegment {
+                        // The model-only limit ("Fable"): a thin track just inside the
+                        // 7d ring in that ring's tone, with a tick at the model's cap.
+                        modelTrack(segment, width: size * 0.03)
+                            .padding(size * (0.21 + 0.06 + 0.018 + 0.015) + 1)
+                    }
                 }
                 if account.value.needsApp {
                     Image(systemName: "exclamationmark").font(.system(size: size * 0.3, weight: .bold))
@@ -96,7 +117,7 @@ private struct TunedLockScreenDial: View {
                     Text("Demo").font(.system(size: size * 0.16, weight: .semibold))
                 } else {
                     Image(account.value.service.logo, bundle: Bundle(for: ResourceAnchor.self)).renderingMode(.template).resizable().scaledToFit()
-                        .frame(width: size * 0.324 * 0.8, height: size * 0.324 * 0.8)
+                        .frame(width: size * 0.324 * 0.8 * logoScale, height: size * 0.324 * 0.8 * logoScale)
                 }
             }
             .frame(width: size, height: size).frame(maxWidth: .infinity, maxHeight: .infinity)
