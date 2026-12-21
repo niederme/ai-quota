@@ -266,5 +266,16 @@
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "Déclaration d’accessibilité d’AIQuota, l’app de suivi de l’utilisation de Claude et Codex pour iPhone, iPad et Mac.",
   "$10.44": "10,44 $",
   "$150.90": "150,90 $",
-  "61%": "61 %"
+  "61%": "61 %",
+  "Get AIQuota 2.1": "Obtenez AIQuota 2.1",
+  "AIQuota 2.1": "AIQuota 2.1",
+  "Or <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">download 2.1 directly for Mac</a>.": "Ou <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">téléchargez la 2.1 directement pour Mac</a>.",
+  "AIQuota in the Mac menu bar, with Codex and Claude cards showing usage, reset times and a year of Codex history.": "AIQuota dans la barre des menus du Mac, avec des cartes Codex et Claude qui affichent l’utilisation, les heures de réinitialisation et un an d’historique Codex.",
+  "AIQuota 2.1 · <a href=\"releases/\">New: Claude’s Fable weekly limit</a>": "AIQuota 2.1 · <a href=\"releases/\">Nouveau : la limite hebdomadaire Fable de Claude</a>",
+  "Features": "Fonctionnalités",
+  "Claude’s Fable weekly limit, and new Mac widgets.": "La limite hebdomadaire Fable de Claude et de nouveaux widgets pour Mac.",
+  "<strong>Fable weekly limit.</strong> Claude’s Fable-only weekly limit shows inside the 7d ring on cards, widgets and the Lock Screen, with an alert as you get close.": "<strong>Limite hebdomadaire Fable.</strong> La limite hebdomadaire de Claude réservée à Fable s’affiche dans l’anneau 7d sur les cartes, les widgets et l’écran verrouillé, avec une alerte lorsque vous vous en approchez.",
+  "<strong>Accounts widgets for Mac.</strong> Follow up to four accounts on your desktop, and choose which accounts the two-service widget shows.": "<strong>Widgets Comptes pour Mac.</strong> Suivez jusqu’à quatre comptes sur votre bureau et choisissez les comptes affichés par le widget à deux services.",
+  "<strong>Claude credits on Mac.</strong> Credits used this month appear on the Claude card.": "<strong>Crédits Claude sur Mac.</strong> Les crédits utilisés ce mois-ci apparaissent sur la carte Claude.",
+  "<strong>Sign-in fixes on Mac.</strong> Sign-in no longer stalls when a ChatGPT or Claude web app is in your Dock.": "<strong>Corrections de la connexion sur Mac.</strong> La connexion ne reste plus bloquée lorsqu’une app web ChatGPT ou Claude se trouve dans votre Dock."
 }

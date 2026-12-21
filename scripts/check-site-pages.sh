@@ -137,7 +137,7 @@ check_contains "/faq/" "<link rel=\"canonical\" href=\"https://aiquota.app/faq/\
 check_contains "/terms/" "<h1 class=\"policy-title\">Terms of Service</h1>"
 check_contains "/accessibility/" "<h1 class=\"policy-title\">Accessibility</h1>"
 check_release_page_matches_github
-check_contains "/releases/" "download 2.0 directly for Mac</a>."
+check_contains "/releases/" "download 2.1 directly for Mac</a>."
 check_status "/assets/aiquota-2.0-mac.webp"
 
 check_status "/site.css"
@@ -161,7 +161,7 @@ fi
 
 check_contains "/robots.txt" "Sitemap: https://aiquota.app/sitemap.xml"
 check_contains "/llms.txt" "# AIQuota"
-check_contains "/llms.txt" "AIQuota is a native macOS menu bar app for monitoring OpenAI Codex and Claude Code usage quotas."
+check_contains "/llms.txt" "AIQuota is a native app for Mac, iPhone, and iPad for monitoring OpenAI Codex and Claude Code usage quotas."
 check_contains "/llms.txt" "[Latest Download](https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip)"
 check_contains "/sitemap.xml" "<loc>https://aiquota.app/</loc>"
 check_contains "/sitemap.xml" "<loc>https://aiquota.app/releases/</loc>"

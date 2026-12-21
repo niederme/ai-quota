@@ -65,6 +65,14 @@ and removes them. One account per service is the widget default, chosen with
 Drag cards on the overview to reorder them. Removing an account clears only its
 local connection and saved usage.
 
+## Claude's Fable-only weekly limit
+
+Version 2.1 reads Claude's Fable-only weekly limit when the usage response
+reports one alongside the five-hour and seven-day windows. Cards, Home Screen
+widgets and Lock Screen widgets draw it as a thin track inside the seven-day
+ring with a tick at its cap. When Fable is the closest limit, the readout and
+caption name it. The Fable alert follows the seven-day alert setting.
+
 Notifications are configured per account, with one editable usage threshold
 (90% by default) and a reset reminder that can be off, near the limit, or
 every reset. The Mac app shares the same

@@ -265,5 +265,16 @@
   "If you run into an accessibility issue or need help using AIQuota, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "손쉬운 사용 문제가 있거나 AIQuota 사용에 도움이 필요하면 <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>로 이메일을 보내 주세요.",
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "iPhone, iPad, Mac에서 Claude와 Codex 사용량을 추적하는 앱 AIQuota의 손쉬운 사용 방침.",
   "$10.44": "US$10.44",
-  "$150.90": "US$150.90"
+  "$150.90": "US$150.90",
+  "Get AIQuota 2.1": "AIQuota 2.1 받기",
+  "AIQuota 2.1": "AIQuota 2.1",
+  "Or <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">download 2.1 directly for Mac</a>.": "또는 <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">Mac용 2.1을 직접 다운로드</a>하세요.",
+  "AIQuota in the Mac menu bar, with Codex and Claude cards showing usage, reset times and a year of Codex history.": "Mac 메뉴 막대의 AIQuota. Codex와 Claude 카드에 사용량, 초기화 시간, 1년간의 Codex 기록이 표시되어 있습니다.",
+  "AIQuota 2.1 · <a href=\"releases/\">New: Claude’s Fable weekly limit</a>": "AIQuota 2.1 · <a href=\"releases/\">새 기능: Claude의 Fable 주간 한도</a>",
+  "Features": "기능",
+  "Claude’s Fable weekly limit, and new Mac widgets.": "Claude의 Fable 주간 한도와 새로운 Mac 위젯.",
+  "<strong>Fable weekly limit.</strong> Claude’s Fable-only weekly limit shows inside the 7d ring on cards, widgets and the Lock Screen, with an alert as you get close.": "<strong>Fable 주간 한도.</strong> Claude의 Fable 전용 주간 한도가 카드, 위젯, 잠금 화면의 7d 링 안쪽에 표시되며, 한도에 가까워지면 알려드려요.",
+  "<strong>Accounts widgets for Mac.</strong> Follow up to four accounts on your desktop, and choose which accounts the two-service widget shows.": "<strong>Mac용 계정 위젯.</strong> 데스크탑에서 최대 4개의 계정을 확인하고, 두 서비스 위젯에 표시할 계정을 선택할 수 있어요.",
+  "<strong>Claude credits on Mac.</strong> Credits used this month appear on the Claude card.": "<strong>Mac의 Claude 크레딧.</strong> 이번 달에 사용한 크레딧이 Claude 카드에 표시돼요.",
+  "<strong>Sign-in fixes on Mac.</strong> Sign-in no longer stalls when a ChatGPT or Claude web app is in your Dock.": "<strong>Mac 로그인 수정.</strong> Dock에 ChatGPT 또는 Claude 웹 앱이 있을 때 로그인이 더 이상 멈추지 않아요."
 }

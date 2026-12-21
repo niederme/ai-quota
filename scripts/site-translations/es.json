@@ -265,5 +265,16 @@
   "If you run into an accessibility issue or need help using AIQuota, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "Si encuentras un problema de accesibilidad o necesitas ayuda para usar AIQuota, escribe a <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.",
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "Declaración de accesibilidad de AIQuota, la app para seguir el uso de Claude y Codex en el iPhone, el iPad y el Mac.",
   "$10.44": "10,44 US$",
-  "$150.90": "150,90 US$"
+  "$150.90": "150,90 US$",
+  "Get AIQuota 2.1": "Consigue AIQuota 2.1",
+  "AIQuota 2.1": "AIQuota 2.1",
+  "Or <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">download 2.1 directly for Mac</a>.": "O <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">descarga la 2.1 directamente para Mac</a>.",
+  "AIQuota in the Mac menu bar, with Codex and Claude cards showing usage, reset times and a year of Codex history.": "AIQuota en la barra de menús del Mac, con tarjetas de Codex y Claude que muestran el uso, las horas de reinicio y un año de historial de Codex.",
+  "AIQuota 2.1 · <a href=\"releases/\">New: Claude’s Fable weekly limit</a>": "AIQuota 2.1 · <a href=\"releases/\">Nuevo: el límite semanal de Fable de Claude</a>",
+  "Features": "Funciones",
+  "Claude’s Fable weekly limit, and new Mac widgets.": "El límite semanal de Fable de Claude y nuevos widgets para Mac.",
+  "<strong>Fable weekly limit.</strong> Claude’s Fable-only weekly limit shows inside the 7d ring on cards, widgets and the Lock Screen, with an alert as you get close.": "<strong>Límite semanal de Fable.</strong> El límite semanal de Claude solo para Fable aparece dentro del anillo 7d en las tarjetas, los widgets y la pantalla de bloqueo, con un aviso cuando te acercas.",
+  "<strong>Accounts widgets for Mac.</strong> Follow up to four accounts on your desktop, and choose which accounts the two-service widget shows.": "<strong>Widgets Cuentas para Mac.</strong> Sigue hasta cuatro cuentas en el escritorio y elige qué cuentas muestra el widget de dos servicios.",
+  "<strong>Claude credits on Mac.</strong> Credits used this month appear on the Claude card.": "<strong>Créditos de Claude en el Mac.</strong> Los créditos usados este mes aparecen en la tarjeta de Claude.",
+  "<strong>Sign-in fixes on Mac.</strong> Sign-in no longer stalls when a ChatGPT or Claude web app is in your Dock.": "<strong>Correcciones del inicio de sesión en el Mac.</strong> El inicio de sesión ya no se queda bloqueado si tienes una app web de ChatGPT o Claude en el Dock."
 }
