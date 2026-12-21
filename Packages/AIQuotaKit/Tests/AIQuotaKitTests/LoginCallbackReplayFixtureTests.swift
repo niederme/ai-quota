@@ -296,10 +296,37 @@ final class LoginCallbackReplayFixtureTests: XCTestCase {
         XCTAssertEqual(posts.first.flatMap { String(data: $0.body, encoding: .utf8) }, Self.formBody)
     }
 
+    /// On a system that can name navigations, an action it leaves unnamed is
+    /// not replayed even when no replay is under way: there would be no way
+    /// to recognise the replacement as ours.
+    func testAnUnnamedActionIsNeverReplayedEvenWithNothingPending() async throws {
+        guard #available(macOS 27.0, *) else { throw XCTSkip("the system cannot name navigations here") }
+        let server = try makeServer()
+        defer { server.stop() }
+        let replayer = LoginCallbackReplayer(rule: rule(port: server.port))
+        XCTAssertTrue(replayer.canIdentifyNavigations)
+        replayer.navigationIdentity = { _ in nil }   // the system names nothing
+        let driver = Driver(replayer: replayer)
+        let webView = makeWebView(driver)
+
+        try await signIn(webView, driver, port: server.port)
+        try await wait("the callback page") { driver.finishedPaths.contains("/callback") }
+        try await settle()
+
+        XCTAssertEqual(driver.replays, 0)
+        XCTAssertFalse(replayer.hasPendingReplay(in: webView))
+        let posts = server.requests("POST", "/callback")
+        XCTAssertEqual(posts.count, 1, "the page's own post, and nothing else")
+        XCTAssertEqual(posts.first.flatMap { String(data: $0.body, encoding: .utf8) }, Self.formBody)
+    }
+
     /// A page that posts two forms with different codes, one right after the
-    /// other. Which of them the web view goes on to load is the system's
-    /// choice and varies with timing; what must hold either way is that no
-    /// code is sent twice and that only one callback lands.
+    /// other. The guarantee here is the narrower one: each submission reaches
+    /// the server at most once, so no code is ever sent twice. It is not that
+    /// only one of the two arrives. A page that submits twice can have both
+    /// reach the server with or without this window's help, depending on how
+    /// far the first had got when the second replaced it; which of them the
+    /// web view goes on to show is likewise the system's choice.
     func testTwoPostsWithDifferentCodesAreEachSentAtMostOnce() async throws {
         guard #available(macOS 27.0, *) else { throw XCTSkip("the system cannot name navigations here") }
         let server = try makeServer()
@@ -313,6 +340,7 @@ final class LoginCallbackReplayFixtureTests: XCTestCase {
 
         let bodies = server.requests("POST", "/callback").compactMap { String(data: $0.body, encoding: .utf8) }
         XCTAssertFalse(bodies.isEmpty)
+        XCTAssertLessThanOrEqual(bodies.count, 2, "never more arrivals than submissions")
         XCTAssertLessThanOrEqual(bodies.filter { $0 == "code=first" }.count, 1)
         XCTAssertLessThanOrEqual(bodies.filter { $0 == "code=second" }.count, 1)
         XCTAssertEqual(driver.finishedPaths.filter { $0 == "/callback" }.count, 1)

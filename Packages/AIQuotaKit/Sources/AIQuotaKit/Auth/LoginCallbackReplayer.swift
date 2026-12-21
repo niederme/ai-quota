@@ -27,6 +27,13 @@ final class LoginCallbackReplayer {
         return false
     }()
 
+    /// The navigation the system says an action belongs to, if it says.
+    /// Only tests replace it, to stand in for an action the system leaves unnamed.
+    var navigationIdentity: (WKNavigationAction) -> AnyObject? = { action in
+        if #available(macOS 27.0, *) { return action.mainFrameNavigation }
+        return nil
+    }
+
     init(rule: LoginCallbackReplayRule) { self.rule = rule }
 
     /// Returns `.cancel` when the request has been loaded again here, and
@@ -37,15 +44,13 @@ final class LoginCallbackReplayer {
         guard navigationAction.targetFrame?.isMainFrame == true else { return .allow }
         let view = ObjectIdentifier(webView)
         let request = navigationAction.request
-        var actionNavigation: AnyObject?
-        if canIdentifyNavigations, #available(macOS 27.0, *) { actionNavigation = navigationAction.mainFrameNavigation }
-        if rule.needsIdentifiableReplay {
-            // Where the system cannot name navigations, nothing is replayed.
-            guard canIdentifyNavigations else { return .allow }
-            // While a replay is under way, an action the system does not name
-            // is never matched by what it asks for: it goes ahead untouched.
-            if actionNavigation == nil, replayGuard.hasPendingReplay(for: view) { return .allow }
-        }
+        let actionNavigation = canIdentifyNavigations ? navigationIdentity(navigationAction) : nil
+        // Where the replay must be identifiable, an action the system does
+        // not name goes ahead untouched, whether or not a replay is under
+        // way: it is neither replayed nor matched by what it asks for. That
+        // covers systems that cannot name navigations at all, and any single
+        // action a newer system leaves unnamed.
+        if rule.needsIdentifiableReplay, actionNavigation == nil { return .allow }
         let eligible = rule.isEligible(url: request.url, isMainFrame: true,
                                        currentHost: replayGuard.committedHost(for: view),
                                        attemptActive: attemptActive) && rule.accepts(request)
