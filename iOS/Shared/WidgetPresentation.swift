@@ -191,11 +191,15 @@ struct AccountWidgetDial: View {
               limit.utilization > (reading?.shortTerm?.usedPercent ?? 0) || !curvedCaption else { return nil }
         return limit
     }
-    /// The thin model track inside the 7d ring. Only dials large enough to show
-    /// their readings draw it; smaller ones change colour instead.
+    /// The thin model track inside the 7d ring, on every two-ring dial.
     private var modelSegment: ClaudeModelLimit.RingSegment? {
-        guard two, readings, !curvedCaption, !account.value.needsApp else { return nil }
+        guard two, !account.value.needsApp else { return nil }
         return reading?.modelRingSegment
+    }
+    /// Small dials (Lock Screen, compact Home tiles) draw the track a little
+    /// heavier so it survives at 56pt: about 1.7pt with a 1pt gap.
+    private var modelTrackMetrics: (width: CGFloat, gap: CGFloat) {
+        readings ? (0.0185, 0.014) : (0.03, 0.018)
     }
     /// Curved Lock Screen label: window key, then its reset ("31D NOV 30",
     /// "5H 3:40P"). No percentage: the ring already shows usage.
@@ -271,7 +275,8 @@ struct AccountWidgetDial: View {
         .accessibilityLabel(account.accessibility(at: date))
     }
     @ViewBuilder private var glyph: some View {
-        let glyphSize = size * (readings ? 0.145 : curvedCaption ? curvedGlyph : 0.30)
+        // Inside the shrunken curved-label rings the logo steps down to clear the model track.
+        let glyphSize = size * (readings ? 0.145 : curvedCaption ? curvedGlyph * (modelSegment == nil ? 1 : 0.85) : 0.30)
         if account.value.needsApp {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: glyphSize))
         } else if reading?.metadata?.plan == "Demo" {
@@ -290,15 +295,18 @@ struct AccountWidgetDial: View {
     private static let modelReadoutWidth: CGFloat = 0.52
     /// The model-only limit: a thin track just inside the 7d ring, in that ring's
     /// tone, with a tick where the model's cap sits. Mirrors the app's card dial
-    /// (2pt track, 1.5pt gap, 4pt tick on a 108pt dial).
+    /// (2pt track, 1.5pt gap, 4pt tick on a 108pt dial); small dials go heavier.
     private func modelTrack(_ segment: ClaudeModelLimit.RingSegment) -> some View {
-        let width = size * 0.0185
-        let radius = rings.inner - rings.stroke / 2 - 0.014 - 0.0185 / 2
+        let metrics = modelTrackMetrics
+        let width = size * metrics.width
+        let radius = rings.inner - rings.stroke / 2 - metrics.gap - metrics.width / 2
         let cap = 0.75 * segment.cap
+        // Half the tick's width along the track; wider on small dials.
+        let tick = readings ? 0.005 : 0.008
         return ZStack {
             Circle().trim(from: 0, to: 0.75 * segment.share)
                 .stroke(ink, style: StrokeStyle(lineWidth: width, lineCap: .butt))
-            Circle().trim(from: max(0, cap - 0.005), to: min(0.75, cap + 0.005))
+            Circle().trim(from: max(0, cap - tick), to: min(0.75, cap + tick))
                 .stroke(ink, style: StrokeStyle(lineWidth: width * 2, lineCap: .butt))
                 // Grow inward from the track's outer edge, clear of the 7d ring.
                 .padding(width / 2)
