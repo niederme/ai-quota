@@ -36,7 +36,7 @@ final class LoginCallbackFormBodyTests: XCTestCase {
 
         let caught = try XCTUnwrap(request)
         XCTAssertEqual(caught.url?.path, "/api/auth/apple/callback")
-        XCTAssertTrue(LoginCallbackReplayRule.carriesItsBody(caught),
+        XCTAssertTrue(LoginCallbackReplayRule.claude.accepts(caught),
                       "the system did not hand over the posted form, so this callback would not be replayed here")
         let body = try XCTUnwrap(caught.httpBody.flatMap { String(data: $0, encoding: .utf8) })
         XCTAssertEqual(body, "code=abc&state=xyz")

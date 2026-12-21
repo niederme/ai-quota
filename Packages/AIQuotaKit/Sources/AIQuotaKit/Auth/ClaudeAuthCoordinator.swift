@@ -1301,10 +1301,13 @@ private final class CoordLoginWindowController: NSObject {
     private var window: NSWindow?
     private var webView: WKWebView?
     private let popups = LoginPopupWindows()
-    private let callbackReplay = LoginCallbackReplayGuard()
+    private let callbackReplay = LoginCallbackReplayer(rule: .claude)
+    private let retryPrompt = LoginRetryPrompt()
+    /// Ends the sign-in once, and drops results from before a "Try again".
+    private let signIn = LoginAttemptGate()
+    private var hasCompleted: Bool { signIn.isOver }
     private var cookieObserver: CoordCookieObserver?
     private var pollTimer: Timer?
-    private var hasCompleted = false
     private var selfRetain: CoordLoginWindowController?  // keeps self alive until continuation resumes
     private let onComplete: (Result<(orgId: String, cookies: [HTTPCookie]), Error>) -> Void
     private let accountStorageID: UUID?
@@ -1323,14 +1326,9 @@ private final class CoordLoginWindowController: NSObject {
         webView.uiDelegate = self
         self.webView = webView
         popups.onTearDown = { [weak self] popup in
-            self?.callbackReplay.reset(for: ObjectIdentifier(popup))
+            self?.callbackReplay.reset(for: popup)
         }
-
-        let observer = CoordCookieObserver { [weak self] orgId, cookies in
-            Task { @MainActor [weak self] in self?.complete(orgId: orgId, cookies: cookies) }
-        }
-        config.websiteDataStore.httpCookieStore.add(observer)
-        self.cookieObserver = observer
+        watchCookies(in: config.websiteDataStore.httpCookieStore)
 
         let win = NSWindow(contentRect: .init(x: 0, y: 0, width: 520, height: 680),
                            styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -1348,6 +1346,19 @@ private final class CoordLoginWindowController: NSObject {
         win.alphaValue = 0
     }
 
+    /// Watches the store for the session cookie on behalf of the current
+    /// attempt. An earlier attempt's watcher is taken off the store, and
+    /// anything it still reports is dropped by its token.
+    private func watchCookies(in store: WKHTTPCookieStore) {
+        if let previous = cookieObserver { store.remove(previous) }
+        let attempt = signIn.token
+        let observer = CoordCookieObserver { [weak self] orgId, cookies in
+            Task { @MainActor [weak self] in self?.complete(orgId: orgId, cookies: cookies, attempt: attempt) }
+        }
+        store.add(observer)
+        cookieObserver = observer
+    }
+
     private func startPolling() {
         guard pollTimer == nil else { return }
         pollTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
@@ -1359,22 +1370,25 @@ private final class CoordLoginWindowController: NSObject {
 
     private func pollCookies() {
         guard !hasCompleted, let wv = webView else { stopPolling(); return }
+        let attempt = signIn.token
         wv.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] cookies in
-            guard let self, !self.hasCompleted else { return }
+            guard let self, self.signIn.accepts(attempt) else { return }
             let claudeCookies = cookies.filter { $0.domain.contains("claude.ai") }
             Task { [weak self] in
                 guard let orgId = await ClaudeAuthCoordinator.resolveOrgId(from: claudeCookies) else { return }
                 await MainActor.run { [weak self] in
-                    self?.complete(orgId: orgId, cookies: claudeCookies)
+                    self?.complete(orgId: orgId, cookies: claudeCookies, attempt: attempt)
                 }
             }
         }
     }
 
-    private func complete(orgId: String, cookies: [HTTPCookie]) {
-        guard !hasCompleted else { return }
-        hasCompleted = true
+    /// `attempt` is the token the work that found the session started with;
+    /// a session found by work from before a "Try again" is not reported.
+    private func complete(orgId: String, cookies: [HTTPCookie], attempt: Int) {
+        guard signIn.accepts(attempt), signIn.finish() else { return }
         stopPolling()
+        retryPrompt.dismiss()
         closePopupWindows()
         callbackReplay.resetAll()
         window?.close()
@@ -1385,9 +1399,9 @@ private final class CoordLoginWindowController: NSObject {
     }
 
     private func fail(with error: Error) {
-        guard !hasCompleted else { return }
-        hasCompleted = true
+        guard signIn.finish() else { return }
         stopPolling()
+        retryPrompt.dismiss()
         closePopupWindows()
         callbackReplay.resetAll()
         window?.close()
@@ -1410,19 +1424,31 @@ private final class CoordLoginWindowController: NSObject {
     }
 
     /// The replayed callback did not load, so the sign-in has stopped where
-    /// it is. Offers to start it again from the sign-in page.
+    /// it is. "Try again" starts it over from the sign-in page in this
+    /// window; "Cancel" ends the sign-in, as closing the window does.
     fileprivate func offerToStartAgain() {
-        guard !hasCompleted, let window, window.isVisible, window.attachedSheet == nil else { return }
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Couldn’t finish sign-in", bundle: .module)
-        alert.addButton(withTitle: String(localized: "Try again", bundle: .module))
-        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self, !self.hasCompleted, let webView = self.webView else { return }
-            self.closePopupWindows()
-            self.callbackReplay.resetAll()
-            webView.load(URLRequest(url: URL(string: "https://claude.ai/login")!))
+        guard !hasCompleted, let window, window.isVisible else { return }
+        retryPrompt.show(on: window) { [weak self] choice in
+            guard let self, !self.hasCompleted else { return }
+            switch choice {
+            case .tryAgain: self.startOver()
+            case .cancel: self.fail(with: NetworkError.notAuthenticated)
+            }
         }
+    }
+
+    /// Starts the sign-in again in the same window. Cookie checks and page
+    /// lookups already under way belong to the attempt that failed and are
+    /// dropped; a fresh watcher picks up the session if this attempt, or a
+    /// popup sharing the store, produces one.
+    private func startOver() {
+        guard !hasCompleted, let webView else { return }
+        signIn.startOver()
+        stopPolling()
+        closePopupWindows()
+        callbackReplay.resetAll()
+        watchCookies(in: webView.configuration.websiteDataStore.httpCookieStore)
+        webView.load(URLRequest(url: URL(string: "https://claude.ai/login")!))
     }
 }
 
@@ -1437,37 +1463,20 @@ extension CoordLoginWindowController: WKNavigationDelegate {
         // A request for a new window belongs to its popup, never to this view.
         guard navigationAction.targetFrame?.isMainFrame == true else { return .allow }
         guard belongsToSignIn(webView) else { return .cancel }
-        let view = ObjectIdentifier(webView)
-        let request = navigationAction.request
-        var actionNavigation: AnyObject?
-        if #available(macOS 27.0, *) { actionNavigation = navigationAction.mainFrameNavigation }
-        // The callback is a form post: without its body there is nothing
-        // worth loading again, so that request is left exactly as it was.
-        let eligible = LoginCallbackReplayRule.claude.isEligible(
-            url: request.url, isMainFrame: true, currentHost: callbackReplay.committedHost(for: view),
-            attemptActive: !hasCompleted) && LoginCallbackReplayRule.carriesItsBody(request)
-        let fingerprint = LoginCallbackReplayFingerprint(request: request)
-        guard callbackReplay.verdict(for: view, fingerprint: fingerprint,
-                                     actionNavigation: actionNavigation, eligible: eligible) == .replay,
-              let fingerprint else { return .allow }
-        // Without a navigation to track there is nothing to recognise later,
-        // so the original request goes ahead as it would have.
-        guard let replayed = webView.load(request) else { return .allow }
-        callbackReplay.didStartReplay(for: view, navigation: replayed, fingerprint: fingerprint)
+        let policy = callbackReplay.policy(for: navigationAction, in: webView, attemptActive: !hasCompleted)
         // Never log the request itself: it carries the sign-in code.
-        logger.notice("[ClaudeLogin] loading the sign-in callback in this window")
-        return .cancel
+        if policy == .cancel { logger.notice("[ClaudeLogin] loading the sign-in callback in this window") }
+        return policy
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard belongsToSignIn(webView) else { return }
-        callbackReplay.navigationStarted(for: ObjectIdentifier(webView), navigation: navigation)
+        callbackReplay.didStart(navigation, in: webView)
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard belongsToSignIn(webView) else { return }
-        // The replay stays tracked: a committed page can still fail to finish.
-        callbackReplay.didCommit(for: ObjectIdentifier(webView), navigation: navigation, host: webView.url?.host)
+        callbackReplay.didCommit(navigation, in: webView)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -1482,21 +1491,17 @@ extension CoordLoginWindowController: WKNavigationDelegate {
     /// page's own to show, as before.
     private func noteFailedNavigation(_ navigation: WKNavigation?, in webView: WKWebView, error: Error) {
         guard belongsToSignIn(webView) else { return }
-        let view = ObjectIdentifier(webView)
-        // Another navigation has taken over if one was seen starting, or if
-        // the web view is still loading after this one has ended.
-        let overtaken = callbackReplay.isOvertaken(for: view) || webView.isLoading
-        let wasReplay = callbackReplay.navigationEnded(for: view, navigation: navigation)
-        guard wasReplay else { return }
+        let outcome = callbackReplay.didFail(navigation, in: webView, error: error)
+        guard outcome.wasReplay else { return }
         let failure = error as NSError
-        logger.notice("[ClaudeLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public) overtaken=\(overtaken, privacy: .public)")
-        guard LoginCallbackReplayFailure.needsRetry(isTrackedReplay: wasReplay, error: error, overtaken: overtaken) else { return }
+        logger.notice("[ClaudeLogin] sign-in callback load failed domain=\(failure.domain, privacy: .public) code=\(failure.code, privacy: .public) overtaken=\(outcome.overtaken, privacy: .public)")
+        guard outcome.needsRetry else { return }
         offerToStartAgain()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard belongsToSignIn(webView) else { return }
-        callbackReplay.navigationEnded(for: ObjectIdentifier(webView), navigation: navigation)
+        callbackReplay.didFinish(navigation, in: webView)
         // Reveal the window the first time the page finishes loading.
         if let win = window, win.alphaValue == 0 {
             win.makeKeyAndOrderFront(nil)
@@ -1516,13 +1521,14 @@ extension CoordLoginWindowController: WKNavigationDelegate {
               !hasCompleted
         else { return }
 
+        let attempt = signIn.token
         ClaudeAuthCoordinator.detectOrgIdInPage(webView: webView) { [weak self, weak webView] orgId in
-            guard let self, !self.hasCompleted else { return }
+            guard let self, self.signIn.accepts(attempt) else { return }
             guard let orgId, let webView else { return }
             webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] cookies in
                 let claudeCookies = cookies.filter { $0.domain.contains("claude.ai") }
                 Task { @MainActor [weak self] in
-                    self?.complete(orgId: orgId, cookies: claudeCookies)
+                    self?.complete(orgId: orgId, cookies: claudeCookies, attempt: attempt)
                 }
             }
         }
