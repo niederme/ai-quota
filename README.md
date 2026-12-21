@@ -73,7 +73,9 @@ use of credentials cached from that Keychain item. Existing file-based credentia
 and web sessions are unaffected. This setting does not change iPhone/iPad sign-in.
 
 Desktop widgets include small single-service gauges, medium single-service or
-paired layouts, and a large two-service overview. The Accounts widgets show
+paired layouts, and a large two-service overview. The paired and large widgets
+let you choose which Codex and which Claude account they show in Edit Widget;
+left empty, they show your first account of each. The Accounts widgets show
 up to four accounts you choose in Edit Widget (medium and large), or two
 accounts with their reset times (large). If a widget stays stale after
 an update, removing and re-adding it can clear its cached state.
