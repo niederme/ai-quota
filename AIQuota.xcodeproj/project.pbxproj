@@ -901,6 +901,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 32BF432C6F21647FFE372D58 /* Build configuration list for PBXNativeTarget "AIQuota" */;
 			buildPhases = (
+				1A1E840C6EF5EAF5819F9776 /* Copy local Firebase configuration */,
 				AEE023DFD7EC2C6153008C62 /* Sources */,
 				906B2306FDF27E3FE30B791C /* Resources */,
 				DD66FB466AD2525FA8FE8DAE /* Frameworks */,
@@ -1024,6 +1025,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = BBE75612FED321B63C81BF27 /* Build configuration list for PBXNativeTarget "AIQuotaStore" */;
 			buildPhases = (
+				250581ACAE52D0D2C0FABA7C /* Copy local Firebase configuration */,
 				A3863D1B69B89798C715FD82 /* Sources */,
 				255665685D706014E15B0F2E /* Resources */,
 				3DD90B5ACC77B85E6C058389 /* Frameworks */,
@@ -1258,6 +1260,50 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		1A1E840C6EF5EAF5819F9776 /* Copy local Firebase configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/AIQuota/Resources",
+				"$(SRCROOT)/iOS/Resources",
+			);
+			name = "Copy local Firebase configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "config_destination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nconfig_source=\"\"\nfor candidate in \"$SRCROOT/AIQuota/Resources/GoogleService-Info.plist\" \"$SRCROOT/iOS/Resources/GoogleService-Info.plist\"; do\n  if [ -f \"$candidate\" ]; then\n    config_source=\"$candidate\"\n    break\n  fi\ndone\nif [ -n \"$config_source\" ]; then\n  mkdir -p \"$(dirname \"$config_destination\")\"\n  cp \"$config_source\" \"$config_destination\"\nelse\n  rm -f \"$config_destination\"\n  echo \"warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics\"\nfi\n";
+		};
+		250581ACAE52D0D2C0FABA7C /* Copy local Firebase configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/AIQuota/Resources",
+				"$(SRCROOT)/iOS/Resources",
+			);
+			name = "Copy local Firebase configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "config_destination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nconfig_source=\"\"\nfor candidate in \"$SRCROOT/AIQuota/Resources/GoogleService-Info.plist\" \"$SRCROOT/iOS/Resources/GoogleService-Info.plist\"; do\n  if [ -f \"$candidate\" ]; then\n    config_source=\"$candidate\"\n    break\n  fi\ndone\nif [ -n \"$config_source\" ]; then\n  mkdir -p \"$(dirname \"$config_destination\")\"\n  cp \"$config_source\" \"$config_destination\"\nelse\n  rm -f \"$config_destination\"\n  echo \"warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics\"\nfi\n";
+		};
 		7F451EEA869DE82AE315B5CB /* Copy local Firebase configuration */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
