@@ -265,5 +265,14 @@
   "If you run into an accessibility issue or need help using AIQuota, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "Se encontrar um problema de acessibilidade ou precisar de ajuda para usar o AIQuota, escreva para <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.",
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "Declaração de acessibilidade do AIQuota, o app que acompanha o uso do Claude e do Codex no iPhone, no iPad e no Mac.",
   "$10.44": "US$ 10,44",
-  "$150.90": "US$ 150,90"
+  "$150.90": "US$ 150,90",
+  "May this site use Google Analytics cookies to count visits?": "Este site pode usar cookies do Google Analytics para contar as visitas?",
+  "Decline": "Recusar",
+  "Allow": "Permitir",
+  "Analytics cookies": "Cookies de análise",
+  "Analytics on this website": "Análises neste site",
+  "The aiquota.app website uses Google Analytics to count visits and to see which pages and download links are used. Google Analytics sets cookies in your browser to tell one visit from another. Website analytics are separate from the app and are never linked to the accounts you connect in it.": "O site aiquota.app usa o Google Analytics para contar as visitas e ver quais páginas e links de download são usados. O Google Analytics grava cookies no seu navegador para distinguir uma visita da outra. As análises do site são separadas do app e nunca são vinculadas às contas que você conecta nele.",
+  "In the European Economic Area, the United Kingdom, and Switzerland, website analytics stay off unless you allow them. Elsewhere they are on unless you turn them off. Browsers that send a Global Privacy Control signal are not counted unless you allow it here.": "No Espaço Econômico Europeu, no Reino Unido e na Suíça, as análises do site ficam desativadas a menos que você as permita. Nos demais lugares, ficam ativadas a menos que você as desative. Navegadores que enviam um sinal de Global Privacy Control não são contados, a menos que você permita aqui.",
+  "Change your website analytics choice": "Alterar sua escolha sobre as análises do site",
+  "Google Analytics, on the aiquota.app website as described above.": "Google Analytics, no site aiquota.app, conforme descrito acima."
 }

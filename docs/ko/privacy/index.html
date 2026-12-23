@@ -82,6 +82,10 @@
           }
         }
         if (languages.includes(choice)) {
+          // Keep where the visitor came from; the redirect would hide it from analytics.
+          try {
+            window.sessionStorage.setItem("aiquota-referrer", document.referrer);
+          } catch (error) {}
           window.location.replace("/" + choice + window.location.pathname + window.location.search + window.location.hash);
         }
       })();
@@ -150,7 +154,7 @@
         <section class="policy-hero page-hero">
           <div class="container policy-container">
             <h1 class="policy-title">개인정보 처리방침</h1>
-            <p class="policy-date">최종 업데이트: 2026년 4월 17일</p>
+            <p class="policy-date">최종 업데이트: 2026년 12월 23일</p>
             <p class="policy-note">이 번역은 참고용으로 제공됩니다. 영어 원문과 다른 경우 영어 원문이 우선합니다.</p>
           </div>
         </section>
@@ -185,6 +189,11 @@
               <p>AIQuota에는 ‘익명 사용 데이터 공유’라는 선택 설정이 있습니다. 이 설정은 기본적으로 꺼져 있습니다.</p>
               <p>이 설정을 켜면 AIQuota는 앱 실행, 일일 활성 사용, 앱 버전, 서비스 연결, 설정 완료 같은 간단한 익명 제품 지표를 보냅니다. 이 이벤트는 Google Firebase Analytics에서 처리될 수 있습니다. 프롬프트, 인증 토큰, 쿠키 또는 개인정보는 포함되지 않습니다.</p>
 
+              <h2>이 웹사이트의 분석</h2>
+              <p>aiquota.app 웹사이트는 방문 수를 집계하고 어떤 페이지와 다운로드 링크가 사용되는지 확인하기 위해 Google 애널리틱스를 사용합니다. Google 애널리틱스는 방문을 서로 구분하기 위해 브라우저에 쿠키를 저장합니다. 웹사이트 분석은 앱과 별개이며, 앱에서 연결한 계정과 절대 연결되지 않습니다.</p>
+              <p>유럽경제지역, 영국, 스위스에서는 허용하지 않는 한 웹사이트 분석이 꺼져 있습니다. 그 밖의 지역에서는 끄지 않는 한 켜져 있습니다. Global Privacy Control 신호를 보내는 브라우저는 여기에서 허용하지 않는 한 집계되지 않습니다.</p>
+              <p><button class="aq-btn aq-btn--plain consent-open" type="button" data-consent-open>웹사이트 분석 선택 변경</button></p>
+
               <h2>데이터 저장 위치</h2>
               <p>AIQuota는 가능한 한 데이터를 기기 안에 보관하도록 설계되었습니다.</p>
               <ul>
@@ -203,6 +212,7 @@
                 <li>OpenAI: Codex 사용량 추적을 연결한 경우.</li>
                 <li>Anthropic: Claude Code 사용량 추적을 연결한 경우.</li>
                 <li>Google Firebase Analytics: 익명 사용 분석에 동의한 경우에만.</li>
+                <li>위에서 설명한 대로 aiquota.app 웹사이트에서 사용하는 Google 애널리틱스.</li>
                 <li>앱, 위젯, 알림, 로컬 보안 저장소를 실행하는 데 사용되는 Apple 플랫폼 서비스.</li>
               </ul>
 
@@ -252,6 +262,14 @@
         </div>
       </div>
     </footer>
+
+    <aside class="consent" aria-label="분석 쿠키" data-consent hidden>
+      <p class="consent__text"><span>이 사이트가 방문 수를 집계하기 위해 Google 애널리틱스 쿠키를 사용해도 될까요?</span> <a href="./">개인정보 처리방침</a></p>
+      <div class="consent__actions">
+        <button class="aq-btn consent__button" type="button" data-consent-choice="denied">거부</button>
+        <button class="aq-btn consent__button" type="button" data-consent-choice="granted">허용</button>
+      </div>
+    </aside>
 
     <dialog class="get-dialog" id="get-aiquota" aria-labelledby="get-aiquota-title">
       <div class="get-dialog__panel">

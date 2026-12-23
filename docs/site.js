@@ -243,3 +243,111 @@ document.querySelectorAll("[data-lang-picker]").forEach((picker) => {
     }
   });
 });
+
+// Website analytics (Google Analytics). Visitors in Europe are asked first and
+// nothing loads until they allow it; elsewhere it loads unless they declined.
+// The Privacy Policy has a button that reopens the question for anyone.
+const analyticsMeasurementId = "";
+const analyticsHost = "aiquota.app";
+const analyticsStorageKey = "aiquota-analytics";
+const consentNotice = document.querySelector("[data-consent]");
+
+// The EEA, the UK and Switzerland, judged by the browser's time zone. Zones
+// outside "Europe/" belong to those countries too. An unknown zone is asked.
+const consentZones = [
+  "Africa/Ceuta", "America/Cayenne", "America/Guadeloupe", "America/Marigot", "America/Martinique",
+  "Arctic/Longyearbyen", "Asia/Famagusta", "Asia/Nicosia", "Atlantic/Azores", "Atlantic/Canary",
+  "Atlantic/Faroe", "Atlantic/Madeira", "Atlantic/Reykjavik", "Indian/Mayotte", "Indian/Reunion",
+];
+
+const needsConsent = () => {
+  let zone = "";
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  } catch (error) {}
+  return zone === "" || zone === "UTC" || zone.startsWith("Etc/") || zone.startsWith("Europe/") || consentZones.includes(zone);
+};
+
+let analyticsLoaded = false;
+
+const loadAnalytics = () => {
+  window[`ga-disable-${analyticsMeasurementId}`] = false;
+  if (analyticsLoaded || window.location.hostname !== analyticsHost) {
+    return;
+  }
+  analyticsLoaded = true;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag("js", new Date());
+
+  // An English page that sent this visitor to their language saved where they
+  // came from, since the redirect leaves this site as the referrer.
+  const settings = {};
+  try {
+    const referrer = window.sessionStorage.getItem("aiquota-referrer");
+    window.sessionStorage.removeItem("aiquota-referrer");
+    if (referrer) {
+      settings.page_referrer = referrer;
+    }
+  } catch (error) {}
+  window.gtag("config", analyticsMeasurementId, settings);
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsMeasurementId}`;
+  document.head.append(script);
+};
+
+const stopAnalytics = () => {
+  window[`ga-disable-${analyticsMeasurementId}`] = true;
+  document.cookie.split(";").forEach((cookie) => {
+    const name = cookie.split("=")[0].trim();
+    if (name === "_ga" || name.startsWith("_ga_")) {
+      document.cookie = `${name}=; Max-Age=0; path=/; domain=.${analyticsHost}`;
+      document.cookie = `${name}=; Max-Age=0; path=/`;
+    }
+  });
+};
+
+if (analyticsMeasurementId) {
+  const choice = readStorage(analyticsStorageKey);
+
+  if (choice === "granted") {
+    loadAnalytics();
+  } else if (choice !== "denied" && navigator.globalPrivacyControl !== true) {
+    if (!needsConsent()) {
+      loadAnalytics();
+    } else if (consentNotice) {
+      consentNotice.hidden = false;
+    }
+  }
+
+  if (consentNotice) {
+    consentNotice.querySelectorAll("[data-consent-choice]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const granted = button.dataset.consentChoice === "granted";
+        writeStorage(analyticsStorageKey, granted ? "granted" : "denied");
+        if (granted) {
+          loadAnalytics();
+        } else {
+          stopAnalytics();
+        }
+        consentNotice.hidden = true;
+      });
+    });
+
+    document.querySelectorAll("[data-consent-open]").forEach((opener) => {
+      opener.addEventListener("click", () => {
+        consentNotice.hidden = false;
+        consentNotice.querySelector("[data-consent-choice]").focus();
+      });
+    });
+  }
+} else {
+  document.querySelectorAll("[data-consent-open]").forEach((opener) => {
+    opener.closest("p").hidden = true;
+  });
+}

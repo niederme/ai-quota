@@ -33,6 +33,16 @@ Language choice:
 - The footer's language picker lists every language in its own name. Picking one is remembered as `aiquota-language` in local storage and overrides the browser language from then on, including picking English.
 - Every page lists all its translations with `hreflang` links (`x-default` is English) so search engines show the right one.
 
+### Analytics
+
+The site counts visits with Google Analytics. All of it lives at the end of `docs/site.js`.
+
+- `analyticsMeasurementId` holds the web data stream's ID (`G-…`) from the "aiquota" Analytics property. While it is empty, nothing loads and the consent notice never shows.
+- The tag only loads on `aiquota.app`, so previews and local servers are never counted.
+- Visitors whose time zone is in the EEA, the UK or Switzerland see the consent notice (`[data-consent]`, in every page after the footer) and nothing loads until they allow it. Everyone else is counted unless they decline. A browser sending Global Privacy Control is not counted unless the visitor allows it. The choice is stored as `aiquota-analytics` (`granted` / `denied`) in local storage.
+- The Privacy Policy's "Change your website analytics choice" button reopens the notice for anyone.
+- English pages that redirect to a translation save `document.referrer` as `aiquota-referrer` in session storage first, and the tag reports it, so translated visits keep their real source.
+
 ## Website Preview
 
 The lightweight website for `aiquota.app` lives in `docs/`.
