@@ -247,7 +247,7 @@ document.querySelectorAll("[data-lang-picker]").forEach((picker) => {
 // Website analytics (Google Analytics). Visitors in Europe are asked first and
 // nothing loads until they allow it; elsewhere it loads unless they declined.
 // The Privacy Policy has a button that reopens the question for anyone.
-const analyticsMeasurementId = "";
+const analyticsMeasurementId = "G-Q3V8MMZK75";
 const analyticsHost = "aiquota.app";
 const analyticsStorageKey = "aiquota-analytics";
 const consentNotice = document.querySelector("[data-consent]");

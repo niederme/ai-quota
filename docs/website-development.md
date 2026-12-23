@@ -37,7 +37,7 @@ Language choice:
 
 The site counts visits with Google Analytics. All of it lives at the end of `docs/site.js`.
 
-- `analyticsMeasurementId` holds the web data stream's ID (`G-…`) from the "aiquota" Analytics property. While it is empty, nothing loads and the consent notice never shows.
+- `analyticsMeasurementId` is the aiquota.app web stream in the "aiquota" Analytics property. If it is emptied, nothing loads and the consent notice never shows.
 - The tag only loads on `aiquota.app`, so previews and local servers are never counted.
 - Visitors whose time zone is in the EEA, the UK or Switzerland see the consent notice (`[data-consent]`, in every page after the footer) and nothing loads until they allow it. Everyone else is counted unless they decline. A browser sending Global Privacy Control is not counted unless the visitor allows it. The choice is stored as `aiquota-analytics` (`granted` / `denied`) in local storage.
 - The Privacy Policy's "Change your website analytics choice" button reopens the notice for anyone.
