@@ -43,6 +43,10 @@ The site counts visits with Google Analytics. All of it lives at the end of `doc
 - The Privacy Policy's "Change your website analytics choice" button reopens the notice for anyone.
 - English pages that redirect to a translation save `document.referrer` as `aiquota-referrer` in session storage first, and the tag reports it, so translated visits keep their real source.
 
+### App Store campaign links
+
+`docs/site.js` adds Apple's campaign tokens (`pt`, `ct=website`, `mt=8`) to every `apps.apple.com` link when the page loads, so App Store Connect shows downloads that started on the site under Analytics > Acquisition > Campaigns. The links in the HTML stay plain. `appStoreProviderToken` is the `pt` value from a campaign link generated in App Store Connect; it identifies the developer account and is the same for every campaign. Keep one campaign for the whole site: Apple only shows a campaign after five first-time downloads.
+
 ## Website Preview
 
 The lightweight website for `aiquota.app` lives in `docs/`.
