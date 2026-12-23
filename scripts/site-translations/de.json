@@ -265,5 +265,14 @@
   "If you run into an accessibility issue or need help using AIQuota, email <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.": "Wenn du auf ein Problem mit der Barrierefreiheit stößt oder Hilfe bei der Nutzung von AIQuota brauchst, schreib an <a href=\"mailto:help@aiquota.app\">help@aiquota.app</a>.",
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "Erklärung zur Barrierefreiheit für AIQuota, die App für das Nutzungs-Tracking bei Claude und Codex auf iPhone, iPad und Mac.",
   "$10.44": "10,44 $",
-  "$150.90": "150,90 $"
+  "$150.90": "150,90 $",
+  "May this site use Google Analytics cookies to count visits?": "Darf diese Website Cookies von Google Analytics verwenden, um Besuche zu zählen?",
+  "Decline": "Ablehnen",
+  "Allow": "Erlauben",
+  "Analytics cookies": "Analyse-Cookies",
+  "Analytics on this website": "Analysen auf dieser Website",
+  "The aiquota.app website uses Google Analytics to count visits and to see which pages and download links are used. Google Analytics sets cookies in your browser to tell one visit from another. Website analytics are separate from the app and are never linked to the accounts you connect in it.": "Die Website aiquota.app verwendet Google Analytics, um Besuche zu zählen und zu sehen, welche Seiten und Download-Links genutzt werden. Google Analytics setzt Cookies in deinem Browser, um Besuche voneinander zu unterscheiden. Die Analysen der Website sind von der App getrennt und werden nie mit den Accounts verknüpft, die du dort verbindest.",
+  "In the European Economic Area, the United Kingdom, and Switzerland, website analytics stay off unless you allow them. Elsewhere they are on unless you turn them off. Browsers that send a Global Privacy Control signal are not counted unless you allow it here.": "Im Europäischen Wirtschaftsraum, im Vereinigten Königreich und in der Schweiz bleiben die Analysen der Website aus, bis du sie erlaubst. Anderswo sind sie an, bis du sie ausschaltest. Browser, die ein Global-Privacy-Control-Signal senden, werden nicht gezählt, es sei denn, du erlaubst es hier.",
+  "Change your website analytics choice": "Auswahl für Website-Analysen ändern",
+  "Google Analytics, on the aiquota.app website as described above.": "Google Analytics, auf der Website aiquota.app wie oben beschrieben."
 }

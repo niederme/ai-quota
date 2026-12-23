@@ -128,6 +128,10 @@
           }
         }
         if (languages.includes(choice)) {
+          // Keep where the visitor came from; the redirect would hide it from analytics.
+          try {
+            window.sessionStorage.setItem("aiquota-referrer", document.referrer);
+          } catch (error) {}
           window.location.replace("/" + choice + window.location.pathname + window.location.search + window.location.hash);
         }
       })();
@@ -451,6 +455,14 @@
         </div>
       </div>
     </footer>
+
+    <aside class="consent" aria-label="Analyse-Cookies" data-consent hidden>
+      <p class="consent__text"><span>Darf diese Website Cookies von Google Analytics verwenden, um Besuche zu zählen?</span> <a href="./privacy/">Datenschutzrichtlinie</a></p>
+      <div class="consent__actions">
+        <button class="aq-btn consent__button" type="button" data-consent-choice="denied">Ablehnen</button>
+        <button class="aq-btn consent__button" type="button" data-consent-choice="granted">Erlauben</button>
+      </div>
+    </aside>
 
     <dialog class="get-dialog" id="get-aiquota" aria-labelledby="get-aiquota-title">
       <div class="get-dialog__panel">

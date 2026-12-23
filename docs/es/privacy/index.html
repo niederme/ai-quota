@@ -82,6 +82,10 @@
           }
         }
         if (languages.includes(choice)) {
+          // Keep where the visitor came from; the redirect would hide it from analytics.
+          try {
+            window.sessionStorage.setItem("aiquota-referrer", document.referrer);
+          } catch (error) {}
           window.location.replace("/" + choice + window.location.pathname + window.location.search + window.location.hash);
         }
       })();
@@ -150,7 +154,7 @@
         <section class="policy-hero page-hero">
           <div class="container policy-container">
             <h1 class="policy-title">Política de privacidad</h1>
-            <p class="policy-date">Última actualización: 17 de abril de 2026</p>
+            <p class="policy-date">Última actualización: 23 de diciembre de 2026</p>
             <p class="policy-note">Esta traducción se ofrece solo como referencia. Si difiere de la versión en inglés, prevalece la versión en inglés.</p>
           </div>
         </section>
@@ -185,6 +189,11 @@
               <p>AIQuota incluye un ajuste opcional llamado «Compartir datos de uso anónimos». Este ajuste está desactivado de forma predeterminada.</p>
               <p>Si decides activarlo, AIQuota envía métricas anónimas sencillas del producto: inicio de la app, uso activo diario, versión de la app, conexión de servicios y finalización de la configuración. Estos eventos pueden procesarse con Google Firebase Analytics. No incluyen prompts, tokens de autenticación, cookies ni información personal.</p>
 
+              <h2>Análisis en este sitio web</h2>
+              <p>El sitio web aiquota.app usa Google Analytics para contar las visitas y ver qué páginas y enlaces de descarga se usan. Google Analytics guarda cookies en tu navegador para distinguir una visita de otra. Los análisis del sitio web son independientes de la app y nunca se vinculan con las cuentas que conectas en ella.</p>
+              <p>En el Espacio Económico Europeo, el Reino Unido y Suiza, los análisis del sitio web permanecen desactivados a menos que los permitas. En el resto del mundo están activados a menos que los desactives. Los navegadores que envían una señal de Global Privacy Control no se cuentan a menos que lo permitas aquí.</p>
+              <p><button class="aq-btn aq-btn--plain consent-open" type="button" data-consent-open>Cambiar tu elección sobre los análisis del sitio web</button></p>
+
               <h2>Dónde se guardan los datos</h2>
               <p>AIQuota está diseñado para mantener los datos en el dispositivo siempre que sea posible.</p>
               <ul>
@@ -203,6 +212,7 @@
                 <li>OpenAI, cuando conectas el seguimiento de la cuota de Codex.</li>
                 <li>Anthropic, cuando conectas el seguimiento de la cuota de Claude Code.</li>
                 <li>Google Firebase Analytics, solo si aceptas los análisis de uso anónimos.</li>
+                <li>Google Analytics, en el sitio web aiquota.app como se describe arriba.</li>
                 <li>Los servicios de la plataforma de Apple que hacen funcionar la app, los widgets, las notificaciones y el almacenamiento local seguro.</li>
               </ul>
 
@@ -252,6 +262,14 @@
         </div>
       </div>
     </footer>
+
+    <aside class="consent" aria-label="Cookies de análisis" data-consent hidden>
+      <p class="consent__text"><span>¿Puede este sitio usar cookies de Google Analytics para contar las visitas?</span> <a href="./">Política de privacidad</a></p>
+      <div class="consent__actions">
+        <button class="aq-btn consent__button" type="button" data-consent-choice="denied">Rechazar</button>
+        <button class="aq-btn consent__button" type="button" data-consent-choice="granted">Permitir</button>
+      </div>
+    </aside>
 
     <dialog class="get-dialog" id="get-aiquota" aria-labelledby="get-aiquota-title">
       <div class="get-dialog__panel">

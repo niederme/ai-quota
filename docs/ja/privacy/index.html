@@ -82,6 +82,10 @@
           }
         }
         if (languages.includes(choice)) {
+          // Keep where the visitor came from; the redirect would hide it from analytics.
+          try {
+            window.sessionStorage.setItem("aiquota-referrer", document.referrer);
+          } catch (error) {}
           window.location.replace("/" + choice + window.location.pathname + window.location.search + window.location.hash);
         }
       })();
@@ -150,7 +154,7 @@
         <section class="policy-hero page-hero">
           <div class="container policy-container">
             <h1 class="policy-title">プライバシーポリシー</h1>
-            <p class="policy-date">最終更新日: 2026年4月17日</p>
+            <p class="policy-date">最終更新日: 2026年12月23日</p>
             <p class="policy-note">この翻訳は参考として提供しています。英語版と内容が異なる場合は、英語版が優先されます。</p>
           </div>
         </section>
@@ -185,6 +189,11 @@
               <p>AIQuotaには「匿名の使用状況データを共有」というオプションの設定があります。この設定は初期状態でオフになっています。</p>
               <p>この設定をオンにすると、AIQuotaはアプリの起動、1日のアクティブな利用、アプリのバージョン、サービスの接続、初期設定の完了といった簡単な匿名の製品指標を送信します。これらのイベントはGoogle Firebase Analyticsで処理される場合があります。プロンプト、認証トークン、Cookie、個人情報は含まれません。</p>
 
+              <h2>このウェブサイトでの解析</h2>
+              <p>aiquota.app のウェブサイトは、訪問数を数え、どのページやダウンロードリンクが使われているかを把握するために Google アナリティクスを使用します。Google アナリティクスは、訪問を区別するためにブラウザに Cookie を保存します。ウェブサイトの解析はアプリとは別のもので、アプリで接続したアカウントと結び付けられることはありません。</p>
+              <p>欧州経済領域、英国、スイスでは、許可しない限りウェブサイトの解析はオフのままです。それ以外の地域では、オフにしない限りオンになります。Global Privacy Control 信号を送信するブラウザは、ここで許可しない限りカウントされません。</p>
+              <p><button class="aq-btn aq-btn--plain consent-open" type="button" data-consent-open>ウェブサイト解析の選択を変更</button></p>
+
               <h2>データの保存場所</h2>
               <p>AIQuotaは、可能な限りデータをデバイス内にとどめるよう設計されています。</p>
               <ul>
@@ -203,6 +212,7 @@
                 <li>OpenAI（Codexの使用量の確認を接続した場合）。</li>
                 <li>Anthropic（Claude Codeの使用量の確認を接続した場合）。</li>
                 <li>Google Firebase Analytics（匿名の使用状況の分析に同意した場合のみ）。</li>
+                <li>Google アナリティクス（上記のとおり aiquota.app のウェブサイトで使用）。</li>
                 <li>アプリ、ウィジェット、通知、ローカルの安全なストレージの動作に使用されるAppleのプラットフォームサービス。</li>
               </ul>
 
@@ -252,6 +262,14 @@
         </div>
       </div>
     </footer>
+
+    <aside class="consent" aria-label="解析用 Cookie" data-consent hidden>
+      <p class="consent__text"><span>このサイトが訪問数を数えるために Google アナリティクスの Cookie を使用してもよろしいですか？</span> <a href="./">プライバシーポリシー</a></p>
+      <div class="consent__actions">
+        <button class="aq-btn consent__button" type="button" data-consent-choice="denied">拒否</button>
+        <button class="aq-btn consent__button" type="button" data-consent-choice="granted">許可</button>
+      </div>
+    </aside>
 
     <dialog class="get-dialog" id="get-aiquota" aria-labelledby="get-aiquota-title">
       <div class="get-dialog__panel">

@@ -266,5 +266,14 @@
   "Accessibility statement for AIQuota, the app for tracking Claude and Codex usage on iPhone, iPad, and Mac.": "Déclaration d’accessibilité d’AIQuota, l’app de suivi de l’utilisation de Claude et Codex pour iPhone, iPad et Mac.",
   "$10.44": "10,44 $",
   "$150.90": "150,90 $",
-  "61%": "61 %"
+  "61%": "61 %",
+  "May this site use Google Analytics cookies to count visits?": "Ce site peut-il utiliser les cookies de Google Analytics pour compter les visites ?",
+  "Decline": "Refuser",
+  "Allow": "Autoriser",
+  "Analytics cookies": "Cookies d’analyse",
+  "Analytics on this website": "Analyses sur ce site web",
+  "The aiquota.app website uses Google Analytics to count visits and to see which pages and download links are used. Google Analytics sets cookies in your browser to tell one visit from another. Website analytics are separate from the app and are never linked to the accounts you connect in it.": "Le site aiquota.app utilise Google Analytics pour compter les visites et voir quelles pages et quels liens de téléchargement sont utilisés. Google Analytics place des cookies dans votre navigateur pour distinguer une visite d’une autre. Les analyses du site sont séparées de l’app et ne sont jamais liées aux comptes que vous y connectez.",
+  "In the European Economic Area, the United Kingdom, and Switzerland, website analytics stay off unless you allow them. Elsewhere they are on unless you turn them off. Browsers that send a Global Privacy Control signal are not counted unless you allow it here.": "Dans l’Espace économique européen, au Royaume-Uni et en Suisse, les analyses du site restent désactivées tant que vous ne les autorisez pas. Ailleurs, elles sont activées tant que vous ne les désactivez pas. Les navigateurs qui envoient un signal Global Privacy Control ne sont pas comptés, sauf si vous l’autorisez ici.",
+  "Change your website analytics choice": "Modifier votre choix pour les analyses du site",
+  "Google Analytics, on the aiquota.app website as described above.": "Google Analytics, sur le site aiquota.app comme décrit ci-dessus."
 }
