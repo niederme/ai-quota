@@ -82,6 +82,10 @@
           }
         }
         if (languages.includes(choice)) {
+          // Keep where the visitor came from; the redirect would hide it from analytics.
+          try {
+            window.sessionStorage.setItem("aiquota-referrer", document.referrer);
+          } catch (error) {}
           window.location.replace("/" + choice + window.location.pathname + window.location.search + window.location.hash);
         }
       })();
@@ -206,6 +210,14 @@
         </div>
       </div>
     </footer>
+
+    <aside class="consent" aria-label="분석 쿠키" data-consent hidden>
+      <p class="consent__text"><span>이 사이트가 방문 수를 집계하기 위해 Google 애널리틱스 쿠키를 사용해도 될까요?</span> <a href="../privacy/">개인정보 처리방침</a></p>
+      <div class="consent__actions">
+        <button class="aq-btn consent__button" type="button" data-consent-choice="denied">거부</button>
+        <button class="aq-btn consent__button" type="button" data-consent-choice="granted">허용</button>
+      </div>
+    </aside>
 
     <dialog class="get-dialog" id="get-aiquota" aria-labelledby="get-aiquota-title">
       <div class="get-dialog__panel">
