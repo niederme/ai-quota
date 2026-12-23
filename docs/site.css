@@ -261,6 +261,8 @@ body { font-family: var(--font-sans); color: var(--ink); background: var(--canva
   linear-gradient(180deg, rgb(from var(--wash) r g b / var(--wash-top)) 0%, rgb(from var(--accent) r g b / var(--wash-mid)) 40%, transparent 70%); }
 @media (prefers-reduced-transparency: reduce) { .aq-wash::before { display: none; } }
 .aq-eyebrow { margin: 0; font: 600 15px/20px var(--font-sans); color: var(--ink-2); }
+.aq-eyebrow a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+.aq-eyebrow a:hover { text-decoration-color: currentColor; }
 .aq-display { margin: 0; font: 700 72px/1 var(--font-sans); letter-spacing: -0.03em; text-wrap: balance; color: var(--ink); }
 .aq-lead { margin: 0; max-width: 34em; font: 400 20px/30px var(--font-sans); letter-spacing: -0.01em; color: var(--ink-2); }
 @media (max-width: 640px) { .aq-display { font-size: 44px; } .aq-lead { font-size: 17px; line-height: 26px; } }

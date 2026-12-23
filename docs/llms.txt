@@ -1,10 +1,10 @@
 # AIQuota
 
-> AIQuota is a native macOS menu bar app for monitoring OpenAI Codex and Claude Code usage quotas.
+> AIQuota is a native app for Mac, iPhone, and iPad for monitoring OpenAI Codex and Claude Code usage quotas.
 
-AIQuota shows available 5-hour and 7-day usage windows, reset timers, plan details, credits, and warning states. It supports single-service or dual-service setups and includes macOS desktop widgets and notifications.
+AIQuota shows available 5-hour and 7-day usage windows, Claude's Fable-only weekly limit, reset timers, plan details, credits, and warning states. It supports personal and work accounts, more than one account per service, and includes a Mac menu bar view, desktop widgets, iPhone and iPad Home Screen and Lock Screen widgets, and notifications.
 
-AIQuota requires macOS 15 or later. It is available as a direct download from GitHub.
+AIQuota requires macOS 15 or later, or iOS and iPadOS 17 or later. It is available on the App Store for iPhone, iPad, and Mac, and as a direct download for Mac from GitHub.
 
 ## Key Pages
 
@@ -14,15 +14,18 @@ AIQuota requires macOS 15 or later. It is available as a direct download from Gi
 - [Privacy Policy](https://aiquota.app/privacy/): Data access, storage, analytics, and privacy details
 - [Terms of Service](https://aiquota.app/terms/): Terms for using AIQuota
 - [Accessibility](https://aiquota.app/accessibility/): Website and app accessibility statement
+- [App Store](https://apps.apple.com/app/id6760764285): AIQuota for iPhone, iPad, and Mac
 - [GitHub Repository](https://github.com/niederme/ai-quota): Source code, documentation, issues, and releases
-- [Latest Download](https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip): Latest macOS build
+- [Latest Download](https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip): Latest direct-download Mac build
 
 ## Product Facts
 
-- Platform: macOS 15 or later
+- Platforms: macOS 15 or later; iOS and iPadOS 17 or later
+- Current version: 2.1
 - Providers monitored: OpenAI Codex and Claude Code
-- Interfaces: Menu Bar gauges, popover details, desktop widgets, and notifications
-- Usage windows: available 5-hour and 7-day limits, with unavailable provider windows identified clearly
+- Interfaces: Mac menu bar gauges and account cards, desktop widgets, iPhone and iPad app, Home Screen and Lock Screen widgets, and notifications
+- Languages: English, German, French, Spanish, Brazilian Portuguese, Japanese, and Korean
+- Usage windows: available 5-hour and 7-day limits, Claude's Fable-only weekly limit, with unavailable provider windows identified clearly
 - Data handling: Auth material is stored locally in Keychain; prompts and code are not read
 - Analytics: Optional anonymous usage analytics are disabled by default
 - Support: help@aiquota.app
