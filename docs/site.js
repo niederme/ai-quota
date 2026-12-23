@@ -351,3 +351,22 @@ if (analyticsMeasurementId) {
     opener.closest("p").hidden = true;
   });
 }
+
+// App Store campaign link: every App Store button carries Apple's campaign
+// tokens, so App Store Connect can show downloads that started on this site
+// (Analytics > Acquisition > Campaigns). The provider token comes from a
+// campaign link generated in App Store Connect and is the same for every
+// campaign. One campaign for the whole site, because Apple only shows a
+// campaign once it has five first-time downloads.
+const appStoreProviderToken = "";
+const appStoreCampaign = "website";
+
+if (appStoreProviderToken) {
+  document.querySelectorAll('a[href^="https://apps.apple.com/"]').forEach((link) => {
+    const url = new URL(link.href);
+    url.searchParams.set("pt", appStoreProviderToken);
+    url.searchParams.set("ct", appStoreCampaign);
+    url.searchParams.set("mt", "8");
+    link.href = url.href;
+  });
+}
