@@ -106,6 +106,32 @@ targets:
       - path: iOS/App/AnalyticsStyle.swift
     resources:
       - path: AIQuota/Resources/Assets.xcassets
+    preBuildScripts:
+      # The Mac and iOS apps share one Firebase registration (same bundle ID).
+      # Without this copy the app ships with analytics switched off for everyone.
+      - name: Copy local Firebase configuration
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/AIQuota/Resources
+          - $(SRCROOT)/iOS/Resources
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          config_destination="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          config_source=""
+          for candidate in "$SRCROOT/AIQuota/Resources/GoogleService-Info.plist" "$SRCROOT/iOS/Resources/GoogleService-Info.plist"; do
+            if [ -f "$candidate" ]; then
+              config_source="$candidate"
+              break
+            fi
+          done
+          if [ -n "$config_source" ]; then
+            mkdir -p "$(dirname "$config_destination")"
+            cp "$config_source" "$config_destination"
+          else
+            rm -f "$config_destination"
+            echo "warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics"
+          fi
     dependencies:
       - package: MobileAccessCore
       - package: AIQuotaKit
@@ -184,6 +210,32 @@ targets:
       - path: iOS/App/CodexAnalyticsView.swift
       - path: iOS/App/ClaudeAnalyticsView.swift
       - path: iOS/App/AnalyticsStyle.swift
+    preBuildScripts:
+      # The Mac and iOS apps share one Firebase registration (same bundle ID).
+      # Without this copy the app ships with analytics switched off for everyone.
+      - name: Copy local Firebase configuration
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/AIQuota/Resources
+          - $(SRCROOT)/iOS/Resources
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+        script: |
+          config_destination="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          config_source=""
+          for candidate in "$SRCROOT/AIQuota/Resources/GoogleService-Info.plist" "$SRCROOT/iOS/Resources/GoogleService-Info.plist"; do
+            if [ -f "$candidate" ]; then
+              config_source="$candidate"
+              break
+            fi
+          done
+          if [ -n "$config_source" ]; then
+            mkdir -p "$(dirname "$config_destination")"
+            cp "$config_source" "$config_destination"
+          else
+            rm -f "$config_destination"
+            echo "warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics"
+          fi
     dependencies:
       - package: MobileAccessCore
       - package: AIQuotaKit

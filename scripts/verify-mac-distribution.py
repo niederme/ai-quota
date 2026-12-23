@@ -8,6 +8,8 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument("channel", choices=["direct", "testflight"])
 parser.add_argument("app", type=Path)
+parser.add_argument("--allow-missing-analytics", action="store_true",
+                    help="accept an app without the Firebase configuration (it cannot send analytics)")
 args = parser.parse_args()
 app = args.app.resolve()
 
@@ -30,6 +32,16 @@ widget_info = plist(widget / "Contents/Info.plist")
 require(info["CFBundleVersion"] == widget_info["CFBundleVersion"], "App/widget build numbers differ")
 require(info["CFBundleShortVersionString"] == widget_info["CFBundleShortVersionString"], "App/widget versions differ")
 subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
+# Without this file the app silently sends no analytics, even for people who opted in.
+firebase_config = app / "Contents/Resources/GoogleService-Info.plist"
+if not args.allow_missing_analytics:
+    require(firebase_config.exists(),
+            "Missing GoogleService-Info.plist: this build cannot send analytics. "
+            "Put the AIQuota Firebase config in iOS/Resources/ and rebuild, "
+            "or pass --allow-missing-analytics.")
+if firebase_config.exists():
+    require(plist(firebase_config).get("BUNDLE_ID") == info["CFBundleIdentifier"],
+            "GoogleService-Info.plist belongs to a different app")
 linked = subprocess.check_output(["otool", "-L", str(app / "Contents/MacOS" / info["CFBundleExecutable"])], text=True)
 sparkle = list(app.rglob("Sparkle.framework"))
 if args.channel == "testflight":
