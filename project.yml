@@ -104,6 +104,8 @@ targets:
       - path: iOS/App/CodexAnalyticsView.swift
       - path: iOS/App/ClaudeAnalyticsView.swift
       - path: iOS/App/AnalyticsStyle.swift
+      # Declares the opt-in analytics data, same as the iOS app.
+      - path: iOS/App/PrivacyInfo.xcprivacy
     resources:
       - path: AIQuota/Resources/Assets.xcassets
     preBuildScripts:
@@ -210,6 +212,8 @@ targets:
       - path: iOS/App/CodexAnalyticsView.swift
       - path: iOS/App/ClaudeAnalyticsView.swift
       - path: iOS/App/AnalyticsStyle.swift
+      # Declares the opt-in analytics data, same as the iOS app.
+      - path: iOS/App/PrivacyInfo.xcprivacy
     preBuildScripts:
       # The Mac and iOS apps share one Firebase registration (same bundle ID).
       # Without this copy the app ships with analytics switched off for everyone.
