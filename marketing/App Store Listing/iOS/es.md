@@ -8,10 +8,10 @@ Copy each code block into the matching App Store Connect field. Name and Subtitl
 
 ### Name
 
-30 / 30 characters
+29 / 30 characters
 
 ```text
-AIQuota: uso de Claude y Codex
+AIQuota: control de uso de IA
 ```
 
 ### Subtitle
@@ -26,20 +26,20 @@ Tu límite, sin perder el ritmo
 
 ### Promotional Text
 
-154 / 170 characters
+145 / 170 characters
 
 ```text
-Un aviso antes de llegar al límite. Controla tu uso de Claude y Codex, recibe notificaciones y ten tus cuentas personales y de trabajo a mano con widgets.
+Un aviso antes de llegar al límite. Controla tu uso de la IA, recibe notificaciones y ten tus cuentas personales y de trabajo a mano con widgets.
 ```
 
 ### Description
 
-1769 / 4000 characters
+1752 / 4000 characters
 
 ```text
 Conoce tus límites antes de que corten tu ritmo.
 
-AIQuota reúne tu uso de Claude y Codex en el iPhone y el iPad. Consulta cuánto has usado de tu cuota, cuándo se reinicia y cuándo podrás volver a trabajar.
+AIQuota reúne tu uso de la IA en el iPhone y el iPad. Funciona con cuentas de Claude y Codex. Consulta cuánto has usado de tu cuota y cuándo se reinicia.
 
 UN AVISO ANTES DE LLEGAR AL LÍMITE
 Recibe notificaciones push cuando alcances el umbral de uso que elijas y cuando se reinicie tu cuota. Dedica menos tiempo a revisar páginas de cuenta y más a lo que estás creando.
@@ -48,17 +48,17 @@ TRABAJO Y OCIO, JUNTOS
 Ten tus cuentas personales junto a las que usas en el trabajo, incluidas las cuentas de empresa compatibles. Conecta varias cuentas de cada servicio, ponles nombres fáciles de reconocer y ordénalas a tu manera.
 
 TU CUOTA DE UN VISTAZO
-Indicadores claros muestran juntas todas tus ventanas de uso disponibles. Consulta las horas de reinicio, los detalles del plan y el gasto o los créditos si tu cuenta los ofrece. Conecta Claude, Codex o ambos.
+Indicadores claros muestran juntos todos tus límites de uso. Consulta las horas de reinicio, los detalles del plan y el gasto o los créditos si tu cuenta los ofrece.
 
 EN TU PANTALLA DE INICIO
 Elige widgets pequeños, medianos o grandes para seguir una cuenta o ver varias a la vez. Los widgets de la pantalla de bloqueo te muestran tu uso de un vistazo, con apariencias transparente y tintada que encajan con tu configuración.
 
 DESCUBRE TU RITMO DE PROGRAMACIÓN
-Explora hasta un año de actividad de Codex en un mapa de calor diario. Detecta las rachas de más trabajo y observa cómo cambia tu uso con el tiempo.
+Explora hasta un año de actividad de programación en un mapa de calor diario, en las cuentas que ofrecen estos datos. Detecta las rachas de más trabajo y observa cómo cambia tu uso con el tiempo.
 
 Empieza con la configuración guiada o prueba el modo demo para explorar AIQuota antes de conectar una cuenta.
 
-Se necesita una cuenta de Claude o Codex compatible para mostrar tu propio uso. Los límites disponibles, las horas de reinicio y los detalles de la cuenta dependen de tu proveedor y de tu plan. iOS gestiona las actualizaciones en segundo plano.
+Se necesita una cuenta compatible para mostrar tu propio uso. Los límites disponibles, las horas de reinicio y los detalles de la cuenta dependen de tu proveedor y de tu plan. iOS gestiona las actualizaciones en segundo plano.
 
 AIQuota es una app independiente y no está afiliada a OpenAI ni a Anthropic.
 ```
