@@ -113,7 +113,7 @@ extension HomeWidgetTests {
             try image.pngData()?.write(to: path)
             print("FREE_PLAN_REVIEW " + path.path)
         }
-        try capture(ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 370,
+        try capture(ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 370,
             reading: monthly, connected: true, busy: false, error: nil), name: "overview", width: 370, height: 260)
         try capture(HomeQuotaView(values: [value], date: now, layout: .small), name: "small", width: 158, height: 158)
         try capture(HomeQuotaView(values: [value], date: now, layout: .singleMedium), name: "medium", width: 338, height: 158)
@@ -131,7 +131,7 @@ extension HomeWidgetTests {
         let full = try QuotaReading.decode(Data("""
         {"plan_type":"free","rate_limit":{"primary_window":{"used_percent":100,"limit_window_seconds":2592000,"reset_at":\(now.addingTimeInterval(30 * 86400).timeIntervalSince1970)}}}
         """.utf8), now: now)
-        try capture(ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 370,
+        try capture(ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 370,
             reading: full, connected: true, busy: false, error: nil), name: "full", width: 370, height: 200)
         try capture(HomeQuotaView(values: [ProviderReading(service: .codex, reading: full, needsApp: false)], date: now, layout: .small),
             name: "small-full", width: 158, height: 158)
@@ -141,7 +141,7 @@ extension HomeWidgetTests {
                 return "{\"date\":\"\(day)\",\"product_surface_usage_values\":{\"cli\":\(offset + 1)}}"
             }.joined(separator: ",")
             let history = try CodexUsageHistory.decode(Data("{\"data\":[\(rows)]}".utf8), now: now)
-            try capture(ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 370,
+            try capture(ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 370,
                 reading: monthly, connected: true, busy: false, error: nil, history: history),
                 name: "history-\(count)", width: 370, height: 260)
         }

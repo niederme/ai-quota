@@ -98,7 +98,7 @@ import MobileAccessCore
         let current = reading(at: .now, used: 73, reset: .now.addingTimeInterval(86400))
         let name = profile.presentation(reading: current, among: [profile])
         let content = ServiceAccountSheet {
-            ServiceDetailContent(name: "Codex", icon: "logo-openai", reading: current,
+            ServiceDetailContent(name: "Codex", icon: "service-mark", reading: current,
                 connected: true, busy: false, error: nil, failure: nil, identity: name,
                 refresh: {}) { Text("Manage Codex Pro") }
         }.environment(\.colorScheme, .dark)
@@ -240,7 +240,7 @@ import MobileAccessCore
                     OverviewAlerts(announcement: CodexResetNotice.demoAnnouncement,
                         forecast: forecast, accountLabel: "Personal Codex", wide: width - 32 >= 600,
                         openDetails: {}, dismissAnnouncement: {}, dismissForecast: {})
-                    ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: width - 32,
+                    ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: width - 32,
                         reading: current, connected: true, busy: false, error: nil, onOpen: {})
                 }.padding(16)
             }.frame(width: width, height: 1000).background { OverviewBackground() }

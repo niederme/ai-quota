@@ -34,7 +34,7 @@ struct ServiceDetailLoadingUITestHarness: View {
         ServiceAccountSheet(showsClose: false) {
             ServiceDetailContent(
                 name: service,
-                icon: service == "Claude" ? "logo-claude" : "logo-openai",
+                icon: "service-mark",
                 reading: nil,
                 connected: true,
                 busy: true,
@@ -80,7 +80,7 @@ struct CodexHistoryVisualUITestHarness: View {
     var body: some View {
         ServiceAccountSheet(showsClose: false) {
             ServiceDetailContent(
-                name: "Codex", icon: "logo-openai", reading: nil,
+                name: "Codex", icon: "service-mark", reading: nil,
                 connected: true, busy: false, error: nil, failure: nil,
                 history: history, refresh: {}
             ) { Text("Account") }
