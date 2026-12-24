@@ -64,7 +64,7 @@ struct NotificationsStepView: View {
                     if viewModel.isCodexEnrolled {
                         Section {
                             OnboardingNotificationServiceRow(
-                                service: .codex, logo: "logo-openai",
+                                service: .codex, logo: "service-mark",
                                 isOn: $vm.settings.notifications.codexEnabled,
                                 isEnabled: notificationControlsEnabled,
                                 preferences: $vm.settings.notifications
@@ -74,7 +74,7 @@ struct NotificationsStepView: View {
                     if viewModel.isClaudeEnrolled {
                         Section {
                             OnboardingNotificationServiceRow(
-                                service: .claude, logo: "logo-claude",
+                                service: .claude, logo: "service-mark",
                                 isOn: $vm.settings.notifications.claudeEnabled,
                                 isEnabled: notificationControlsEnabled,
                                 preferences: $vm.settings.notifications

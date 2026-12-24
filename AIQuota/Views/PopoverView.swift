@@ -446,7 +446,7 @@ struct PopoverView: View {
                         unitLabel: budget.unit?.lowercased() == "credit" ? String(localized: "credits this month")
                             : (budget.unit?.lowercased() == "usd" ? String(localized: "monthly spend") : String(localized: "monthly allowance")),
                         showsCreditsUnit: budget.unit?.lowercased() == "credit",
-                        icon: "logo-openai", label: "Codex", resetAt: budget.resetAt,
+                        icon: "service-mark", label: "Codex", resetAt: budget.resetAt,
                         readingAt: u.fetchedAt,
                         isRefreshing: viewModel.isCodexLoading,
                         onRefresh: { viewModel.manualRefresh() }
@@ -461,7 +461,7 @@ struct PopoverView: View {
                         secondaryLimitReached: u.isWeeklyExhausted,
                         showsSecondaryMetric: hasHourlyWindow,
                         isLoading: false,
-                        icon: "logo-openai",
+                        icon: "service-mark",
                         label: "Codex",
                         primaryLabel: hasHourlyWindow ? formatWindowDuration(u.hourlyWindowSeconds) : "7d",
                         secondaryLabel: "7d",
@@ -483,7 +483,7 @@ struct PopoverView: View {
                         showsPrimaryMetric: true,
                         secondaryPercent: 0, secondaryLimitReached: false,
                         showsSecondaryMetric: true,
-                        isLoading: true, icon: "logo-openai",
+                        isLoading: true, icon: "service-mark",
                         label: "Codex", primaryLabel: "5h", secondaryLabel: "7d",
                         resetAt: nil, weeklyResetAt: nil, isRefreshing: true, onRefresh: {}
                     )
@@ -492,9 +492,9 @@ struct PopoverView: View {
                 }
             }
         } else if viewModel.isCodexRecovering {
-            loadingGauge(icon: "logo-openai", label: "Codex")
+            loadingGauge(icon: "service-mark", label: "Codex")
         } else {
-            connectGauge(icon: "logo-openai", label: "Codex") {
+            connectGauge(icon: "service-mark", label: "Codex") {
                 Task { await viewModel.signIn() }
             }
         }
@@ -513,7 +513,7 @@ struct PopoverView: View {
                         usedText: budgetValue(spend.used, unit: spend.currencyCode),
                         limitText: budgetValue(spend.limit, unit: spend.currencyCode),
                         unitLabel: spend.currencyCode?.uppercased() == "USD" ? String(localized: "monthly spend") : String(localized: "monthly allowance"),
-                        icon: "logo-claude", label: "Claude Code", resetAt: nil,
+                        icon: "service-mark", label: "Claude Code", resetAt: nil,
                         readingAt: u.fetchedAt,
                         isRefreshing: viewModel.isClaudeLoading,
                         onRefresh: { viewModel.manualRefresh() }
@@ -527,7 +527,7 @@ struct PopoverView: View {
                         secondaryLimitReached: (u.sevenDayUtilization ?? 0) >= 100,
                         showsSecondaryMetric: u.primaryMetric.kind != .sevenDay && u.sevenDayUtilization != nil,
                         isLoading: false,
-                        icon: "logo-claude",
+                        icon: "service-mark",
                         label: "Claude Code",
                         primaryLabel: u.primaryMetricLabel,
                         secondaryLabel: "7d",
@@ -546,15 +546,15 @@ struct PopoverView: View {
                     showsPrimaryMetric: true,
                     secondaryPercent: 0, secondaryLimitReached: false,
                     showsSecondaryMetric: true,
-                    isLoading: true, icon: "logo-claude",
+                    isLoading: true, icon: "service-mark",
                     label: "Claude Code", primaryLabel: "5h", secondaryLabel: "7d",
                     resetAt: nil, weeklyResetAt: nil, isRefreshing: true, onRefresh: {}
                 )
             }
         } else if viewModel.isClaudeRecovering {
-            loadingGauge(icon: "logo-claude", label: "Claude Code")
+            loadingGauge(icon: "service-mark", label: "Claude Code")
         } else {
-            connectGauge(icon: "logo-claude", label: "Claude Code") {
+            connectGauge(icon: "service-mark", label: "Claude Code") {
                 Task { await viewModel.signInClaude() }
             }
         }

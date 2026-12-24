@@ -16,11 +16,11 @@ final class TokenHistoryReviewTests: XCTestCase {
                         VStack(spacing: 8) {
                             Text("Sample data · iOS layout verification").font(.caption)
                             CodexResetNoticeBanner(announcement: CodexResetNotice.demoAnnouncement, openDetails: {}, dismiss: {}, loading: false)
-                            ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: width - 32,
+                            ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: width - 32,
                                 reading: DemoQuotaData.reading(.codex), connected: true, busy: false, error: nil,
                                 tokenHistory: history)
                             // Repeat the graph lower on the gradient to compare resting-cell visibility.
-                            ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: width - 32,
+                            ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: width - 32,
                                 reading: DemoQuotaData.reading(.codex), connected: true, busy: false, error: nil,
                                 tokenHistory: history)
                         }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
@@ -81,7 +81,7 @@ final class TokenHistoryReviewTests: XCTestCase {
         let previous = scene.windows.first(where: \.isKeyWindow)
         let history = try XCTUnwrap(DemoQuotaData.tokenHistory())
         let content = ScrollView {
-            ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 288,
+            ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 288,
                                     reading: DemoQuotaData.reading(.codex), connected: true,
                                     busy: false, error: nil, tokenHistory: history)
                 .padding(16)
@@ -131,10 +131,10 @@ final class TokenHistoryReviewTests: XCTestCase {
                     ScrollView {
                         VStack(spacing: 8) {
                             Text("Sample data · \(state.capitalized) state").font(.caption).foregroundStyle(.secondary)
-                            ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 361,
+                            ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 361,
                                 reading: DemoQuotaData.reading(.codex), connected: true, busy: false, error: nil,
                                 tokenHistory: history, tokenHistoryUnavailable: unavailable, tokenHistoryLoading: loading)
-                            ProviderDialCardContent(name: "Claude", icon: "logo-claude", availableWidth: 361,
+                            ProviderDialCardContent(name: "Claude", icon: "service-mark", availableWidth: 361,
                                 reading: DemoQuotaData.reading(.claude), connected: true, busy: false, error: nil)
                         }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
                     }.background { OverviewBackground().ignoresSafeArea() }

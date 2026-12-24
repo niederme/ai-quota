@@ -85,7 +85,7 @@ struct ServiceDetailView: View {
                     Image(systemName: "chevron.left").frame(width: 16, height: 16)
                 }
                 .buttonStyle(AnalyticsHoverButtonStyle()).accessibilityLabel("Back to overview").help("Back to overview")
-                Image(isCodex ? "logo-openai" : "logo-claude")
+                Image("service-mark")
                     .resizable().scaledToFit().frame(width: 22, height: 22)
                     .foregroundStyle(Color.gaugeAccent)
                 VStack(alignment: .leading, spacing: 2) {

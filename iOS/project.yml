@@ -118,7 +118,7 @@ targets:
     info:
       path: CopySignInCode/Info.plist
       properties:
-        CFBundleDisplayName: Copy Codex sign-in code
+        CFBundleDisplayName: Copy sign-in code
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SignInCodeKeychainGroup: $(AppIdentifierPrefix)com.niederme.AIQuota.SignInCode

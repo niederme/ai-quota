@@ -1,44 +1,44 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Claude & Codex usage, all in one place.": {
+    "Your AI usage, in one place.": {
       "comment": "AIQuota App Store screenshot 01. Campaign copy shown outside the device.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude und Codex auf einen Blick."
+            "value": "Deine KI-Nutzung auf einen Blick."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude y Codex de un vistazo."
+            "value": "Tu uso de la IA de un vistazo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude et Codex en un coup d’œil."
+            "value": "Votre usage de l’IA en un coup d’œil."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ClaudeとCodexの使用量をひと目で。"
+            "value": "AIの使用量をひと目で。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude와 Codex 사용량을 한눈에."
+            "value": "AI 사용량을 한눈에."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude e Codex em um só lugar."
+            "value": "Seu uso de IA em um só lugar."
           }
         }
       }
@@ -253,128 +253,128 @@
         }
       }
     },
-    "Now with enterprise account support, you can track your Claude and Codex usage at work alongside your personal accounts.": {
+    "Now with enterprise support. Track your work accounts alongside your personal ones.": {
       "comment": "AIQuota App Store screenshot 03. Campaign copy shown outside the device.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Mit Enterprise-Konten siehst du die Nutzung von Claude und Codex bei der Arbeit und privat an einem Ort."
+            "value": "Jetzt mit Enterprise-Unterstützung. Behalte berufliche und private Konten an einem Ort im Blick."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Con las cuentas de empresa, puedes ver tu uso personal y profesional de Claude y Codex en un solo lugar."
+            "value": "Ahora con cuentas de empresa. Sigue tus cuentas de trabajo junto a las personales."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Suivez votre utilisation de Claude et Codex sur vos comptes personnels et d’entreprise au même endroit."
+            "value": "Comptes d’entreprise désormais pris en charge. Suivez vos comptes pro à côté de vos comptes perso."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "企業アカウントにも対応。仕事用と個人用のClaudeとCodexの使用量をまとめて確認。"
+            "value": "企業アカウントにも対応。仕事用と個人用のアカウントをまとめて確認。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "기업 계정도 지원합니다. 업무용과 개인용 Claude 및 Codex 사용량을 한곳에서 확인하세요."
+            "value": "기업 계정도 지원합니다. 업무용 계정과 개인용 계정을 한곳에서 확인하세요."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Com o suporte a contas empresariais, você acompanha o uso do Claude e do Codex no trabalho e nas suas contas pessoais."
+            "value": "Agora com suporte a contas empresariais. Acompanhe suas contas de trabalho junto das pessoais."
           }
         }
       }
     },
-    "AIQuota shows how much of your Codex and Claude allowance is left, with reset times and alerts, right on your Lock Screen.": {
+    "AIQuota shows how much of your AI allowance is left, with reset times and alerts, right on your Lock Screen.": {
       "comment": "AIQuota App Store screenshot 02. Campaign copy shown outside the device.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Auf dem Sperrbildschirm siehst du dein Restkontingent für Codex und Claude, die nächsten Resets und deine Hinweise."
+            "value": "Auf dem Sperrbildschirm siehst du dein KI-Restkontingent, die nächsten Resets und deine Hinweise."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Consulta cuánto te queda de Codex y Claude, los próximos reinicios y los avisos en la pantalla de bloqueo."
+            "value": "Consulta cuánto te queda de tu cuota de IA, los próximos reinicios y los avisos en la pantalla de bloqueo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Consultez vos quotas restants pour Codex et Claude, les heures de réinitialisation et les alertes sur l’écran verrouillé."
+            "value": "Consultez vos quotas d’IA restants, les heures de réinitialisation et les alertes sur l’écran verrouillé."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "ロック画面でCodexとClaudeの残りの利用枠、リセット時刻、通知を確認できます。"
+            "value": "ロック画面でAIの残りの利用枠、リセット時刻、通知を確認できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "잠금 화면에서 Codex와 Claude의 남은 한도, 초기화 시간, 알림을 확인하세요."
+            "value": "잠금 화면에서 AI의 남은 한도, 초기화 시간, 알림을 확인하세요."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Veja quanto ainda pode usar do Codex e do Claude, os horários de renovação e os alertas na Tela Bloqueada."
+            "value": "Veja quanto ainda resta da sua cota de IA, os horários de renovação e os alertas na Tela Bloqueada."
           }
         }
       }
     },
-    "AIQuota shows how much of your Codex and Claude allowance is left, with reset times and alerts, right in your menu bar.": {
+    "AIQuota shows how much of your AI allowance is left, with reset times and alerts, right in your menu bar.": {
       "comment": "AIQuota App Store screenshot 02. Campaign copy shown outside the device.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "In der Menüleiste siehst du dein Restkontingent für Codex und Claude, die nächsten Resets und deine Hinweise."
+            "value": "In der Menüleiste siehst du dein KI-Restkontingent, die nächsten Resets und deine Hinweise."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Consulta cuánto te queda de Codex y Claude, los próximos reinicios y los avisos en la barra de menús."
+            "value": "Consulta cuánto te queda de tu cuota de IA, los próximos reinicios y los avisos en la barra de menús."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Vos quotas restants pour Codex et Claude, les heures de réinitialisation et les alertes sont dans la barre des menus."
+            "value": "Vos quotas d’IA restants, les heures de réinitialisation et les alertes sont dans la barre des menus."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "メニューバーでCodexとClaudeの残りの利用枠、リセット時刻、通知を確認できます。"
+            "value": "メニューバーでAIの残りの利用枠、リセット時刻、通知を確認できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "메뉴 막대에서 Codex와 Claude의 남은 한도, 초기화 시간, 알림을 확인하세요."
+            "value": "메뉴 막대에서 AI의 남은 한도, 초기화 시간, 알림을 확인하세요."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Veja quanto ainda pode usar do Codex e do Claude, os horários de renovação e os alertas na barra de menus."
+            "value": "Veja quanto ainda resta da sua cota de IA, os horários de renovação e os alertas na barra de menus."
           }
         }
       }
@@ -505,44 +505,44 @@
         }
       }
     },
-    "Claude Code & Codex Usage Tracking": {
+    "AI Usage Tracking": {
       "comment": "AIQuota App Store screenshot 06. Campaign copy shown outside the device.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Nutzung von Claude Code und Codex"
+            "value": "KI-Nutzung im Blick"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Control de uso de Claude Code y Codex"
+            "value": "Control de uso de IA"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Suivi de l’utilisation de Claude Code et Codex"
+            "value": "Suivi de l’usage de l’IA"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude CodeとCodexの使用量を管理"
+            "value": "AIの使用量を管理"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Claude Code 및 Codex 사용량 추적"
+            "value": "AI 사용량 추적"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Monitoramento de uso do Claude Code e do Codex"
+            "value": "Monitoramento de uso de IA"
           }
         }
       }

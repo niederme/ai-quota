@@ -93,7 +93,7 @@ struct OverviewView: View {
                             }, loading: codex.loading || claude.loading || resetNotice.fetching, wide: wide)
                         }
                         if codex.connected {
-                            ProviderDialCard(name: "Codex", icon: "logo-openai", availableWidth: min(geometry.size.width, 720) - 32, reading: codex.reading,
+                            ProviderDialCard(name: "Codex", icon: "service-mark", availableWidth: min(geometry.size.width, 720) - 32, reading: codex.reading,
                                              connected: codex.connected, busy: codex.loading, error: codex.error, failure: codex.connectionFailure,
                                              history: codex.history, historyUnavailable: codex.historyUnavailable,
                                              tokenHistory: codex.tokenHistory, tokenHistoryUnavailable: codex.tokenHistoryUnavailable, tokenHistoryLoading: codex.tokenHistoryLoading || (codex.busy && codex.tokenHistory == nil),
@@ -102,7 +102,7 @@ struct OverviewView: View {
                             }
                         }
                         if claude.connected {
-                            ProviderDialCard(name: "Claude", icon: "logo-claude", availableWidth: min(geometry.size.width, 720) - 32, reading: claude.reading,
+                            ProviderDialCard(name: "Claude", icon: "service-mark", availableWidth: min(geometry.size.width, 720) - 32, reading: claude.reading,
                                              connected: claude.connected, busy: claude.loading, error: claude.error, failure: claude.connectionFailure,
                                              onReconnect: { selectedService = .claudeAccount }) {
                                 selectedService = .claude
@@ -206,13 +206,13 @@ struct OverviewView: View {
                     MobileSettingsView(codex: codex, claude: claude, onboarding: onboarding)
                 case .codex:
                     if !codex.connected { ProbeView(model: codex) } else {
-                    ServiceDetailContent(name: "Codex", icon: "logo-openai", reading: codex.reading,
+                    ServiceDetailContent(name: "Codex", icon: "service-mark", reading: codex.reading,
                         connected: codex.connected, busy: codex.busy, error: codex.error,
                         failure: codex.connectionFailure, history: codex.history, historyUnavailable: codex.historyUnavailable, refresh: { codex.refresh() }) { ProbeView(model: codex, startsSignIn: true) }
                     }
                 case .claude:
                     if !claude.connected { ClaudeProbeView(model: claude) } else {
-                    ServiceDetailContent(name: "Claude", icon: "logo-claude", reading: claude.reading,
+                    ServiceDetailContent(name: "Claude", icon: "service-mark", reading: claude.reading,
                         connected: claude.connected, busy: claude.busy, error: claude.error,
                         failure: claude.connectionFailure, claudeAccount: claude,
                         refresh: { claude.refresh() }) { ClaudeProbeView(model: claude, startsSignIn: true) }

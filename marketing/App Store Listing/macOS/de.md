@@ -8,10 +8,10 @@ Copy each code block into the matching App Store Connect field. Name and Subtitl
 
 ### Name
 
-26 / 30 characters
+29 / 30 characters
 
 ```text
-AIQuota für Claude & Codex
+AIQuota – KI-Nutzung im Blick
 ```
 
 ### Subtitle
@@ -29,17 +29,17 @@ Limit kennen, im Flow bleiben
 167 / 170 characters
 
 ```text
-Eine Warnung vor dem Limit. Behalte Claude und Codex in der Menüleiste im Blick, erhalte Mitteilungen und sieh private und berufliche Accounts in Schreibtisch-Widgets.
+Eine Warnung vor dem Limit. Behalte deine KI-Nutzung in der Menüleiste im Blick, erhalte Mitteilungen und sieh private und berufliche Accounts in Schreibtisch-Widgets.
 ```
 
 ### Description
 
-2133 / 4000 characters
+2116 / 4000 characters
 
 ```text
 Kenne dein Limit, bevor es deinen Flow unterbricht.
 
-AIQuota zeigt deine Nutzung von Claude und Codex gemeinsam in der Menüleiste deines Mac. Sieh, wie viel deines Kontingents du verbraucht hast, wann es zurückgesetzt wird und wann du wieder loslegen kannst.
+AIQuota zeigt deine KI-Nutzung gesammelt in der Menüleiste deines Mac. Die App funktioniert mit Claude- und Codex-Accounts. Sieh, wie viel deines Kontingents du verbraucht hast und wann es zurückgesetzt wird.
 
 EINE WARNUNG VOR DEM LIMIT
 Erhalte Mitteilungen, sobald du deinen gewählten Schwellenwert erreichst und wenn dein Kontingent zurückgesetzt wird. Verbringe weniger Zeit auf Account-Seiten und mehr mit dem, woran du gerade arbeitest.
@@ -51,17 +51,17 @@ PRIVAT UND BERUFLICH, SEITE AN SEITE
 Behalte deine privaten Accounts neben denen, die du bei der Arbeit nutzt, einschließlich unterstützter Enterprise-Accounts. Verbinde mehrere Accounts pro Dienst, gib ihnen eindeutige Namen und ordne sie so an, wie du willst.
 
 DEIN KONTINGENT AUF EINEN BLICK
-Übersichtliche Anzeigen zeigen alle verfügbaren Nutzungszeitfenster zusammen. Prüfe Reset-Zeiten, Plandetails sowie Ausgaben oder Credits, sofern dein Account diese Angaben liefert. Verbinde Claude, Codex oder beide.
+Übersichtliche Anzeigen zeigen alle deine Nutzungslimits zusammen. Prüfe Reset-Zeiten, Plandetails sowie Ausgaben oder Credits, sofern dein Account diese Angaben liefert.
 
 DIREKT AUF DEINEM SCHREIBTISCH
-Wähle kleine, mittlere oder große Widgets für den Schreibtisch oder die Mitteilungszentrale, um einem Dienst zu folgen oder beide zusammen zu sehen.
+Wähle kleine, mittlere oder große Widgets für den Schreibtisch oder die Mitteilungszentrale, um einem Account zu folgen oder mehrere zusammen zu sehen.
 
 DEIN CODING-RHYTHMUS
-Entdecke bis zu ein Jahr Codex-Aktivität in einer täglichen Heatmap. Öffne einen Codex-Account für tägliche Nutzungsdiagramme nach Modell und nach App.
+Entdecke bis zu ein Jahr Coding-Aktivität in einer täglichen Heatmap, bei Accounts, die diese Daten liefern. Manche Accounts zeigen außerdem tägliche Nutzungsdiagramme nach Modell und nach App.
 
 Starte mit der geführten Einrichtung, um deine Accounts zu verbinden und deine Hinweise festzulegen.
 
-Erfordert macOS 15 oder neuer und einen unterstützten Claude- oder Codex-Account zur Anzeige deiner eigenen Nutzung. Verfügbare Limits, Reset-Zeiten und Account-Details hängen von deinem Anbieter und Plan ab. Hintergrundaktualisierungen der Widgets werden von macOS gesteuert.
+Erfordert macOS 15 oder neuer und einen unterstützten Account zur Anzeige deiner eigenen Nutzung. Verfügbare Limits, Reset-Zeiten und Account-Details hängen von deinem Anbieter und Plan ab. Hintergrundaktualisierungen der Widgets werden von macOS gesteuert.
 
 AIQuota ist eine unabhängige App und steht in keiner Verbindung zu OpenAI oder Anthropic.
 ```
