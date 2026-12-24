@@ -474,6 +474,29 @@ extension WidgetAccountConfigurationTests {
         XCTAssertEqual(AccountsLockView.labels(for: [], showAccountNames: true, width: 160), [])
     }
 
+    func testLockScreenLabelsFallBackToServicesWhenBothWouldMatch() {
+        func account(_ service: QuotaService, label: String, id: String = "a") -> WidgetAccountContent {
+            WidgetAccountContent(id: "\(service.rawValue):\(id)", value: .init(service: service, reading: nil, needsApp: false), label: label)
+        }
+        // "Codex Personal" and "Claude Personal" don't fit, and "Personal" twice says nothing.
+        let same = [account(.codex, label: "Personal"), account(.claude, label: "Personal")]
+        XCTAssertEqual(AccountsLockView.labels(for: same, showAccountNames: true, width: 160), ["Codex", "Claude"])
+        // Case and accents don't make two names different.
+        let nearly = [account(.codex, label: "Personal"), account(.claude, label: "personal")]
+        XCTAssertEqual(AccountsLockView.labels(for: nearly, showAccountNames: true, width: 160), ["Codex", "Claude"])
+        // With room for the service in front, the labels already differ.
+        XCTAssertEqual(AccountsLockView.labels(for: same, showAccountNames: true, width: 320), ["Codex Personal", "Claude Personal"])
+        let short = [account(.codex, label: "Work"), account(.claude, label: "Work")]
+        XCTAssertEqual(AccountsLockView.labels(for: short, showAccountNames: true, width: 160), ["Codex Work", "Claude Work"])
+        // Different names stay as written.
+        let different = [account(.codex, label: "Personal"), account(.claude, label: "Consulting")]
+        XCTAssertEqual(AccountsLockView.labels(for: different, showAccountNames: true, width: 160), ["Personal", "Consulting"])
+        // Two accounts of one service with one name keep it: the service wouldn't tell them apart either.
+        let twins = [account(.claude, label: "Personal", id: "a"), account(.claude, label: "Personal", id: "b")]
+        XCTAssertEqual(AccountsLockView.labels(for: twins, showAccountNames: true, width: 160), ["Personal", "Personal"])
+        XCTAssertEqual(AccountsLockView.labels(for: twins, showAccountNames: false, width: 160), ["Claude", "Claude"])
+    }
+
     @MainActor func testNamePreferenceRendersAcrossCompactFamilies() throws {
         let now = Date.now
         let reading = QuotaReading(fetchedAt: now,

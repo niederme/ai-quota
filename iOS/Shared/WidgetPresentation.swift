@@ -279,12 +279,6 @@ struct AccountWidgetDial: View {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: glyphSize))
         } else if reading?.metadata?.plan == "Demo" {
             Text("Demo").font(.system(size: size * 0.13, weight: .medium))
-        } else if curvedCaption {
-            // The circular Lock Screen dial has no room for a name, so its centre
-            // says which service it is: "Cx" or "Cl".
-            Text(verbatim: account.value.service.shortMark)
-                .font(.system(size: size * (modelSegment == nil ? 0.2 : 0.17), weight: .semibold))
-                .lineLimit(1).fixedSize()
         } else {
             Image(account.value.service.logo, bundle: Bundle(for: WidgetResourceAnchor.self)).renderingMode(.template).resizable().scaledToFit().frame(width: glyphSize, height: glyphSize)
         }

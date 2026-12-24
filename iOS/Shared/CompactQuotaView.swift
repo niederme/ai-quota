@@ -152,17 +152,22 @@ struct AccountsLockView: View {
     private static func warns(_ account: WidgetAccountContent) -> Bool { (account.worstPercent ?? 0) >= 85 }
     /// "Codex Work" rather than "Work", but only when every label still fits on
     /// one line in its half of the widget; otherwise the names stay as written.
+    /// Two different services that would end up with the same label ("Personal"
+    /// twice) show their service names instead, so the dials can be told apart.
     static func labels(for accounts: [WidgetAccountContent], showAccountNames: Bool, width: CGFloat) -> [String] {
         let plain = accounts.map { $0.lockScreenName(showAccountNames: showAccountNames) }
         guard showAccountNames, !accounts.isEmpty else { return plain }
         let full = accounts.map { $0.lockScreenName(showAccountNames: true, withService: true) }
-        guard full != plain else { return plain }
         let column = width / CGFloat(accounts.count) - 4
         let font = UIFont.systemFont(ofSize: labelSize, weight: .medium)
         let fits = zip(accounts, full).allSatisfy { account, text in
             ceil((text as NSString).size(withAttributes: [.font: font]).width) + (warns(account) ? 11 : 0) <= column
         }
-        return fits ? full : plain
+        let chosen = fits ? full : plain
+        guard accounts.count == 2, accounts[0].value.service != accounts[1].value.service,
+              chosen[0].compare(chosen[1], options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        else { return chosen }
+        return accounts.map(\.value.service.name)
     }
     var body: some View {
         GeometryReader { geometry in

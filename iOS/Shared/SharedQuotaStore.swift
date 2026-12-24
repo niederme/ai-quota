@@ -7,8 +7,6 @@ enum QuotaService: String, Codable, CaseIterable, Sendable {
     case codex, claude
     var name: String { self == .codex ? "Codex" : "Claude" }
     var logo: String { "service-mark" }
-    /// Two-letter mark for places too small for the name. Never translated.
-    var shortMark: String { self == .codex ? "Cx" : "Cl" }
     var url: URL { URL(string: "aiquota-probe://\(rawValue)")! }
 }
 protocol QuotaCredentials: Codable, Sendable {
