@@ -438,16 +438,40 @@ extension WidgetAccountConfigurationTests {
         XCTAssertFalse(CompactConfiguration().showAccountNames)
     }
 
-    func testLockScreenNamesLeaveServiceToTheLogo() {
+    func testLockScreenNamesAlwaysSayWhichService() {
         func account(_ service: QuotaService, label: String) -> WidgetAccountContent {
-            WidgetAccountContent(id: "\(service.rawValue):work", value: .init(service: service, reading: nil, needsApp: false), label: label)
+            WidgetAccountContent(id: "\(service.rawValue):\(label)", value: .init(service: service, reading: nil, needsApp: false), label: label)
         }
+        // A name is shown as the person wrote it.
         XCTAssertEqual(account(.codex, label: "Personal").lockScreenName(showAccountNames: true), "Personal")
-        XCTAssertEqual(account(.codex, label: "Codex · Work").lockScreenName(showAccountNames: true), "Work")
-        XCTAssertEqual(account(.claude, label: "Claude Work").lockScreenName(showAccountNames: true), "Work")
-        // Hidden or missing names fall back to the plan, then the service.
+        XCTAssertEqual(account(.codex, label: "Codex · Work").lockScreenName(showAccountNames: true), "Codex · Work")
+        XCTAssertEqual(account(.claude, label: "Claude Work").lockScreenName(showAccountNames: true), "Claude Work")
+        // Hidden or missing names are the service, never the plan.
         XCTAssertEqual(account(.codex, label: "Personal").lockScreenName(showAccountNames: false), "Codex")
         XCTAssertEqual(account(.claude, label: "").lockScreenName(showAccountNames: true), "Claude")
+        let pro = WidgetAccountContent(id: "claude:pro", value: .init(service: .claude,
+            reading: QuotaReading(fetchedAt: .now, shortTerm: nil, weekly: nil, metadata: AccountMetadata(plan: "pro", balanceUSD: nil, usageSpent: nil, usageCurrency: nil)), needsApp: false))
+        XCTAssertEqual(pro.lockScreenName(showAccountNames: true), "Claude")
+        XCTAssertEqual(pro.lockScreenName(showAccountNames: false), "Claude")
+        // The service goes in front only of a name that doesn't mention it.
+        XCTAssertEqual(account(.codex, label: "Work").lockScreenName(showAccountNames: true, withService: true), "Codex Work")
+        XCTAssertEqual(account(.claude, label: "Claude Work").lockScreenName(showAccountNames: true, withService: true), "Claude Work")
+        XCTAssertEqual(account(.claude, label: "").lockScreenName(showAccountNames: true, withService: true), "Claude")
+    }
+
+    func testLockScreenLabelsAddServiceOnlyWhenEveryLabelFits() {
+        func account(_ service: QuotaService, label: String) -> WidgetAccountContent {
+            WidgetAccountContent(id: "\(service.rawValue):\(label)", value: .init(service: service, reading: nil, needsApp: false), label: label)
+        }
+        let short = [account(.codex, label: "Work"), account(.claude, label: "Home")]
+        XCTAssertEqual(AccountsLockView.labels(for: short, showAccountNames: true, width: 160), ["Codex Work", "Claude Home"])
+        XCTAssertEqual(AccountsLockView.labels(for: short, showAccountNames: false, width: 160), ["Codex", "Claude"])
+        // One label too long for its half keeps both as written, so the pair stays consistent.
+        let long = [account(.codex, label: "Work"), account(.claude, label: "Consulting Team")]
+        XCTAssertEqual(AccountsLockView.labels(for: long, showAccountNames: true, width: 160), ["Work", "Consulting Team"])
+        // A single dial has the whole width.
+        XCTAssertEqual(AccountsLockView.labels(for: [long[1]], showAccountNames: true, width: 160), ["Claude Consulting Team"])
+        XCTAssertEqual(AccountsLockView.labels(for: [], showAccountNames: true, width: 160), [])
     }
 
     @MainActor func testNamePreferenceRendersAcrossCompactFamilies() throws {

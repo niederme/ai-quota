@@ -24,22 +24,20 @@ struct WidgetAccountContent: Identifiable, Sendable {
     func compactName(showAccountNames: Bool) -> String {
         showAccountNames ? name : AccountPresentation.resolve(.init(key: id, service: value.service.name, label: "", plan: value.reading?.metadata?.displayPlan), among: []).notificationTitle
     }
-    /// Lock Screen dials already show the service logo, so the label is only
-    /// the account's own name, falling back to its plan ("Pro", "Max") when the
-    /// name is hidden or was never set.
-    func lockScreenName(showAccountNames: Bool) -> String {
+    /// The label under a Lock Screen dial always says which service the dial is.
+    /// With no name of its own (or names hidden) that is the service; otherwise
+    /// it is the name as the person wrote it. `withService` puts the service in
+    /// front of a name that doesn't already mention it ("Codex Work"); callers
+    /// ask for that only where it fits on one line.
+    func lockScreenName(showAccountNames: Bool, withService: Bool = false) -> String {
         let service = value.service.name
         let presentation = AccountPresentation.resolve(.init(key: id, service: service, label: label,
             plan: value.reading?.metadata?.displayPlan), among: [])
-        if showAccountNames, var alias = presentation.alias {
-            for prefix in ["\(service) · ", "\(service) "] where alias.hasPrefix(prefix) {
-                alias = String(alias.dropFirst(prefix.count))
-                break
-            }
-            let trimmed = alias.trimmingCharacters(in: .whitespaces)
-            if !trimmed.isEmpty { return trimmed }
+        guard showAccountNames, let alias = presentation.alias?.trimmingCharacters(in: .whitespaces), !alias.isEmpty else { return service }
+        if withService, alias.range(of: service, options: [.caseInsensitive, .diacriticInsensitive]) == nil {
+            return "\(service) \(alias)"
         }
-        return presentation.plan ?? service
+        return alias
     }
     var identitySubtitle: String? {
         guard value.reading != nil || !label.isEmpty else { return nil }
@@ -281,6 +279,12 @@ struct AccountWidgetDial: View {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: glyphSize))
         } else if reading?.metadata?.plan == "Demo" {
             Text("Demo").font(.system(size: size * 0.13, weight: .medium))
+        } else if curvedCaption {
+            // The circular Lock Screen dial has no room for a name, so its centre
+            // says which service it is: "Cx" or "Cl".
+            Text(verbatim: account.value.service.shortMark)
+                .font(.system(size: size * (modelSegment == nil ? 0.2 : 0.17), weight: .semibold))
+                .lineLimit(1).fixedSize()
         } else {
             Image(account.value.service.logo, bundle: Bundle(for: WidgetResourceAnchor.self)).renderingMode(.template).resizable().scaledToFit().frame(width: glyphSize, height: glyphSize)
         }
