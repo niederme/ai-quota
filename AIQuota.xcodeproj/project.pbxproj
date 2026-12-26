@@ -121,6 +121,7 @@
 		8216D0F3164D0E0251628667 /* DemoQuotaData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F67E72577EE3060D479BB8A0 /* DemoQuotaData.swift */; };
 		8237E8B55D13A06CEF7E9B58 /* MobileQuotaInsightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15D8685BD3594ED428F7B3C3 /* MobileQuotaInsightTests.swift */; };
 		8345576EE21F0AB14ECE70BD /* MobileAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEF02E14FDE3406AB3CFB999 /* MobileAnalyticsTests.swift */; };
+		87E7344C5C18BE8E8F309F2F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 652482B3FBA0A241F21DF910 /* PrivacyInfo.xcprivacy */; };
 		8828EA515EF0D8B3DC3288A9 /* AccountRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD33CA5FBBEE3CA3B3060EB /* AccountRegistryTests.swift */; };
 		88EEEE7F5FB64436900693AD /* LockScreenResetPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B0E5DE08ACE9177CD91F9C /* LockScreenResetPresentation.swift */; };
 		8A411DE18F08C54C94DD92E6 /* MobileAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D95553FAC04DFF7EC1268BF /* MobileAnalytics.swift */; };
@@ -129,6 +130,7 @@
 		924F0EB6579EBF80E4C0FF46 /* WidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1F18DB5A7FD4515D863D71 /* WidgetIntent.swift */; };
 		92585202E96046BAB9CFF37E /* QuotaTimelineProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD5E0D36B8FCEF6F2E97EFA /* QuotaTimelineProvider.swift */; };
 		92C5CD5A911ED25F3C88D445 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544AA7837A218AFDE7979ECA /* OverviewView.swift */; };
+		93FB0B2D9155704C57FE11A8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 652482B3FBA0A241F21DF910 /* PrivacyInfo.xcprivacy */; };
 		94EB3B6AC94DDB40E367306C /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EDE2263EBEB7008EF6988081 /* WebKit.framework */; };
 		9570DF9FAB2695EF6124AF27 /* SignInCodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA990197CB437869D146B21C /* SignInCodeStore.swift */; };
 		95C210358D2B3050E49BA333 /* ClaudeAnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7478EF1D21286EACF2376DC4 /* ClaudeAnalyticsView.swift */; };
@@ -901,6 +903,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 32BF432C6F21647FFE372D58 /* Build configuration list for PBXNativeTarget "AIQuota" */;
 			buildPhases = (
+				1A1E840C6EF5EAF5819F9776 /* Copy local Firebase configuration */,
 				AEE023DFD7EC2C6153008C62 /* Sources */,
 				906B2306FDF27E3FE30B791C /* Resources */,
 				DD66FB466AD2525FA8FE8DAE /* Frameworks */,
@@ -1024,6 +1027,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = BBE75612FED321B63C81BF27 /* Build configuration list for PBXNativeTarget "AIQuotaStore" */;
 			buildPhases = (
+				250581ACAE52D0D2C0FABA7C /* Copy local Firebase configuration */,
 				A3863D1B69B89798C715FD82 /* Sources */,
 				255665685D706014E15B0F2E /* Resources */,
 				3DD90B5ACC77B85E6C058389 /* Frameworks */,
@@ -1184,6 +1188,7 @@
 				5D5FB5B02ADE5849EDD7D764 /* AppIcon.icon in Resources */,
 				588EA4A84FC234A5AE6FFB86 /* Assets.xcassets in Resources */,
 				FF921DDD8B38924598471E25 /* Localizable.xcstrings in Resources */,
+				93FB0B2D9155704C57FE11A8 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1221,6 +1226,7 @@
 				B634179F85F5BA71ADF5A25D /* AppIcon.icon in Resources */,
 				96ECF77AF4F522CAF9619D23 /* Assets.xcassets in Resources */,
 				9DA8B410D13824BF716A4A3B /* Localizable.xcstrings in Resources */,
+				87E7344C5C18BE8E8F309F2F /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1258,6 +1264,50 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		1A1E840C6EF5EAF5819F9776 /* Copy local Firebase configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/AIQuota/Resources",
+				"$(SRCROOT)/iOS/Resources",
+			);
+			name = "Copy local Firebase configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "config_destination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nconfig_source=\"\"\nfor candidate in \"$SRCROOT/AIQuota/Resources/GoogleService-Info.plist\" \"$SRCROOT/iOS/Resources/GoogleService-Info.plist\"; do\n  if [ -f \"$candidate\" ]; then\n    config_source=\"$candidate\"\n    break\n  fi\ndone\nif [ -n \"$config_source\" ]; then\n  mkdir -p \"$(dirname \"$config_destination\")\"\n  cp \"$config_source\" \"$config_destination\"\nelse\n  rm -f \"$config_destination\"\n  echo \"warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics\"\nfi\n";
+		};
+		250581ACAE52D0D2C0FABA7C /* Copy local Firebase configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/AIQuota/Resources",
+				"$(SRCROOT)/iOS/Resources",
+			);
+			name = "Copy local Firebase configuration";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "config_destination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nconfig_source=\"\"\nfor candidate in \"$SRCROOT/AIQuota/Resources/GoogleService-Info.plist\" \"$SRCROOT/iOS/Resources/GoogleService-Info.plist\"; do\n  if [ -f \"$candidate\" ]; then\n    config_source=\"$candidate\"\n    break\n  fi\ndone\nif [ -n \"$config_source\" ]; then\n  mkdir -p \"$(dirname \"$config_destination\")\"\n  cp \"$config_source\" \"$config_destination\"\nelse\n  rm -f \"$config_destination\"\n  echo \"warning: GoogleService-Info.plist not found in AIQuota/Resources or iOS/Resources; this build cannot send analytics\"\nfi\n";
+		};
 		7F451EEA869DE82AE315B5CB /* Copy local Firebase configuration */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;

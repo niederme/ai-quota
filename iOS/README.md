@@ -133,7 +133,7 @@ parameter values, not GA4's built-in Platform or Device category labels. Older
 Mac versions do not send this tag; users need a release with the updated client.
 Credentials, account identifiers, quota readings, and error messages are never
 passed to analytics. IDFA support, IDFV collection, ad personalization, and
-automatic screen reporting are disabled. Widgets do not link Firebase.
+automatic screen reporting are disabled. Widgets do not link Firebase. The Mac targets bundle the same privacy manifest.
 The app privacy manifest declares product interaction, a random installation
 identifier, coarse location derived by Firebase from masked IP addresses, and SDK
 diagnostics for analytics, without linking to an account or advertising tracking.

@@ -239,6 +239,10 @@ The iOS integration and shared `ios` / `macos` event tags were merged in
 in Firebase DebugView on September 22, 2026; this verification did not ship an
 app release. The changes shipped to users with AIQuota 2.0.
 
+Mac builds from about 1.9.17 through 2.1 did not bundle the Firebase configuration,
+so they sent no analytics regardless of the setting. Mac builds now copy the same
+local `GoogleService-Info.plist` the iOS app uses.
+
 Historical Mac events remain intact but are not retroactively platform-tagged.
 A combined historical and newly tagged Mac report remains unresolved. See the
 [analytics setup and reporting notes](iOS/README.md#anonymous-usage-analytics)
