@@ -382,7 +382,7 @@ final class OverviewLayoutReviewTests: XCTestCase {
         let reading = try sample()
         for typeSize in [DynamicTypeSize.large, .xxxLarge, .accessibility3] {
             func size(busy: Bool) throws -> CGSize {
-                let card = ProviderDialCardContent(name: "Claude", icon: "logo-claude", availableWidth: 370,
+                let card = ProviderDialCardContent(name: "Claude", icon: "service-mark", availableWidth: 370,
                     reading: reading, connected: true, busy: busy, error: nil)
                     .frame(width: 370).environment(\.dynamicTypeSize, typeSize)
                 return try XCTUnwrap(ImageRenderer(content: card).uiImage).size
@@ -393,7 +393,7 @@ final class OverviewLayoutReviewTests: XCTestCase {
     @MainActor func testDisconnectedAndExpiredCardsOfferConnectionAction() throws {
         for expired in [false, true] {
             for size in [DynamicTypeSize.large, .accessibility3] {
-                let view = ProviderDialCardContent(name: "Claude Code", icon: "logo-claude", availableWidth: 362,
+                let view = ProviderDialCardContent(name: "Claude Code", icon: "service-mark", availableWidth: 362,
                     reading: expired ? try sample() : nil, connected: expired, busy: false, error: nil,
                     failure: expired ? .reconnect : nil, onOpen: {}, onReconnect: {})
                     .frame(width: 362).padding(20)
@@ -421,7 +421,7 @@ final class OverviewLayoutReviewTests: XCTestCase {
             {"fetchedAt":\(Date.now.timeIntervalSinceReferenceDate),"shortTerm":{"usedPercent":\(percent),"durationSeconds":18000,"resetsAt":800003600},"weekly":{"usedPercent":47,"durationSeconds":604800,"resetsAt":800086400},"metadata":{"plan":"Plus","balanceUSD":9.75,"usageSpent":93.77,"usageCurrency":"USD"}}
             """
             let reading = try JSONDecoder().decode(QuotaReading.self, from: Data(raw.utf8))
-            let view = ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 362,
+            let view = ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 362,
                 reading: reading, connected: true, busy: false, error: nil)
                 .frame(width: 362).padding(20)
                 .background(Color(uiColor: .systemGroupedBackground))
@@ -516,7 +516,7 @@ final class ConnectionStateTests: XCTestCase {
         )
     }
     @MainActor func testRenewalStateRender() throws {
-        let content = ProviderDialCardContent(name: "Claude", icon: "logo-claude", availableWidth: 362,
+        let content = ProviderDialCardContent(name: "Claude", icon: "service-mark", availableWidth: 362,
             reading: try sample(), connected: true, busy: false, error: nil, failure: .renewal)
             .frame(width: 362).padding(20).background(Color(uiColor: .systemGroupedBackground))
             .environment(\.colorScheme, .dark)

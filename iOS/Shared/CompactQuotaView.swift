@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import MobileAccessCore
 
 struct ProviderReading: Sendable {
@@ -146,24 +147,50 @@ struct AccountsLockView: View {
     let accounts: [WidgetAccountContent]
     let date: Date
     var showAccountNames = false
+    static let labelSize: CGFloat = 11
+    private var shown: [WidgetAccountContent] { Array(accounts.prefix(2)) }
+    private static func warns(_ account: WidgetAccountContent) -> Bool { (account.worstPercent ?? 0) >= 85 }
+    /// "Codex Work" rather than "Work", but only when every label still fits on
+    /// one line in its half of the widget; otherwise the names stay as written.
+    /// Two different services that would end up with the same label ("Personal"
+    /// twice) show their service names instead, so the dials can be told apart.
+    static func labels(for accounts: [WidgetAccountContent], showAccountNames: Bool, width: CGFloat) -> [String] {
+        let plain = accounts.map { $0.lockScreenName(showAccountNames: showAccountNames) }
+        guard showAccountNames, !accounts.isEmpty else { return plain }
+        let full = accounts.map { $0.lockScreenName(showAccountNames: true, withService: true) }
+        let column = width / CGFloat(accounts.count) - 4
+        let font = UIFont.systemFont(ofSize: labelSize, weight: .medium)
+        let fits = zip(accounts, full).allSatisfy { account, text in
+            ceil((text as NSString).size(withAttributes: [.font: font]).width) + (warns(account) ? 11 : 0) <= column
+        }
+        let chosen = fits ? full : plain
+        guard accounts.count == 2, accounts[0].value.service != accounts[1].value.service,
+              chosen[0].compare(chosen[1], options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        else { return chosen }
+        return accounts.map(\.value.service.name)
+    }
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(accounts.prefix(2))) { account in
-                Link(destination: account.url) {
-                    // The ring is open at the bottom, so stacking the label under the
-                    // dial's full square left ~12 pt of air. Lift it so the caps sit
-                    // ~5 pt below the ring ends and read as one object with the dial.
-                    VStack(spacing: -6.5) {
-                        AccountWidgetDial(account: account, date: date, size: 56, readings: false, compact: true, vibrant: true)
-                        HStack(spacing: 2) {
-                            if (account.worstPercent ?? 0) >= 85 { Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 8)) }
-                            Text(account.lockScreenName(showAccountNames: showAccountNames)).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                        }
-                    }.frame(maxWidth: .infinity)
+        GeometryReader { geometry in
+            let labels = Self.labels(for: shown, showAccountNames: showAccountNames, width: geometry.size.width)
+            HStack(spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, account in
+                    Link(destination: account.url) {
+                        // The ring is open at the bottom, so stacking the label under the
+                        // dial's full square left ~12 pt of air. Lift it so the caps sit
+                        // ~5 pt below the ring ends and read as one object with the dial.
+                        VStack(spacing: -6.5) {
+                            AccountWidgetDial(account: account, date: date, size: 56, readings: false, compact: true, vibrant: true)
+                            HStack(spacing: 2) {
+                                if Self.warns(account) { Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 8)) }
+                                Text(verbatim: labels[index]).font(.system(size: Self.labelSize, weight: .medium)).lineLimit(1)
+                            }
+                        }.frame(maxWidth: .infinity)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(account.accessibility(at: date, showAccountNames: showAccountNames))
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(account.accessibility(at: date, showAccountNames: showAccountNames))
             }
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }.buttonStyle(.plain)
     }
 }

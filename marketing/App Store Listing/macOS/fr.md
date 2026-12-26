@@ -8,10 +8,10 @@ Copy each code block into the matching App Store Connect field. Name and Subtitl
 
 ### Name
 
-30 / 30 characters
+26 / 30 characters
 
 ```text
-AIQuota – Suivi Claude & Codex
+AIQuota – Suivi d’usage IA
 ```
 
 ### Subtitle
@@ -26,20 +26,20 @@ Gardez un œil sur vos limites
 
 ### Promotional Text
 
-168 / 170 characters
+157 / 170 characters
 
 ```text
-Une alerte avant d’atteindre votre limite. Suivez Claude et Codex depuis la barre des menus, recevez des alertes et gardez comptes perso et pro en vue avec des widgets.
+Une alerte avant la limite. Suivez votre usage de l’IA depuis la barre des menus, recevez des alertes et gardez comptes perso et pro en vue avec des widgets.
 ```
 
 ### Description
 
-2235 / 4000 characters
+2217 / 4000 characters
 
 ```text
 Connaissez vos limites avant qu’elles ne coupent votre élan.
 
-AIQuota réunit votre utilisation de Claude et Codex dans la barre des menus de votre Mac. Voyez la part de votre quota déjà utilisée, quand il se réinitialise et quand vous pourrez de nouveau travailler.
+AIQuota réunit votre usage de l’IA dans la barre des menus de votre Mac. L’app fonctionne avec les comptes Claude et Codex. Voyez la part de votre quota déjà utilisée et quand il se réinitialise.
 
 UNE ALERTE AVANT LA LIMITE
 Recevez des notifications lorsque vous atteignez le seuil d’utilisation de votre choix et lorsque votre quota se réinitialise. Passez moins de temps sur les pages de vos comptes et plus sur ce que vous créez.
@@ -51,17 +51,17 @@ PERSO ET PRO, CÔTE À CÔTE
 Gardez vos comptes personnels à côté de ceux que vous utilisez au travail, y compris les comptes d’entreprise pris en charge. Connectez plusieurs comptes par service, donnez-leur des noms faciles à reconnaître et organisez-les à votre façon.
 
 VOTRE QUOTA EN UN COUP D’ŒIL
-Des jauges claires affichent ensemble toutes vos fenêtres d’utilisation disponibles. Consultez les heures de réinitialisation, les détails du forfait et, si votre compte le permet, vos dépenses ou vos crédits. Connectez Claude, Codex ou les deux.
+Des jauges claires affichent ensemble chacune de vos limites d’utilisation. Consultez les heures de réinitialisation, les détails du forfait et, si votre compte le permet, vos dépenses ou vos crédits.
 
 DIRECTEMENT SUR LE BUREAU
-Choisissez des widgets petits, moyens ou grands pour le bureau ou le centre de notifications, pour suivre un service ou voir les deux ensemble.
+Choisissez des widgets petits, moyens ou grands pour le bureau ou le centre de notifications, pour suivre un compte ou en voir plusieurs à la fois.
 
 VOTRE RYTHME DE CODE
-Explorez jusqu’à un an d’activité Codex dans une carte de chaleur quotidienne. Ouvrez un compte Codex pour voir des graphiques d’utilisation quotidienne par modèle et par app.
+Explorez jusqu’à un an d’activité de code dans une carte de chaleur quotidienne, pour les comptes qui fournissent ces données. Certains comptes affichent aussi des graphiques d’utilisation quotidienne par modèle et par app.
 
 Commencez par la configuration guidée pour connecter vos comptes et choisir vos alertes.
 
-Nécessite macOS 15 ou version ultérieure et un compte Claude ou Codex compatible pour afficher votre propre utilisation. Les limites disponibles, les heures de réinitialisation et les détails du compte dépendent de votre fournisseur et de votre forfait. Les mises à jour des widgets en arrière-plan sont gérées par macOS.
+Nécessite macOS 15 ou version ultérieure et un compte compatible pour afficher votre propre utilisation. Les limites disponibles, les heures de réinitialisation et les détails du compte dépendent de votre fournisseur et de votre forfait. Les mises à jour des widgets en arrière-plan sont gérées par macOS.
 
 AIQuota est une app indépendante, non affiliée à OpenAI ni à Anthropic.
 ```

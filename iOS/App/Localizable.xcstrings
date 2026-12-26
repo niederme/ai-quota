@@ -5654,42 +5654,42 @@
         }
       }
     },
-    "Copy Codex sign-in code" : {
+    "Copy sign-in code" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex-Anmeldecode kopieren"
+            "value" : "Anmeldecode kopieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar código de inicio de sesión de Codex"
+            "value" : "Copiar código de inicio de sesión"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copier le code de connexion Codex"
+            "value" : "Copier le code de connexion"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codexのサインインコードをコピー"
+            "value" : "サインインコードをコピー"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codex 로그인 코드 복사"
+            "value" : "로그인 코드 복사"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar Código de Início de Sessão do Codex"
+            "value" : "Copiar Código de Início de Sessão"
           }
         }
       }

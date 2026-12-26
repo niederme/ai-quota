@@ -86,7 +86,7 @@ final class BaseScreenReviewTests: XCTestCase {
             let displayedHistory = name == "empty"
                 ? try CodexUsageHistory.decode(Data("{\"data\":[]}".utf8), now: now) : history
             let content = ServiceAccountSheet(showsClose: false) {
-                ServiceDetailContent(name: "Codex", icon: "logo-openai", reading: displayedReading,
+                ServiceDetailContent(name: "Codex", icon: "service-mark", reading: displayedReading,
                     connected: true, busy: name == "refresh-error", error: name == "refresh-error" ? "Couldn’t refresh. Saved reading retained." : nil, failure: name == "failed" ? .reconnect : nil, history: displayedHistory, historyUnavailable: name == "failed", refresh: {}) { Text("Account") }
             }.environment(\.colorScheme, scheme).environment(\.dynamicTypeSize, size)
             let window = UIWindow(windowScene: scene)
@@ -115,7 +115,7 @@ final class BaseScreenReviewTests: XCTestCase {
         let previous = scene.windows.first(where: \.isKeyWindow)
         for (name, scheme, size) in [("dark", ColorScheme.dark, DynamicTypeSize.large), ("light", .light, .large), ("accessible", .dark, .accessibility3)] {
             let content = ServiceAccountSheet(showsClose: false) {
-                ServiceDetailContent(name: "Codex", icon: "logo-openai", reading: reading,
+                ServiceDetailContent(name: "Codex", icon: "service-mark", reading: reading,
                     connected: true, busy: true, error: nil, failure: nil, history: history, refresh: {}) { Text("Account") }
             }.environment(\.colorScheme, scheme).environment(\.dynamicTypeSize, size)
             let window = UIWindow(windowScene: scene)
@@ -147,7 +147,7 @@ final class BaseScreenReviewTests: XCTestCase {
             {"fetchedAt":\(now.timeIntervalSinceReferenceDate),"metadata":{"plan":"Enterprise workspace with a long reported name"}}
             """.utf8))
             let content = ServiceAccountSheet(showsClose: false) {
-                ServiceDetailContent(name: "Claude", icon: "logo-claude", reading: name == "missing" ? nil : name == "long-plan" ? longPlan : reading,
+                ServiceDetailContent(name: "Claude", icon: "service-mark", reading: name == "missing" ? nil : name == "long-plan" ? longPlan : reading,
                     connected: true, busy: name == "refresh-error", error: name == "refresh-error" ? "Couldn’t refresh. Saved reading retained." : nil, failure: nil, history: history, refresh: {}) { Text("Account") }
             }.environment(\.colorScheme, scheme).environment(\.dynamicTypeSize, size)
             let window = UIWindow(windowScene: scene)
@@ -213,7 +213,7 @@ final class BaseScreenReviewTests: XCTestCase {
                         if service == "Settings" {
                             MobileSettingsView(codex: ProbeModel(), claude: ClaudeProbeModel(), onboarding: OnboardingProgress())
                         } else {
-                        ServiceDetailContent(name: service, icon: service == "Codex" ? "logo-openai" : "logo-claude",
+                        ServiceDetailContent(name: service, icon: "service-mark",
                             reading: nil, connected: false, busy: false, error: nil, failure: nil, refresh: {}) {
                             if service == "Codex" { ProbeView(model: ProbeModel()) }
                             else { ClaudeProbeView(model: ClaudeProbeModel()) }

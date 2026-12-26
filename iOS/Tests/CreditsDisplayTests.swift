@@ -13,7 +13,7 @@ final class CreditsDisplayTests: XCTestCase {
                     let reading = QuotaReading(fetchedAt: Date(timeIntervalSince1970: 0), shortTerm: nil, weekly: weekly,
                         metadata: AccountMetadata(plan: "Pro", balanceUSD: 25, usageSpent: spent, usageCurrency: currency))
                     let content = ProviderDialCardContent(name: name,
-                        icon: name == "Codex" ? "logo-openai" : "logo-claude", availableWidth: width,
+                        icon: "service-mark", availableWidth: width,
                         reading: reading, connected: true, busy: false, error: nil)
                         .frame(width: width).environment(\.dynamicTypeSize, size).environment(\.colorScheme, .dark)
                     let renderer = ImageRenderer(content: content)

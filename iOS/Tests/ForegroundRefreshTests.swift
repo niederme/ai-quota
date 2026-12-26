@@ -92,7 +92,7 @@ final class ForegroundRefreshTests: XCTestCase {
         return (store, model, requests, old)
     }
     private func renderedCard(_ model: ClaudeProbeModel) throws -> Data {
-        let card = ProviderDialCardContent(name: "Claude", icon: "logo-claude", availableWidth: 370,
+        let card = ProviderDialCardContent(name: "Claude", icon: "service-mark", availableWidth: 370,
             reading: model.reading, connected: model.connected, busy: model.loading, error: model.error)
             .frame(width: 370).environment(\.colorScheme, .dark)
         return try XCTUnwrap(ImageRenderer(content: card).uiImage?.pngData())

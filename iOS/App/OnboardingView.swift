@@ -228,10 +228,10 @@ struct OnboardingView: View {
                     Text("Connect your services").font(.title.bold())
                     Text("Sign in to the services you use.").foregroundStyle(OverviewStyle.secondary)
                 }
-                service("Codex", subtitle: accountSubtitle(.codex, fallback: "ChatGPT / OpenAI"), logo: "logo-openai", connected: accounts?.connected(.codex).isEmpty == false || codex.connected, error: codex.error) {
+                service("Codex", subtitle: accountSubtitle(.codex, fallback: "ChatGPT / OpenAI"), logo: "service-mark", connected: accounts?.connected(.codex).isEmpty == false || codex.connected, error: codex.error) {
                     openAccount(.codex)
                 }
-                service("Claude Code", subtitle: accountSubtitle(.claude, fallback: "Anthropic / claude.ai"), logo: "logo-claude", connected: accounts?.connected(.claude).isEmpty == false || claude.connected, error: claude.error ?? (claude.connectionFailure != nil ? String(localized: "Needs attention") : nil)) {
+                service("Claude Code", subtitle: accountSubtitle(.claude, fallback: "Anthropic / claude.ai"), logo: "service-mark", connected: accounts?.connected(.claude).isEmpty == false || claude.connected, error: claude.error ?? (claude.connectionFailure != nil ? String(localized: "Needs attention") : nil)) {
                     openAccount(.claude)
                 }
                 if accounts?.hasConnection == true || codex.connected || claude.connected {

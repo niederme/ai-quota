@@ -40,8 +40,8 @@ The app's Spanish follows Spain (“Ajustes”, “Mantén pulsada”), so the S
 
 ## Where a limit forced a trade-off
 
-- **German Name**: “AIQuota – Claude- & Codex-Nutzung” is 33 characters. The listing uses “AIQuota für Claude & Codex” and puts “Nutzung” in Keywords.
-- **Spanish and Portuguese Names** use a colon instead of the dash to fit 30 characters: “AIQuota: uso de Claude y Codex”, “AIQuota: uso do Claude e Codex”.
+- **German Name**: “AIQuota – KI-Nutzung im Blick” (29 characters) stands in for “AI Usage Tracker”, which has no short German equivalent.
+- **Spanish and Portuguese Names** use a colon instead of the dash to fit 30 characters: “AIQuota: control de uso de IA”, “AIQuota: monitor de uso de IA”.
 - **Subtitles**: German, Spanish and Portuguese are shorter than the screenshot headline. Spanish and Portuguese read “Your limit, without losing the rhythm”.
 - **Promotional Text**: on iOS, French, Spanish and Portuguese say “widgets” without naming the Home Screen and Lock Screen, and German says “Mitteilungen” without “Push”. On macOS, French and Spanish say “widgets” without “desktop”.
 - **“Clear and tinted appearances”** is translated descriptively. A native speaker should check it against iOS's own labels for those widget styles.

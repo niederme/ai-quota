@@ -23,7 +23,7 @@ struct WidgetBudgetView: View {
                     .stroke(WidgetGaugeView.accent, style: StrokeStyle(lineWidth: size * 0.11))
                     .rotationEffect(.degrees(135))
                 VStack(spacing: 2) {
-                    Image("logo-openai")
+                    Image("service-mark")
                         .resizable()
                         .scaledToFit()
                         .frame(width: size * 0.16, height: size * 0.16)
@@ -55,7 +55,7 @@ struct WidgetUnavailableView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image("logo-openai")
+            Image("service-mark")
                 .resizable().scaledToFit()
                 .frame(width: size * 0.25, height: size * 0.25)
             Text("—").font(.title.bold()).foregroundStyle(.tertiary)

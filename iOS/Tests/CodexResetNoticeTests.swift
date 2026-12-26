@@ -87,7 +87,7 @@ private final class ResetNoticeURLProtocol: URLProtocol, @unchecked Sendable {
                 ScrollView {
                     VStack(spacing: 24) {
                         CodexResetNoticeBanner(announcement: announcement, openDetails: {}, dismiss: {}, loading: name == "loading")
-                        ProviderDialCardContent(name: "Codex", icon: "logo-openai", availableWidth: 370,
+                        ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: 370,
                             reading: reading, connected: true, busy: name == "loading", error: nil, tokenHistory: DemoQuotaData.tokenHistory(now: now))
                     }.padding(16)
                 }

@@ -56,7 +56,7 @@ private extension QuotaEntry {
             guard let usage = codexUsage else { return nil }
             if usage.reportedWindowShape == nil, let budget = usage.displayableMonthlyBudget {
                 return WidgetServiceSnapshot(
-                    label: displayName(for: .codex), icon: "logo-openai",
+                    label: displayName(for: .codex), icon: "service-mark",
                     primaryPercent: Int(min(100, budget.utilization ?? 0)),
                     primaryLimitReached: (budget.utilization ?? 0) >= 100,
                     showsPrimaryMetric: true,
@@ -76,7 +76,7 @@ private extension QuotaEntry {
             }
             guard usage.reportedWindowShape != nil else {
                 return WidgetServiceSnapshot(
-                    label: displayName(for: .codex), icon: "logo-openai",
+                    label: displayName(for: .codex), icon: "service-mark",
                     primaryPercent: 0, primaryLimitReached: false, showsPrimaryMetric: false,
                     secondaryPercent: 0, showsSecondaryMetric: false,
                     primaryLabel: "", secondaryLabel: "", resetSeconds: 0,
@@ -126,7 +126,7 @@ private extension QuotaEntry {
             }
             return WidgetServiceSnapshot(
                 label: displayName(for: .codex),
-                icon: "logo-openai",
+                icon: "service-mark",
                 primaryPercent: weeklyOnly ? usage.weeklyUsedPercent : (hasHourlyWindow ? usage.hourlyUsedPercent : 0),
                 primaryLimitReached: weeklyOnly ? usage.isWeeklyExhausted : (hasHourlyWindow && usage.hourlyUsedPercent >= 100),
                 showsPrimaryMetric: weeklyOnly || hasHourlyWindow,
@@ -176,7 +176,7 @@ private extension QuotaEntry {
             }
             return WidgetServiceSnapshot(
                 label: displayName(for: .claude),
-                icon: "logo-claude",
+                icon: "service-mark",
                 primaryPercent: usage.usedPercent,
                 primaryLimitReached: usage.limitReached,
                 showsPrimaryMetric: true,
@@ -442,7 +442,7 @@ private struct WidgetSingleGaugePanel: View {
                 }
             } else {
                 WidgetEmptyGaugeView(
-                    icon: service == .claude ? "logo-claude" : "logo-openai",
+                    icon: "service-mark",
                     label: emptyLabel,
                     size: gaugeSize
                 )
@@ -681,7 +681,7 @@ struct WidgetMediumView: View {
                     showsPrimaryMetric: weeklyOnly || hasHourlyWindow,
                     secondaryPercent: u.weeklyUsedPercent,
                     showsSecondaryMetric: !weeklyOnly,
-                    icon: "logo-openai",
+                    icon: "service-mark",
                     label: entry.displayName(for: .codex),
                     primaryLabel: weeklyOnly ? "7d" : "5h",
                     secondaryLabel: "7d",
@@ -691,10 +691,10 @@ struct WidgetMediumView: View {
                     size: size
                 )
                 } else {
-                    unavailableSlot(icon: "logo-openai", label: entry.displayName(for: .codex))
+                    unavailableSlot(icon: "service-mark", label: entry.displayName(for: .codex))
                 }
             } else {
-                emptySlot(icon: "logo-openai", label: entry.displayName(for: .codex))
+                emptySlot(icon: "service-mark", label: entry.displayName(for: .codex))
             }
 
         case .claude:
@@ -705,7 +705,7 @@ struct WidgetMediumView: View {
                     showsPrimaryMetric: true,
                     secondaryPercent: Int(u.sevenDayUtilization?.rounded() ?? 0),
                     showsSecondaryMetric: true,
-                    icon: "logo-claude",
+                    icon: "service-mark",
                     label: entry.displayName(for: .claude),
                     primaryLabel: u.primaryMetricLabel,
                     secondaryLabel: "7d",
@@ -718,7 +718,7 @@ struct WidgetMediumView: View {
                     modelReadoutName: u.modelLimitIsClosest ? u.displayedModelLimit?.modelName : nil
                 )
             } else {
-                emptySlot(icon: "logo-claude", label: entry.displayName(for: .claude))
+                emptySlot(icon: "service-mark", label: entry.displayName(for: .claude))
             }
         }
     }
