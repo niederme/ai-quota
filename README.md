@@ -4,7 +4,7 @@ Native apps for monitoring AI coding quota on Mac, iPhone, and iPad. Track
 [OpenAI Codex](https://openai.com/codex) and [Claude Code](https://claude.ai)
 with paired gauges for five-hour and seven-day allowances.
 
-AIQuota 2.0 is available now: get it for iPhone, iPad, and Mac on the
+AIQuota 2.1 is available now: get it for iPhone, iPad, and Mac on the
 [App Store](https://apps.apple.com/app/id6760764285), or
 [download it directly for Mac](https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip).
 More at [aiquota.app](https://aiquota.app).
@@ -22,6 +22,8 @@ More at [aiquota.app](https://aiquota.app).
 - Keep work accounts alongside your own: AIQuota supports enterprise accounts
   from your company, and more than one account per service. Rename accounts and
   reorder their cards. Signing in to an account that is already connected adds nothing.
+- See Claude's Fable-only weekly limit beside the five-hour and seven-day
+  allowances, on cards, widgets, and the Lock Screen.
 - Follow up to a year of Codex activity in a daily heatmap on each Codex account.
 - Get a dismissible notice when Codex announces or hints at a usage reset.
 - Check reset times, plan information, and available spending or credit details.
@@ -59,6 +61,7 @@ bar itself shows gauges for the first two accounts by default; open an account
 in Settings to choose whether its gauge appears there. Drag accounts in
 **Settings → Accounts** to reorder their cards. Opening a Codex card shows its
 daily, by-model and by-app usage charts, for every connected Codex account.
+A Claude card shows credits used this month once there are any.
 
 Settings has four panes: **General** (launch at login, refresh interval, updates,
 privacy, troubleshooting, and reset), **Accounts**, **Notifications**, and
@@ -112,6 +115,10 @@ See the [iOS v1 handoff](iOS/docs/IOS_V1_HANDOFF.md) for the saved next steps.
 The outer gauge shows the five-hour window when reported; the inner gauge shows
 the weekly window. Unreported values remain unavailable rather than appearing as
 zero usage.
+
+When Claude reports a Fable-only weekly limit, it appears as a thin track
+inside the seven-day ring, with a tick at its cap. Once Fable is the closest
+limit, the dial and captions name it, and the seven-day alert covers it too.
 
 Claude usage credits are shown separately from plan allowances. AIQuota displays
 the reported monthly spending total without inventing a breakdown by model or

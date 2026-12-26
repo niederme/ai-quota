@@ -272,5 +272,16 @@
   "The aiquota.app website uses Google Analytics to count visits and to see which pages and download links are used. Google Analytics sets cookies in your browser to tell one visit from another. Website analytics are separate from the app and are never linked to the accounts you connect in it.": "aiquota.app のウェブサイトは、訪問数を数え、どのページやダウンロードリンクが使われているかを把握するために Google アナリティクスを使用します。Google アナリティクスは、訪問を区別するためにブラウザに Cookie を保存します。ウェブサイトの解析はアプリとは別のもので、アプリで接続したアカウントと結び付けられることはありません。",
   "In the European Economic Area, the United Kingdom, and Switzerland, website analytics stay off unless you allow them. Elsewhere they are on unless you turn them off. Browsers that send a Global Privacy Control signal are not counted unless you allow it here.": "欧州経済領域、英国、スイスでは、許可しない限りウェブサイトの解析はオフのままです。それ以外の地域では、オフにしない限りオンになります。Global Privacy Control 信号を送信するブラウザは、ここで許可しない限りカウントされません。",
   "Change your website analytics choice": "ウェブサイト解析の選択を変更",
-  "Google Analytics, on the aiquota.app website as described above.": "Google アナリティクス（上記のとおり aiquota.app のウェブサイトで使用）。"
+  "Google Analytics, on the aiquota.app website as described above.": "Google アナリティクス（上記のとおり aiquota.app のウェブサイトで使用）。",
+  "Get AIQuota 2.1": "AIQuota 2.1を入手",
+  "AIQuota 2.1": "AIQuota 2.1",
+  "Or <a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">download 2.1 directly for Mac</a>.": "または<a class=\"aq-direct\" href=\"https://github.com/niederme/ai-quota/releases/latest/download/AIQuota.zip\">Mac版2.1を直接ダウンロード</a>。",
+  "AIQuota in the Mac menu bar, with Codex and Claude cards showing usage, reset times and a year of Codex history.": "MacのメニューバーのAIQuota。CodexとClaudeのカードに、使用量、リセット時刻、1年分のCodexの履歴を表示しています。",
+  "AIQuota 2.1 · <a href=\"releases/\">New: Claude’s Fable weekly limit</a>": "AIQuota 2.1 · <a href=\"releases/\">新機能：ClaudeのFable週間上限</a>",
+  "Features": "機能",
+  "Claude’s Fable weekly limit, and new Mac widgets.": "ClaudeのFable週間上限と、新しいMacウィジェット。",
+  "<strong>Fable weekly limit.</strong> Claude’s Fable-only weekly limit shows inside the 7d ring on cards, widgets and the Lock Screen, with an alert as you get close.": "<strong>Fableの週間上限。</strong>ClaudeのFable専用の週間上限が、カード、ウィジェット、ロック画面の7dリングの内側に表示されます。上限が近づくと通知でお知らせします。",
+  "<strong>Accounts widgets for Mac.</strong> Follow up to four accounts on your desktop, and choose which accounts the two-service widget shows.": "<strong>Mac用「アカウント」ウィジェット。</strong>最大4つのアカウントをデスクトップで確認できます。2サービスのウィジェットに表示するアカウントも選べます。",
+  "<strong>Claude credits on Mac.</strong> Credits used this month appear on the Claude card.": "<strong>MacでClaudeのクレジット。</strong>今月の使用済みクレジットがClaudeのカードに表示されます。",
+  "<strong>Sign-in fixes on Mac.</strong> Sign-in no longer stalls when a ChatGPT or Claude web app is in your Dock.": "<strong>Macでのサインインの修正。</strong>ChatGPTまたはClaudeのWebアプリがDockにあるときに、サインインが止まらなくなりました。"
 }
