@@ -438,6 +438,24 @@ extension WidgetAccountConfigurationTests {
         XCTAssertFalse(CompactConfiguration().showAccountNames)
     }
 
+    func testLockScreenNamesLeaveServiceToTheLogo() {
+        func account(_ service: QuotaService, label: String) -> WidgetAccountContent {
+            WidgetAccountContent(id: "\(service.rawValue):work", value: .init(service: service, reading: nil, needsApp: false), label: label)
+        }
+        XCTAssertEqual(account(.codex, label: "Personal").lockScreenName(showAccountNames: true, besideLogo: true), "Personal")
+        XCTAssertEqual(account(.codex, label: "Codex · Work").lockScreenName(showAccountNames: true, besideLogo: true), "Work")
+        XCTAssertEqual(account(.claude, label: "Claude Work").lockScreenName(showAccountNames: true, besideLogo: true), "Work")
+        // Hidden or missing names fall back to the plan, then the service.
+        XCTAssertEqual(account(.codex, label: "Personal").lockScreenName(showAccountNames: false, besideLogo: true), "Codex")
+        XCTAssertEqual(account(.claude, label: "").lockScreenName(showAccountNames: true, besideLogo: true), "Claude")
+        let pro = WidgetAccountContent(id: "claude:pro", value: .init(service: .claude,
+            reading: QuotaReading(fetchedAt: .now, shortTerm: nil, weekly: nil, metadata: AccountMetadata(plan: "pro", balanceUSD: nil, usageSpent: nil, usageCurrency: nil)), needsApp: false))
+        XCTAssertEqual(pro.lockScreenName(showAccountNames: false, besideLogo: true), "Pro")
+        // The names stay short even where the service would fit in front.
+        XCTAssertEqual(AccountsLockView.labels(for: [account(.codex, label: "Work"), account(.claude, label: "Work")],
+                                               showAccountNames: true, width: 320, besideLogos: true), ["Work", "Work"])
+    }
+
     func testLockScreenNamesAlwaysSayWhichService() {
         func account(_ service: QuotaService, label: String) -> WidgetAccountContent {
             WidgetAccountContent(id: "\(service.rawValue):\(label)", value: .init(service: service, reading: nil, needsApp: false), label: label)

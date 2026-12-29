@@ -74,7 +74,7 @@ struct ServicesStepView: View {
         let providerAccounts = accounts.filter { $0.provider == provider }
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                Image("service-mark")
+                Image(provider == .codex ? ServiceMark.codex : ServiceMark.claude)
                     .resizable().scaledToFit().frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(provider.displayName).font(.headline)

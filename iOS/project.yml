@@ -12,6 +12,13 @@ targetTemplates:
         CODE_SIGN_STYLE: Automatic
         MARKETING_VERSION: "2.1"
         CURRENT_PROJECT_VERSION: "172"
+        # Leaves ServiceLogos.xcassets and ServiceLogos.xcstrings out of every
+        # build except ReleasePersonal. See docs/service-logos.md.
+        EXCLUDED_SOURCE_FILE_NAMES: "ServiceLogos.*"
+      configs:
+        ReleasePersonal:
+          EXCLUDED_SOURCE_FILE_NAMES: ""
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SERVICE_LOGOS"
 targets:
   AIQuota-iOS:
     type: application
@@ -24,6 +31,7 @@ targets:
       - SignInSupport
       - ../AIQuota/AppIcon.icon
       - ../AIQuota/Analytics/AnalyticsClient.swift
+      - ../Branding
     preBuildScripts:
       - name: Copy local Firebase configuration
         basedOnDependencyAnalysis: false
@@ -87,7 +95,7 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     templates: [iOSDistribution]
-    sources: [Widget, Shared]
+    sources: [Widget, Shared, ../Branding]
     dependencies:
       - package: MobileAccessCore
     settings:
@@ -115,10 +123,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.niederme.AIQuota.copySignInCode
         CODE_SIGN_ENTITLEMENTS: iOS/CopySignInCode/CopySignInCode.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
+        COPY_SIGN_IN_CODE_NAME: Copy sign-in code
+      configs:
+        ReleasePersonal:
+          COPY_SIGN_IN_CODE_NAME: Copy Codex sign-in code
     info:
       path: CopySignInCode/Info.plist
       properties:
-        CFBundleDisplayName: Copy sign-in code
+        CFBundleDisplayName: $(COPY_SIGN_IN_CODE_NAME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SignInCodeKeychainGroup: $(AppIdentifierPrefix)com.niederme.AIQuota.SignInCode
@@ -151,6 +163,7 @@ targets:
       - path: Widget
         excludes: [Info.plist]
       - Shared
+      - ../Branding/ServiceMark.swift
       - Tests/WidgetAccountConfigurationTests.swift
     dependencies:
       - package: MobileAccessCore
@@ -193,3 +206,15 @@ schemes:
       config: Release
     test:
       targets: [AIQuota-iOSTests]
+  # The owner's own build, with the real service logos. Upload it only as
+  # TestFlight Internal Only: scripts/testflight.py release --for me.
+  AIQuota-iOS-Personal:
+    build:
+      targets:
+        AIQuota-iOS: all
+    run:
+      config: ReleasePersonal
+    profile:
+      config: ReleasePersonal
+    archive:
+      config: ReleasePersonal

@@ -18,12 +18,20 @@ import urllib.parse
 import urllib.request
 import uuid
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import service_logos
+
 ROOT = Path(__file__).resolve().parents[1]
 MOBILE = ROOT / 'iOS'
 IOS_TARGETS = {'AIQuota-iOS', 'AIQuotaWidget-iOS', 'AIQuotaCopySignInCode-iOS', 'AIQuota-iOSTests'}
 BUNDLE = 'com.niederme.AIQuota'
 TEAM = '289GY9L343'
 XCODE = '/Applications/Xcode.app/Contents/Developer'
+# Two builds of the same app, from the same source. See docs/service-logos.md.
+AUDIENCES = {
+    'me': dict(scheme='AIQuota-iOS-Personal', configuration='ReleasePersonal', logos=True),
+    'app-store': dict(scheme='AIQuota-iOS', configuration='Release', logos=False),
+}
 RUNS = Path.home() / 'Library/Logs/AIQuota/TestFlight'
 # iPhone Duo runs an app edge to edge on its inner display only when the app was
 # built with the iOS 27.1 SDK or later. Older SDKs stop at the status bar strip
@@ -99,10 +107,14 @@ class ASC:
             page = self.get(nxt)
 
 
-def ios_build_settings():
+def project_objects():
     project = ROOT / 'AIQuota.xcodeproj/project.pbxproj'
-    objects = json.loads(subprocess.check_output(
+    return json.loads(subprocess.check_output(
         ['/usr/bin/plutil', '-convert', 'json', '-o', '-', str(project)], text=True))['objects']
+
+
+def ios_build_settings():
+    objects = project_objects()
     targets = {obj['name']: obj for obj in objects.values()
                if obj.get('isa') == 'PBXNativeTarget' and obj.get('name') in IOS_TARGETS}
     if set(targets) != IOS_TARGETS:
@@ -202,6 +214,35 @@ def verify_archive(state):
         if any(info.get(k) != v for k, v in expected.items()):
             raise RuntimeError('Archive identity, platform, or build does not match this release.')
         require_sdk(info.get('DTPlatformVersion'), 'Archive')
+    if AUDIENCES[audience(state)]['logos']:
+        service_logos.require_logos([app, identified[BUNDLE + '.mobilewidget']])
+    else:
+        service_logos.require_no_logos(app)
+
+
+def audience(state):
+    """Records from before the two builds were split are all App Store builds."""
+    return state.get('audience', 'app-store')
+
+
+def export_options(state):
+    options = dict(destination='upload', method='app-store-connect', signingStyle='automatic', teamID=TEAM, manageAppVersionAndBuildNumber=False)
+    if AUDIENCES[audience(state)]['logos']:
+        # Apple then refuses this build for external testing and for App Review.
+        options['testFlightInternalTestingOnly'] = True
+    return options
+
+
+def check_internal_only(state, attributes):
+    if not AUDIENCES[audience(state)]['logos']:
+        return
+    kind = attributes.get('buildAudienceType')
+    if kind == 'INTERNAL_ONLY':
+        print(f"Build {state['build']}: internal testing only; Apple won't accept it for App Review.", flush=True)
+    elif kind is None:
+        print(f"Build {state['build']}: App Store Connect didn't say whether this is internal only. Look for “Internal” under the build number in TestFlight.", flush=True)
+    else:
+        raise RuntimeError(f"Build {state['build']} has the real logos but Apple lists it as {kind}. Expire it in App Store Connect, and don't submit it for review.")
 
 
 def status(api, run, state):
@@ -217,6 +258,7 @@ def status(api, run, state):
         state['phase'] = 'available'
     save(run, state)
     print(f"Build {state['build']}: {processing}; internal TestFlight: {beta}", flush=True)
+    check_internal_only(state, build['attributes'])
     if processing in ('FAILED', 'INVALID'):
         raise RuntimeError('Apple processing failed. Review this build in App Store Connect.')
     return state['phase'] == 'available'
@@ -225,11 +267,17 @@ def status(api, run, state):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['preflight', 'release', 'archive', 'upload', 'status'])
+    parser.add_argument('--for', dest='audience', choices=sorted(AUDIENCES),
+                        help='me: real logos, internal TestFlight only. app-store: generic mark. Required for release/archive.')
     parser.add_argument('--run', type=Path, help='Existing release directory (required for upload/status).')
     parser.add_argument('--wait', type=int, default=600, help='Maximum processing wait seconds; 0 checks once.')
     args = parser.parse_args()
     if args.wait < 0:
         parser.error('--wait must be nonnegative')
+    if args.command in ('release', 'archive') and not args.audience:
+        parser.error('say which build this is: --for me (real logos, only for you) or --for app-store (generic mark)')
+    if args.command not in ('release', 'archive') and args.audience:
+        parser.error('--for applies only to release/archive')
     creds = credentials()
     api = ASC(creds)
     if not Path(XCODE).is_dir():
@@ -255,14 +303,15 @@ def main():
             stamp = dt.datetime.now().strftime('%Y-%m-%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
             run = RUNS / stamp
             run.mkdir(parents=True, mode=0o700)
-            archive = Path.home() / 'Library/Developer/Xcode/Archives' / dt.date.today().isoformat() / f'AIQuota-iOS-{stamp}.xcarchive'
-            state = dict(worktree=str(ROOT), version=version, build=number, archive=str(archive), phase='archiving')
+            archive = Path.home() / 'Library/Developer/Xcode/Archives' / dt.date.today().isoformat() / f'{AUDIENCES[args.audience]["scheme"]}-{stamp}.xcarchive'
+            state = dict(worktree=str(ROOT), version=version, build=number, audience=args.audience, archive=str(archive), phase='archiving')
             save(run, state)
             print(f'Release record: {run}', flush=True)
             sync_build(number)
             workspace = ROOT / 'AIQuota.xcworkspace'
             container = ['-workspace', str(workspace)] if workspace.exists() else ['-project', str(ROOT / 'AIQuota.xcodeproj')]
-            execute(run, 'archive', container + ['-scheme', 'AIQuota-iOS', '-configuration', 'Release', '-destination', 'generic/platform=iOS', '-archivePath', str(archive), 'archive'], creds)
+            build = AUDIENCES[args.audience]
+            execute(run, 'archive', container + ['-scheme', build['scheme'], '-configuration', build['configuration'], '-destination', 'generic/platform=iOS', '-archivePath', str(archive), 'archive'], creds)
             verify_archive(state)
             state['phase'] = 'archived'
             save(run, state)
@@ -283,12 +332,14 @@ def main():
             verify_archive(state)
             options = run / 'ExportOptions.plist'
             with options.open('wb') as output:
-                plistlib.dump(dict(destination='upload', method='app-store-connect', signingStyle='automatic', teamID=TEAM, manageAppVersionAndBuildNumber=False), output)
+                plistlib.dump(export_options(state), output)
             state['phase'] = 'uploading'
             save(run, state)
             execute(run, 'upload', ['-exportArchive', '-archivePath', state['archive'], '-exportPath', str(run / 'export'), '-exportOptionsPlist', str(options)], creds)
             state['phase'] = 'uploaded'
             save(run, state)
+            if audience(state) == 'app-store':
+                print('TestFlight will offer this generic build on your own devices too. To keep the real logos there, run release --for me next.', flush=True)
         deadline = time.monotonic() + args.wait
         while not status(api, run, state):
             if time.monotonic() >= deadline:

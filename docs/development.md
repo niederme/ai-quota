@@ -20,7 +20,11 @@ Choose a scheme in the shared `AIQuota.xcodeproj`:
 | `AIQuota-macOS` | macOS, direct distribution |
 | `AIQuota-macOS-TestFlight` | macOS, App Store / TestFlight |
 | `AIQuota-macOS-Demo` | macOS, demo data |
-| `AIQuota-iOS` | iPhone/iPad, including widgets and hosted tests |
+| `AIQuota-iOS` | iPhone/iPad, App Store, including widgets and hosted tests |
+| `AIQuota-iOS-Personal` | iPhone/iPad with the real service logos, internal TestFlight only |
+
+The App Store schemes use a generic mark for both services. See
+[real logos and the generic mark](service-logos.md).
 
 The root `project.yml` includes `iOS/project.yml`. Run `xcodegen generate` from
 this directory to regenerate the project for both platforms. iOS keeps its own

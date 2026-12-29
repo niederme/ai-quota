@@ -47,6 +47,6 @@ for module in ['AIQuotaKit', 'MobileAccessCore']:
     command += list(map(str, objects))
 command += [str(ROOT / 'AIQuota/Views' / name) for name in
             ['AdaptiveColors.swift', 'CodexTokenHistoryView.swift', 'MacAccountDial.swift']]
-command += [str(card), str(ROOT / 'scripts/tests/MacRefreshLayoutFixture.swift'), '-o', str(executable)]
+command += [str(ROOT / 'Branding/ServiceMark.swift'), str(card), str(ROOT / 'scripts/tests/MacRefreshLayoutFixture.swift'), '-o', str(executable)]
 subprocess.run(command, cwd=ROOT, env=env, check=True)
 subprocess.run([str(executable), str(OUT / mode)], cwd=ROOT, env=env, check=True, timeout=180)

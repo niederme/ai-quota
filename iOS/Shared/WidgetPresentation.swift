@@ -29,10 +29,25 @@ struct WidgetAccountContent: Identifiable, Sendable {
     /// it is the name as the person wrote it. `withService` puts the service in
     /// front of a name that doesn't already mention it ("Codex Work"); callers
     /// ask for that only where it fits on one line.
-    func lockScreenName(showAccountNames: Bool, withService: Bool = false) -> String {
+    ///
+    /// Beside a real logo the dial already names the service, so the label is only
+    /// the account's own name, then its plan ("Pro", "Max"), then the service.
+    func lockScreenName(showAccountNames: Bool, withService: Bool = false,
+                        besideLogo: Bool = ServiceMark.showsLogos) -> String {
         let service = value.service.name
         let presentation = AccountPresentation.resolve(.init(key: id, service: service, label: label,
             plan: value.reading?.metadata?.displayPlan), among: [])
+        if besideLogo {
+            if showAccountNames, var alias = presentation.alias {
+                for prefix in ["\(service) · ", "\(service) "] where alias.hasPrefix(prefix) {
+                    alias = String(alias.dropFirst(prefix.count))
+                    break
+                }
+                let trimmed = alias.trimmingCharacters(in: .whitespaces)
+                if !trimmed.isEmpty { return trimmed }
+            }
+            return presentation.plan ?? service
+        }
         guard showAccountNames, let alias = presentation.alias?.trimmingCharacters(in: .whitespaces), !alias.isEmpty else { return service }
         if withService, alias.range(of: service, options: [.caseInsensitive, .diacriticInsensitive]) == nil {
             return "\(service) \(alias)"

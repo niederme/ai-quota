@@ -119,7 +119,7 @@ private struct GroupedAlertsFixtureView: View {
                             openDetails: { showDetails = true },
                             dismissAnnouncement: { announcementVisible = false },
                             dismissForecast: { forecastVisible = false })
-                        ProviderDialCardContent(name: "Codex", icon: "service-mark", availableWidth: width,
+                        ProviderDialCardContent(name: "Codex", icon: ServiceMark.codex, availableWidth: width,
                             reading: .init(fetchedAt: now, shortTerm: nil,
                                 weekly: .init(usedPercent: 87, durationSeconds: 604800,
                                               resetsAt: now.addingTimeInterval(4 * 86400))),
@@ -178,7 +178,7 @@ private struct BusinessMonthlyOverviewFixtureView: View {
         NavigationStack {
             GeometryReader { geometry in
                 ScrollView {
-                    ProviderDialCard(name: "Codex", icon: "service-mark",
+                    ProviderDialCard(name: "Codex", icon: ServiceMark.codex,
                                      availableWidth: geometry.size.width - 32,
                                      reading: reading, connected: true, busy: false, error: nil) {}
                         .padding(16)
@@ -590,7 +590,13 @@ final class CopyCodexSignInCodeActivity: UIActivity {
     override var activityType: UIActivity.ActivityType? {
         UIActivity.ActivityType("com.niederme.AIQuota.copyCodexSignInCode")
     }
-    override var activityTitle: String? { String(localized: "Copy sign-in code") }
+    override var activityTitle: String? {
+        #if SERVICE_LOGOS
+        return String(localized: "Copy Codex sign-in code", table: "ServiceLogos")
+        #else
+        return String(localized: "Copy sign-in code")
+        #endif
+    }
     override var activityImage: UIImage? { UIImage(systemName: "doc.on.doc") }
     override func canPerform(withActivityItems activityItems: [Any]) -> Bool { true }
     override func perform() {
