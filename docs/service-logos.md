@@ -21,12 +21,12 @@ Everything else is shared, so a fix lands in all four.
 
 - The artwork is in one place, `Branding/ServiceLogos.xcassets`. Views ask `ServiceMark` for a name and never name a logo themselves.
 - The Mac store targets don't reference that catalog. The iOS targets exclude `ServiceLogos.*` in every configuration except `ReleasePersonal`, so forgetting to choose gives the generic mark.
-- `scripts/testflight.py` opens the finished archive and stops if a store build contains a logo, or if the owner's build is missing one. `scripts/verify-mac-distribution.py` does the same for a built Mac app.
-- `python3 scripts/tests/test_service_logos.py` checks the source and the Xcode project. Run it after `xcodegen generate`.
+- `scripts/testflight.py` opens the finished archive and stops if a store build contains a logo, or if the owner's build is missing one. `scripts/verify-mac-distribution.py` does the same for a built Mac app. `scripts/release.sh` runs it for the direct download; run it by hand for a store archive.
+- `python3 scripts/tests/test_service_logos.py` checks the source and the Xcode project. `testflight.py` runs it before each archive. Run it yourself after `xcodegen generate`.
 
 ## How the owner's build stays out of App Review
 
-`--for me` uploads with Apple's **TestFlight Internal Only** setting. Apple [says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) those builds can only go to internal tester groups and can't be submitted for external testing or to customers. They show "Internal" under the build number in App Store Connect, and `testflight.py status` checks it. External testing, unlike internal testing, can need Apple's beta review.
+`--for me` uploads with Apple's **TestFlight Internal Only** setting. Apple [says](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/) those builds can only go to internal tester groups and can't be submitted for external testing or to customers. They show "Internal" under the build number in App Store Connect. The upload command fails until Apple confirms that, and a missing answer counts as unconfirmed. External testing, unlike internal testing, can need Apple's beta review.
 
 What this can't prevent:
 
@@ -39,5 +39,5 @@ The owner's build has the same bundle identifiers, so accounts, saved readings a
 
 Two things follow from sharing one app:
 
-- **Order:** build numbers are shared and TestFlight offers the highest one. After an App Store upload, run `--for me` again so the owner's devices move back to the logos.
+- **Order:** build numbers are shared and TestFlight offers the highest one. After an App Store upload, run `--for me` again so the owner's devices move back to the logos. Turning off Automatic Updates for AIQuota in TestFlight prevents a swap in between, but then each new build has to be installed by hand.
 - **Version:** once Apple approves a version, it takes no more uploads under that number. Raise `MARKETING_VERSION` in `iOS/project.yml` before the next build of either kind.

@@ -417,14 +417,15 @@ There are two builds, and `release` and `archive` make you name one:
 
 See [real logos and the generic mark](../docs/service-logos.md).
 
-From the active worktree, run `python3 scripts/testflight.py release --for me --wait 0`
-(or `--for app-store`).
+From the active worktree, run `python3 scripts/testflight.py release --for me`, or
+`python3 scripts/testflight.py release --for app-store --wait 0`.
 The command checks App Store Connect for this iOS version, advances and synchronizes
 all app/widget build settings, archives, and uploads. With `--wait 0`, it checks
 processing status once and exits without polling for internal TestFlight availability.
 For routine deploys, report the upload result and let the owner test via TestFlight;
 do not run follow-up availability checks unless requested. Omitting `--wait 0`
-opts into waiting up to ten minutes. The command never submits an App Store or external beta review.
+opts into waiting up to ten minutes. Leave it out for `--for me`: that command fails
+until Apple confirms the build is internal only, and says how to check again. The command never submits an App Store or external beta review.
 Review and test changes before running it. Python 3, `cryptography`, and XcodeGen are required. iOS version/build settings live in
 `iOS/project.yml`; the script updates only iOS targets in the shared project.
 

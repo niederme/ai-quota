@@ -13,6 +13,9 @@ xcuserdata/
 build/
 DerivedData/
 
+# Python
+__pycache__/
+
 # Swift Package Manager
 .build/
 .swiftpm/

@@ -233,16 +233,24 @@ def export_options(state):
     return options
 
 
-def check_internal_only(state, attributes):
+def confirmed_internal(state, attributes):
+    """Whether Apple itself says this logo build can't go to App Review. Silence isn't a yes."""
     if not AUDIENCES[audience(state)]['logos']:
-        return
+        return True
     kind = attributes.get('buildAudienceType')
     if kind == 'INTERNAL_ONLY':
-        print(f"Build {state['build']}: internal testing only; Apple won't accept it for App Review.", flush=True)
-    elif kind is None:
-        print(f"Build {state['build']}: App Store Connect didn't say whether this is internal only. Look for “Internal” under the build number in TestFlight.", flush=True)
-    else:
-        raise RuntimeError(f"Build {state['build']} has the real logos but Apple lists it as {kind}. Expire it in App Store Connect, and don't submit it for review.")
+        print(f"Build {state['build']}: confirmed internal testing only.", flush=True)
+        return True
+    if kind is None:
+        return False
+    raise RuntimeError(f"Build {state['build']} has the real logos but Apple lists it as {kind}. Expire it in App Store Connect, and don't submit it for review.")
+
+
+def check_service_logos():
+    """The project was just regenerated, so check its logo settings before archiving."""
+    checks = ROOT / 'scripts/tests/test_service_logos.py'
+    if subprocess.run([sys.executable, str(checks)], cwd=ROOT).returncode:
+        raise RuntimeError('Service logo checks failed. Nothing was archived.')
 
 
 def status(api, run, state):
@@ -254,11 +262,12 @@ def status(api, run, state):
     processing = build['attributes']['processingState']
     beta = api.get('builds/' + build['id'] + '/buildBetaDetail')['data']['attributes'].get('internalBuildState')
     state.update(asc_build_id=build['id'], processing=processing, internal_beta=beta)
-    if processing == 'VALID' and beta == 'IN_BETA_TESTING':
-        state['phase'] = 'available'
     save(run, state)
     print(f"Build {state['build']}: {processing}; internal TestFlight: {beta}", flush=True)
-    check_internal_only(state, build['attributes'])
+    state['internal_confirmed'] = confirmed_internal(state, build['attributes'])
+    if processing == 'VALID' and beta == 'IN_BETA_TESTING' and state['internal_confirmed']:
+        state['phase'] = 'available'
+    save(run, state)
     if processing in ('FAILED', 'INVALID'):
         raise RuntimeError('Apple processing failed. Review this build in App Store Connect.')
     return state['phase'] == 'available'
@@ -308,6 +317,7 @@ def main():
             save(run, state)
             print(f'Release record: {run}', flush=True)
             sync_build(number)
+            check_service_logos()
             workspace = ROOT / 'AIQuota.xcworkspace'
             container = ['-workspace', str(workspace)] if workspace.exists() else ['-project', str(ROOT / 'AIQuota.xcodeproj')]
             build = AUDIENCES[args.audience]
@@ -343,7 +353,10 @@ def main():
         deadline = time.monotonic() + args.wait
         while not status(api, run, state):
             if time.monotonic() >= deadline:
-                print(f'Processing/distribution still pending. Check again: python3 scripts/testflight.py status --run {shlex.quote(str(run))} --wait 0')
+                again = f'python3 scripts/testflight.py status --run {shlex.quote(str(run))}'
+                if AUDIENCES[audience(state)]['logos'] and not state.get('internal_confirmed'):
+                    raise RuntimeError(f"Build {state['build']} is uploaded but NOT yet confirmed internal only. Don't submit it for review. Check again: {again}")
+                print(f'Processing/distribution still pending. Check again: {again} --wait 0')
                 return
             time.sleep(min(30, max(0, deadline - time.monotonic())))
 

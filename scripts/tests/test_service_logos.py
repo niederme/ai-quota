@@ -1,5 +1,6 @@
 """The App Store builds must never carry the Claude or OpenAI logo."""
 import importlib.util
+import json
 from pathlib import Path
 import plistlib
 import re
@@ -38,8 +39,10 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(len(self.sources('logo-*.imageset')), 2)
 
     def test_views_never_name_an_artwork_file_directly(self):
+        # The hosted iOS tests run in Debug, which always has the generic mark.
         named = {path.relative_to(ROOT).as_posix() for path in self.sources('*.swift')
-                 if re.search(r'"logo-(claude|openai)"', path.read_text())}
+                 if ROOT / 'iOS/Tests' not in path.parents
+                 and re.search(r'"(logo-claude|logo-openai|service-mark)"', path.read_text())}
         self.assertEqual(named, {'Branding/ServiceMark.swift'})
 
 
@@ -84,6 +87,11 @@ class ProjectTests(unittest.TestCase):
                 else:
                     self.assertEqual(settings['EXCLUDED_SOURCE_FILE_NAMES'], 'ServiceLogos.*', f'{target} {name}')
                     self.assertNotIn('SERVICE_LOGOS', condition, f'{target} {name}')
+
+    def test_sign_in_code_action_is_named_for_each_build(self):
+        for name, settings in self.settings('AIQuotaCopySignInCode-iOS').items():
+            expected = 'Copy Codex sign-in code' if name == 'ReleasePersonal' else 'Copy sign-in code'
+            self.assertEqual(settings['COPY_SIGN_IN_CODE_NAME'], expected, name)
 
 
 class ArtifactTests(unittest.TestCase):
@@ -151,12 +159,32 @@ class UploadTests(unittest.TestCase):
             self.assertNotIn('testFlightInternalTestingOnly', testflight.export_options(state))
         plistlib.dumps(testflight.export_options({'audience': 'me'}))
 
-    def test_logo_build_that_apple_would_accept_for_review_is_an_error(self):
-        mine = {'audience': 'me', 'build': 173}
-        testflight.check_internal_only(mine, {'buildAudienceType': 'INTERNAL_ONLY'})
-        testflight.check_internal_only({'build': 172}, {'buildAudienceType': 'APP_STORE_ELIGIBLE'})
-        with self.assertRaises(RuntimeError):
-            testflight.check_internal_only(mine, {'buildAudienceType': 'APP_STORE_ELIGIBLE'})
+    def finish(self, audience, attributes):
+        """Runs `status --wait 0` on an uploaded build; returns the saved phase."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            state = dict(worktree=str(testflight.ROOT), version='2.1', build=173, audience=audience, phase='uploaded')
+            testflight.save(run, state)
+            builds = [] if attributes is None else [{'id': 'b', 'attributes': {'version': '173', 'processingState': 'VALID', **attributes}}]
+            beta = {'data': {'attributes': {'internalBuildState': 'IN_BETA_TESTING'}}}
+            with patch.object(sys, 'argv', ['testflight.py', 'status', '--run', tmp, '--wait', '0']), \
+                 patch.object(testflight, 'credentials', lambda: None), patch.object(testflight, 'XCODE', tmp), \
+                 patch.object(testflight.ASC, 'builds', lambda api, version: builds), \
+                 patch.object(testflight.ASC, 'get', lambda api, resource, **params: beta):
+                try:
+                    testflight.main()
+                    failed = False
+                except RuntimeError:
+                    failed = True
+            return failed, json.loads((run / 'state.json').read_text())['phase']
+
+    def test_logo_upload_succeeds_only_once_apple_says_internal_only(self):
+        self.assertEqual(self.finish('me', {'buildAudienceType': 'INTERNAL_ONLY'}), (False, 'available'))
+        self.assertEqual(self.finish('me', {'buildAudienceType': 'APP_STORE_ELIGIBLE'}), (True, 'uploaded'))
+        self.assertEqual(self.finish('me', {}), (True, 'uploaded'))    # Apple left the field out
+        self.assertEqual(self.finish('me', None), (True, 'uploaded'))  # not listed yet
+        self.assertEqual(self.finish('app-store', None), (False, 'uploaded'))
+        self.assertEqual(self.finish('app-store', {'buildAudienceType': 'APP_STORE_ELIGIBLE'}), (False, 'available'))
 
     def test_release_asks_which_build(self):
         for arguments in (['release'], ['archive'], ['upload', '--for', 'me']):
