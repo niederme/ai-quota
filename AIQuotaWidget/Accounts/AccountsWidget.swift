@@ -131,7 +131,7 @@ extension AccountsWidgetItem {
         let plan = account.provider == .codex ? codex?.displayPlan : claude?.planDisplayName
         let identity = account.presentation(plan: plan, among: peers)
         id = account.id
-        icon = "service-mark"
+        icon = account.provider == .codex ? ServiceMark.codex : ServiceMark.claude
         service = identity.service
         // The dial already shows the service logo, so a user's own name drops a
         // repeated service prefix ("Claude · Work" reads "Work").

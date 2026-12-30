@@ -293,7 +293,7 @@ private struct AccountsSettingsPane: View {
         let shownInMenuBar = viewModel.settings.menuBarAccountIDs?.contains(account.id) == true
         return Button { selected = account.id } label: {
             HStack(spacing: 12) {
-                Image("service-mark")
+                Image(account.provider == .codex ? ServiceMark.codex : ServiceMark.claude)
                     .resizable().scaledToFit().frame(width: 24, height: 24)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {

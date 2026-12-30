@@ -37,7 +37,7 @@ for name in ['MacAccountOverviewItem.swift', 'MacAdditionalAccountDetailView.swi
 command = ['xcrun', 'swiftc', '-parse-as-library', '-module-cache-path', str(LIB / 'module-cache'),
            '-I', str(LIB), '-L', str(LIB), '-lAIQuotaKit', '-lMobileAccessCore', '-Xlinker', '-rpath', '-Xlinker', str(LIB)]
 command += [str(ROOT / 'AIQuota/Views' / n) for n in ['AdaptiveColors.swift', 'CodexTokenHistoryView.swift', 'MacAccountDial.swift']]
-command += list(map(str, views + [OUT / 'Models.swift', ROOT / 'scripts/tests/AccountRecoveryUIFixture.swift']))
+command += list(map(str, views + [ROOT / 'Branding/ServiceMark.swift', OUT / 'Models.swift', ROOT / 'scripts/tests/AccountRecoveryUIFixture.swift']))
 command += ['-o', str(OUT / 'recovery-ui')]
 env = dict(os.environ, DEVELOPER_DIR='/Applications/Xcode.app/Contents/Developer')
 subprocess.run(command, cwd=ROOT, env=env, check=True)

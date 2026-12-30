@@ -5655,6 +5655,7 @@
       }
     },
     "Copy sign-in code" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {

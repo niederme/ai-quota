@@ -28,6 +28,7 @@ for module in ['AIQuotaKit', 'MobileAccessCore']:
     assert objects, f'No native build objects for {module}'
     command += list(map(str, objects))
 command += [str(ROOT / path) for path in [
+    'Branding/ServiceMark.swift',
     'AIQuotaWidget/WidgetIntent.swift',
     'AIQuotaWidget/Provider/QuotaTimelineProvider.swift',
     'AIQuotaWidget/Views/WidgetGaugeView.swift',

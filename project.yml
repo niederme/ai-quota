@@ -40,6 +40,9 @@ configs:
   Debug: debug
   Release: release
   Demo: debug
+  # Release with the real service logos, for the owner's iOS TestFlight build.
+  # Named to sort after Release, so XcodeGen never picks it as a default.
+  ReleasePersonal: release
 
 schemes:
   AIQuota-macOS:
@@ -104,6 +107,7 @@ targets:
       - path: iOS/App/CodexAnalyticsView.swift
       - path: iOS/App/ClaudeAnalyticsView.swift
       - path: iOS/App/AnalyticsStyle.swift
+      - path: Branding
     resources:
       - path: AIQuota/Resources/Assets.xcassets
     dependencies:
@@ -128,6 +132,7 @@ targets:
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         INFOPLIST_FILE: AIQuota/Resources/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SERVICE_LOGOS"
         # Menubar-only app — no Dock icon
         # LSUIElement is set in Info.plist
       configs:
@@ -138,7 +143,7 @@ targets:
           SWIFT_COMPILATION_MODE: wholemodule
         Demo:
           DEBUG_INFORMATION_FORMAT: dwarf
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG DEMO_MODE
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG DEMO_MODE SERVICE_LOGOS
   # ── Widget Extension ──────────────────────────────────────────────────────
 
   AIQuotaWidget:
@@ -151,6 +156,7 @@ targets:
           - Resources/AIQuotaWidget.entitlements
           - Resources/AIQuotaWidget-TestFlight.entitlements
           - Resources/Info-TestFlight.plist
+      - path: Branding
     dependencies:
       - package: MobileAccessCore
       - package: AIQuotaKit
@@ -164,8 +170,10 @@ targets:
         CODE_SIGN_ENTITLEMENTS: AIQuotaWidget/Resources/AIQuotaWidget.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         INFOPLIST_FILE: AIQuotaWidget/Resources/Info.plist
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SERVICE_LOGOS"
 
-  # Store targets share sources, but never link or embed Sparkle.
+  # Store targets share sources, but never link or embed Sparkle, and never
+  # include Branding/ServiceLogos.xcassets.
 
   AIQuotaStore:
     productName: AIQuota
@@ -184,6 +192,7 @@ targets:
       - path: iOS/App/CodexAnalyticsView.swift
       - path: iOS/App/ClaudeAnalyticsView.swift
       - path: iOS/App/AnalyticsStyle.swift
+      - path: Branding/ServiceMark.swift
     dependencies:
       - package: MobileAccessCore
       - package: AIQuotaKit
@@ -211,6 +220,7 @@ targets:
           - Resources/*.entitlements
           - Resources/Info.plist
           - Resources/Info-TestFlight.plist
+      - path: Branding/ServiceMark.swift
     dependencies:
       - package: MobileAccessCore
       - package: AIQuotaKit

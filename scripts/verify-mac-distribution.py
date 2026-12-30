@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import plistlib
 import subprocess
+import service_logos
 
 parser = argparse.ArgumentParser()
 parser.add_argument("channel", choices=["direct", "testflight"])
@@ -47,4 +48,11 @@ else:
     require(bool(info.get("SUFeedURL")), "Direct build lost its update feed")
     require(not info.get("AIQuotaAppStoreBuild", False), "Direct build uses store runtime policy")
     require(not entitlements(app).get("com.apple.security.app-sandbox", False), "Direct build unexpectedly sandboxed")
+try:
+    if args.channel == "testflight":
+        service_logos.require_no_logos(app)
+    else:
+        service_logos.require_logos([app, widget])
+except RuntimeError as error:
+    raise SystemExit(str(error))
 print(f"Verified {args.channel}: {app.name} {info['CFBundleShortVersionString']} ({info['CFBundleVersion']})")

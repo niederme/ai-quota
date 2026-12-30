@@ -181,6 +181,11 @@ if ! spctl -a -t exec "$APP_SRC"; then
     exit 1
 fi
 
+if ! python3 "$REPO_ROOT/scripts/verify-mac-distribution.py" direct "$APP_SRC"; then
+    echo "✗ Exported app is not the direct-download build with the real service logos. Aborting."
+    exit 1
+fi
+
 ditto -c -k --norsrc --noextattr --noqtn --keepParent "$APP_SRC" "$ZIP"
 cp "$ZIP" "$MANUAL_ZIP"
 

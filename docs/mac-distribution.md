@@ -40,6 +40,7 @@ Distribute the resulting archive through App Store Connect in Organizer. Do not 
 - Both app and widget have sandbox, outgoing-network, shared app-group, and shared Keychain entitlements.
 - The store build does not import legacy browser/defaults files or run the Launch Services repair commands that restart widget hosts.
 - Local Codex CLI and Claude Code credential discovery is disabled by an explicit host-bundle channel marker. Swift package flags do not inherit target flags, so the runtime marker is present in both store plists.
+- Both services use the generic mark. The direct build shows the real logos, and the verifier fails a store build that contains them. See [real logos and the generic mark](service-logos.md).
 - AIQuota’s existing browser sign-in and own session storage remain available. Users may need to sign in again because the sandbox has separate preferences and WebKit storage. Live provider sign-in must be checked in the sandboxed build before beta rollout.
 
 The direct build keeps Sparkle, its automatic/manual update controls, startup repair, legacy migration, and local credential discovery.
@@ -56,7 +57,7 @@ python3 scripts/verify-mac-distribution.py direct \
   /tmp/aiquota-direct-build/Build/Products/Release/AIQuota.app
 ```
 
-The verifier inspects signatures, app/widget version consistency, actual entitlements, Sparkle linkage, and update-feed metadata in built artifacts. A successful archive/export is packaging evidence, not App Review approval or proof of live provider authentication.
+The verifier inspects signatures, app/widget version consistency, actual entitlements, Sparkle linkage, service artwork, and update-feed metadata in built artifacts. A successful archive/export is packaging evidence, not App Review approval or proof of live provider authentication.
 
 The single `project.yml` owns both routes. The marketing version is shared; the `StoreDistribution` template sets the store build number for both app and widget. The initial store archive is 1.9.27 (388); the existing direct build remains 1.9.27 (387). Future uploads must use an unused build number.
 

@@ -38,6 +38,8 @@ catalog entries have been removed.
 
 Open [`AIQuota.xcodeproj`](../AIQuota.xcodeproj) from the repository root and select the `AIQuota-iOS` scheme.
 
+`AIQuota-iOS-Personal` builds the same targets with the real service logos.
+
 The scheme builds `AIQuota-iOS`, the `AIQuotaWidget-iOS` widget extension, and
 the `AIQuotaCopySignInCode-iOS` action extension, and runs `AIQuota-iOSTests`. Shared iOS models and networking live in
 [`Packages/MobileAccessCore`](../Packages/MobileAccessCore). The `iOS/project.yml`
@@ -407,13 +409,23 @@ at reference and larger host sizes.
 
 ## TestFlight release workflow
 
-From the active worktree, run `python3 scripts/testflight.py release --wait 0`.
+There are two builds, and `release` and `archive` make you name one:
+
+- `--for me`: the owner's own build, with the real Claude and OpenAI logos. It goes
+  up as **TestFlight Internal Only**, which Apple won't accept for App Review.
+- `--for app-store`: the generic mark. This is the only build to submit for review.
+
+See [real logos and the generic mark](../docs/service-logos.md).
+
+From the active worktree, run `python3 scripts/testflight.py release --for me`, or
+`python3 scripts/testflight.py release --for app-store --wait 0`.
 The command checks App Store Connect for this iOS version, advances and synchronizes
 all app/widget build settings, archives, and uploads. With `--wait 0`, it checks
 processing status once and exits without polling for internal TestFlight availability.
 For routine deploys, report the upload result and let the owner test via TestFlight;
 do not run follow-up availability checks unless requested. Omitting `--wait 0`
-opts into waiting up to ten minutes. The command never submits an App Store or external beta review.
+opts into waiting up to ten minutes. Leave it out for `--for me`: that command fails
+until Apple confirms the build is internal only, and says how to check again. The command never submits an App Store or external beta review.
 Review and test changes before running it. Python 3, `cryptography`, and XcodeGen are required. iOS version/build settings live in
 `iOS/project.yml`; the script updates only iOS targets in the shared project.
 
@@ -424,7 +436,7 @@ file with `ASC_ENV_FILE`. Credentials are never written into the repository.
 Other commands:
 
 - `python3 scripts/testflight.py preflight`: read-only live build-number check.
-- `python3 scripts/testflight.py archive`: number and archive without uploading.
+- `python3 scripts/testflight.py archive --for app-store`: number and archive without uploading.
 - `python3 scripts/testflight.py upload --run /absolute/release/directory`: upload a completed, unsubmitted archive.
 - `python3 scripts/testflight.py status --run /absolute/release/directory --wait 0`: check Apple processing and internal beta availability without rebuilding/uploading.
 

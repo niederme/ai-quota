@@ -6,7 +6,7 @@ import MobileAccessCore
 enum QuotaService: String, Codable, CaseIterable, Sendable {
     case codex, claude
     var name: String { self == .codex ? "Codex" : "Claude" }
-    var logo: String { "service-mark" }
+    var logo: String { self == .codex ? ServiceMark.codex : ServiceMark.claude }
     var url: URL { URL(string: "aiquota-probe://\(rawValue)")! }
 }
 protocol QuotaCredentials: Codable, Sendable {

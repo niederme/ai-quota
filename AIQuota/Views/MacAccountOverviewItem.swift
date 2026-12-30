@@ -62,7 +62,7 @@ struct MacAccountCard: View {
         return account.provider == .codex ? viewModel.codexError?.localizedDescription : viewModel.claudeError?.localizedDescription
     }
     private var serviceName: String { account.provider == .codex ? "Codex" : "Claude" }
-    private var icon: String { "service-mark" }
+    private var icon: String { account.provider == .codex ? ServiceMark.codex : ServiceMark.claude }
     private var plan: String? {
         account.provider == .codex ? codexUsage?.displayPlan : claudeUsage?.planLabel.displayName
     }
@@ -453,7 +453,7 @@ struct MacAccountPlaceholderRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 20) {
-                MacAccountDial(icon: "service-mark",
+                MacAccountDial(icon: service == .codex ? ServiceMark.codex : ServiceMark.claude,
                                primaryPercent: nil, primaryLabel: "5h", secondaryPercent: nil,
                                loading: false, connected: false, hasIssue: false)
                 VStack(alignment: .leading, spacing: 8) {
