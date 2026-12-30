@@ -167,7 +167,9 @@ class UploadTests(unittest.TestCase):
             testflight.save(run, state)
             builds = [] if attributes is None else [{'id': 'b', 'attributes': {'version': '173', 'processingState': 'VALID', **attributes}}]
             beta = {'data': {'attributes': {'internalBuildState': 'IN_BETA_TESTING'}}}
-            with patch.object(sys, 'argv', ['testflight.py', 'status', '--run', tmp, '--wait', '0']), \
+            # testflight.py runs these checks while it holds the release lock, so don't take it again here.
+            with patch.object(testflight.fcntl, 'flock'), \
+                 patch.object(sys, 'argv', ['testflight.py', 'status', '--run', tmp, '--wait', '0']), \
                  patch.object(testflight, 'credentials', lambda: None), patch.object(testflight, 'XCODE', tmp), \
                  patch.object(testflight.ASC, 'builds', lambda api, version: builds), \
                  patch.object(testflight.ASC, 'get', lambda api, resource, **params: beta):
